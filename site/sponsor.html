@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>赞助 SukiSU HUI — 自愿捐助</title>
+<meta name="description" content="SukiSU HUI 是完全免费的开源 root 管理器。这里的赞助完全自愿，不影响任何功能使用。">
+<link rel="icon" href="assets/logo.png">
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #12181f;
+    --line: #1e2833;
+    --text: #e6edf3;
+    --muted: #8b98a5;
+    --accent: #6ee7ff;
+    --accent-2: #a78bfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 48px 20px 80px;
+    background:
+      radial-gradient(900px 500px at 15% -10%, rgba(110,231,255,.10), transparent 60%),
+      radial-gradient(700px 400px at 90% 10%, rgba(167,139,250,.10), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font: 16px/1.7 -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  .back {
+    display: inline-block;
+    margin-bottom: 28px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+  }
+  .back:hover { color: var(--accent); }
+  h1 {
+    font-size: 30px;
+    line-height: 1.25;
+    margin: 0 0 12px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lead { color: var(--muted); margin: 0 0 32px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 16px;
+    margin: 0 0 12px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .card p { margin: 0 0 10px; }
+  .card p:last-child { margin-bottom: 0; }
+  ul { margin: 0; padding-left: 20px; color: var(--muted); }
+  li { margin-bottom: 6px; }
+  .qr {
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    margin: 8px auto 0;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #fff;
+    padding: 10px;
+  }
+  .hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 12px;
+  }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .links a {
+    color: var(--accent);
+    text-decoration: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 14px;
+  }
+  .links a:hover { border-color: var(--accent); }
+  .note {
+    font-size: 13px;
+    color: var(--muted);
+    border-left: 2px solid var(--accent);
+    padding-left: 12px;
+    margin-top: 28px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <a class="back" href="index.html">← 返回 SukiSU HUI</a>
+
+  <h1>赞助 SukiSU HUI</h1>
+  <p class="lead">
+    SukiSU HUI 是完全免费、开源的 root 管理器。所有功能都不收费、不锁、不限次数。
+    下面的赞助<strong>完全自愿</strong>——不赞助也能用全部功能，这一点不会变。
+  </p>
+
+  <div class="card">
+    <h2>赞助会用在哪儿</h2>
+    <ul>
+      <li>构建机与测试机（每台都要真机验证，坏了得换）</li>
+      <li>域名、图床、模块仓库的流量</li>
+      <li>咖啡——深夜改代码的那种</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>微信扫码赞助</h2>
+    <img class="qr" src="assets/sponsor-wechat.png" alt="微信收款码">
+    <p class="hint">金额随意，一分钱也是心意 · 请备注「赞助」</p>
+  </div>
+
+  <div class="card">
+    <h2>不想花钱？也可以这样帮</h2>
+    <ul>
+      <li>在 GitHub 点一个 Star</li>
+      <li>把项目分享给需要的人</li>
+      <li>提 issue 时带上日志（比「打不开」有用一万倍）</li>
+      <li>帮忙翻译、写文档、做主题</li>
+    </ul>
+    <div class="links">
+      <a href="https://github.com/HUIJUI-NEXT/SukiSU-HUI">GitHub 仓库</a>
+      <a href="https://t.me/HuiJuiSU">Telegram 频道</a>
+      <a href="https://t.me/Huijuiforge">Telegram 群组</a>
+    </div>
+  </div>
+
+  <p class="note">
+    赞助是单向的赠予，不构成任何服务承诺、不附带任何优先权，也不影响 issue 的处理顺序。
+    如果哪天你后悔了，按微信的规则找我退，我会退。
+  </p>
+
+</div>
+</body>
+</html>
