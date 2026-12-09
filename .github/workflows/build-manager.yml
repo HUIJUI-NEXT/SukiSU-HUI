@@ -90,9 +90,13 @@ jobs:
           name: hui-manager-debug
           path: dist
 
+      # download-artifact 会保留 upload 时的目录层级（manager/app/build/...），
+      # 这里先把 apk 收拢到 dist 根目录，后面的 files 才能用通配符匹配到。
       - name: Checksums
         run: |
+          find dist -name "*.apk" -type f -exec cp -f {} dist/ \;
           cd dist
+          ls -lh *.apk
           sha256sum ./*.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
