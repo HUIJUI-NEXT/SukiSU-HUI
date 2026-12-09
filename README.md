@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/branding/hui-mascot.png" width="220" alt="HUI 形象">
+  <img src="docs/assets/branding/hui-mascot-256.png" width="220" alt="HUI 形象">
 </p>
 
 # HUIJUI
