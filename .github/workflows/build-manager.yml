@@ -78,7 +78,7 @@ jobs:
   # 打 tag 时把同一次构建的 APK 直接挂到 Release 上。
   # 用 debug 签名，不依赖仓库 secrets；CI 的上传速度也比本机稳得多。
   publish:
-    if: startsWith(github.ref, "refs/tags/v")
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: assemble
     runs-on: ubuntu-latest
     permissions:
