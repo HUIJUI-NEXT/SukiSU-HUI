@@ -4,6 +4,10 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
+import com.sukisu.hui.data.update.UpdateChecker
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
@@ -36,6 +40,23 @@ fun AboutScreen() {
     val uriHandler = LocalUriHandler.current
     val viewModel = viewModel<SettingsViewModel>()
     val settingsState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    // 打开关于页时查一次更新（GitHub 未认证接口 60 次/小时，所以只在进入时查）
+    LaunchedEffect(Unit) {
+        if (!settingsState.checkUpdate) return@LaunchedEffect
+        UpdateChecker.latestRelease().onSuccess { info ->
+            if (info == null) return@onSuccess
+            val current = BuildConfig.VERSION_NAME
+            val latest = info.tag.trimStart('v')
+            val message = if (latest != current && latest.isNotEmpty()) {
+                "发现新版本 ${info.tag}（当前 $current），点「检查更新」前往下载"
+            } else {
+                "已是最新版本 $current"
+            }
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+        }
+    }
     val htmlString = stringResource(
         id = R.string.about_source_code,
         "<b><a href=\"https://github.com/HUIJUI-NEXT\">GitHub</a></b>",
