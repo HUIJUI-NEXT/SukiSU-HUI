@@ -132,6 +132,7 @@ public class CallbackBridge {
     }
 
     public static void sendCursorPos(float x, float y) {
+        if (Boolean.getBoolean("hui.inputDebug")) System.err.println("[HUI-INPUT] cursor " + x + "," + y);
         nativeSendCursorPos(x, y);
     }
 
@@ -140,6 +141,7 @@ public class CallbackBridge {
     }
 
     public static void sendMouseButton(int button, boolean press) {
+        if (Boolean.getBoolean("hui.inputDebug")) System.err.println("[HUI-INPUT] button " + button + " press=" + press);
         nativeSendMouseButton(button, press ? 1 : 0, 0);
     }
 
