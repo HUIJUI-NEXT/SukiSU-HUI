@@ -1,5 +1,7 @@
 package org.lwjgl.glfw;
 
+import dalvik.annotation.optimization.CriticalNative;
+
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
@@ -198,22 +200,31 @@ public class CallbackBridge {
 
     public static native boolean nativeNotifyLauncher(int type, int[] action);
 
+        @CriticalNative
     public static native void nativeSetUseInputStackQueue(boolean useStackQueue);
 
+        @CriticalNative
     public static native boolean nativeSendChar(char code);
 
+        @CriticalNative
     public static native boolean nativeSendCharMods(char code, int mods);
 
+        @CriticalNative
     public static native void nativeSendKey(int key, int scancode, int mods, int press);
 
+        @CriticalNative
     public static native void nativeSendCursorPos(float x, float y);
 
+        @CriticalNative
     public static native void nativeSendMouseButton(int button, int state, int mods);
 
+        @CriticalNative
     public static native void nativeResetInputState();
 
+        @CriticalNative
     public static native void nativeSendScroll(double x, double y);
 
+        @CriticalNative
     public static native void nativeSendScreenSize(int width, int height);
 
     public static native int getFps();

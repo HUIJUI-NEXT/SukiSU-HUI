@@ -948,7 +948,7 @@ public class GameMenu implements MenuCallback, FCLBridgeCallback {
             touchControllerInputView.setClient(touchController.getClient());
             touchControllerInputView.setFclInput(fclInput);
             touchControllerInputView.setSize(AndroidUtilKt.getScreenWidth(), AndroidUtilKt.getScreenHeight());
-            touchControllerInputView.setDisableFullScreenInput(sharedPreferences.getBoolean("disableFullscreenInput", true));
+            touchControllerInputView.setDisableFullScreenInput(sharedPreferences.getBoolean("disableFullscreenInput", false));
         }
 
         touchPad.setOnGenericMotionListener((view, motionEvent) -> {
