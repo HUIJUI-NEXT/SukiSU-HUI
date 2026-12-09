@@ -60,7 +60,7 @@ jobs:
           [ -d userspace/ksud ] && has_userspace=true
 
           # KMI 清单来自上游 kernel/build-all.sh；可用输入覆盖。
-          kmis='["android12-5.10","android13-5.10","android13-5.15","android14-5.15","android14-6.1","android15-6.6","android16-6.12"]'
+          kmis='["android12-5.10","android13-5.10","android13-5.15","android14-5.15","android14-6.1","android15-6.6","android16-6.12","android17-6.18"]'
           if [ -n "${{ inputs.kmi }}" ]; then
             kmis="[\"${{ inputs.kmi }}\"]"
           fi
@@ -91,6 +91,7 @@ jobs:
       fail-fast: false
       matrix:
         kmi: ${{ fromJSON(needs.preflight.outputs.kmis) }}
+        arch: [arm64, x86_64]
     container:
       image: ghcr.io/ylarod/ddk-min:${{ matrix.kmi }}-${{ vars.DDK_RELEASE || '20260828' }}
       options: --privileged
@@ -101,7 +102,7 @@ jobs:
         run: |
           set -eux
           cd kernel
-          export ARCH=arm64
+          export ARCH=${{ matrix.arch }}
           export LLVM=1
           export LLVM_IAS=1
           export CC=clang
@@ -111,14 +112,14 @@ jobs:
                KSU_BUILD_REF=release
 
           mkdir -p "$DIST"
-          target="$DIST/${KMI:-${{ matrix.kmi }}}_kernelsu.ko"
+          target="$DIST/${KMI:-${{ matrix.kmi }}}_${{ matrix.arch }}_kernelsu.ko"
           cp kernelsu.ko "$target"
           llvm-strip -d "$target" || true
           ls -l "$target"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: kernel-${{ matrix.kmi }}
+          name: kernel-${{ matrix.kmi }}-${{ matrix.arch }}
           path: dist/*.ko
           if-no-files-found: error
           retention-days: 30
