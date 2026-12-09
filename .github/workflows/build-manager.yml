@@ -79,6 +79,11 @@ jobs:
   # 用 debug 签名，不依赖仓库 secrets；CI 的上传速度也比本机稳得多。
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
+    # 顶层 defaults.run.working-directory 指向 manager，而发布 job 不 checkout 源码，
+    # 那个目录不存在会让 shell 起不来（bash: No such file or directory），这里覆盖回仓库根。
+    defaults:
+      run:
+        working-directory: .
     needs: assemble
     runs-on: ubuntu-latest
     permissions:
