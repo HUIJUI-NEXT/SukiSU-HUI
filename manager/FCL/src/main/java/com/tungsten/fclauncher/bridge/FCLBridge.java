@@ -83,7 +83,10 @@ public class FCLBridge {
     private volatile Thread thread;
     private volatile SurfaceTexture surfaceTexture;
     private String modSummary;
-    private boolean hasTouchController = false;
+    // 装了 touchcontroller mod 时需要启动器这边同时起一个 socket 服务端，
+    // mod 才能把按键布局与事件传过来（否则游戏里会提示「代理未连接」）。
+    // 默认打开：没有 mod 时只是多建一个监听，不影响任何现有输入路径。
+    private boolean hasTouchController = true;
     /** 当前实例是否安装 Cleanroom，随启动设置，execute 时同步进 CallbackBridge */
     private volatile boolean cleanroomActive = false;
 
