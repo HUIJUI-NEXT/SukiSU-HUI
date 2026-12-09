@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hui_hotops_title">热刷入与重启</string>
+
+    <string name="hui_hotops_section_install">热刷入</string>
+    <string name="hui_hotops_install_title">安装模块 zip</string>
+    <string name="hui_hotops_install_sub">先分析压缩包内容：它触碰了什么，决定它能否不重启就生效。</string>
+    <string name="hui_hotops_pick">选择 zip</string>
+
+    <string name="hui_hotops_section_analysis">分析结果</string>
+    <string name="hui_hotops_section_result">安装步骤</string>
+    <string name="hui_hotops_applied_now">是否已生效</string>
+    <string name="hui_hotops_applied_yes">已生效：模块只含用户态资源，其服务钩子已执行</string>
+    <string name="hui_hotops_applied_no">未生效：需要 %1$s 之后才生效</string>
+
+    <string name="hui_hotops_section_reboot">重启</string>
+    <string name="hui_hotops_level_app">L1 · 应用级</string>
+    <string name="hui_hotops_level_app_sub">强制停止单个应用。1–3 秒，其余不受影响。</string>
+    <string name="hui_hotops_level_ui">L2 · 界面级</string>
+    <string name="hui_hotops_level_ui_sub">仅重启 SystemUI。2–5 秒，状态栏与通知栏重置。</string>
+    <string name="hui_hotops_level_framework">L3 · 框架级</string>
+    <string name="hui_hotops_level_framework_sub">ksud soft-reboot 或重启 zygote。12–25 秒，全部应用进程被替换。</string>
+    <string name="hui_hotops_level_full">L4 · 整机重启</string>
+    <string name="hui_hotops_level_full_sub">内核重启。30–60 秒，init 会重跑 post-fs-data。</string>
+    <string name="hui_hotops_last_dispatch">上次下发</string>
+
+    <string name="hui_hotops_section_matrix">生效矩阵</string>
+    <string name="hui_hotops_matrix_line">让该类变更生效所需的最低档位</string>
+</resources>

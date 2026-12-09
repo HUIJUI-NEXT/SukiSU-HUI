@@ -1,0 +1,101 @@
+
+/**
+ * The pull-to-refresh shell and the list body. Hosted separately so the screen stays a scaffold:
+ * the scroll state, the nested-scroll connection and the page padding are the only inputs it
+ * needs from the top bar.
+ */
+@Composable
+private fun DynamicManagersMaterialContent(
+    state: DynamicManagerState?,
+    currentManager: InstalledApp?,
+    installedApps: List<InstalledApp>,
+    busy: Boolean,
+    error: String?,
+    actions: DynamicManagersActions,
+    listState: LazyListState,
+    innerPadding: PaddingValues,
+    nestedScrollConnection: NestedScrollConnection,
+) {
+    val pullToRefreshState = rememberPullToRefreshState()
+    PullToRefreshBox(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding),
+        isRefreshing = busy,
+        onRefresh = actions.onRefresh,
+        state = pullToRefreshState,
+        indicator = {
+            PullToRefreshDefaults.LoadingIndicator(
+                modifier = Modifier.align(Alignment.TopCenter),
+                isRefreshing = busy,
+                state = pullToRefreshState,
+            )
+        },
+    ) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .nestedScroll(nestedScrollConnection),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = 8.dp,
+                bottom = 16.dp + 56.dp + 16.dp,
+            ),
+        ) {
+            item(key = "status", contentType = "status") {
+                StatusCard(
+                    state = state,
+                    busy = busy,
+                    error = error,
+                    onSetEnabled = actions.onSetEnabled,
+                )
+            }
+
+            currentManager?.let { app ->
+                item(key = "current_header", contentType = "header") {
+                    SectionTitle(stringResource(R.string.dynamic_manager_current))
+                }
+                item(key = "current", contentType = "manager") {
+                    val currentDetail = state?.entries
+                        ?.firstOrNull { it.packageName == app.packageName }
+                        ?.let { "${it.certSize} bytes · ${it.hash}" }
+                    ManagerCard(
+                        app = app,
+                        packageName = app.packageName,
+                        uid = app.uid,
+                        detail = currentDetail,
+                        current = true,
+                        onRemove = null,
+                    )
+                }
+            }
+
+            val entries = state?.entries.orEmpty()
+            if (entries.isNotEmpty()) {
+                item(key = "authorized_header", contentType = "header") {
+                    SectionTitle(stringResource(R.string.dynamic_manager_authorized))
+                }
+                items(
+                    entries.filter { it.packageName != currentManager?.packageName },
+                    key = { it.packageName },
+                    contentType = { "manager" },
+                ) { entry ->
+                    val app = installedApps.firstOrNull { it.packageName == entry.packageName }
+                    ManagerCard(
+                        app = app,
+                        packageName = entry.packageName,
+                        uid = entry.uid,
+                        detail = "${entry.certSize} bytes · ${entry.hash}",
+                        current = false,
+                    ) {
+                        actions.onRemove(entry.packageName)
+                    }
+                }
+            }
+
+        }
+    }
+}

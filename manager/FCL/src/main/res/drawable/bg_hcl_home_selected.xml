@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
+    <item>
+        <selector>
+            <item android:state_focused="true">
+                <shape>
+                    <corners android:radius="12dp" />
+                    <solid android:color="@color/hcl_home_selected_focus" />
+                    <stroke android:width="2dp" android:color="@android:color/white" />
+                </shape>
+            </item>
+            <item>
+                <shape>
+                    <corners android:radius="12dp" />
+                    <solid android:color="@color/hcl_home_selected" />
+                    <stroke android:width="1dp" android:color="@color/hcl_home_accent" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

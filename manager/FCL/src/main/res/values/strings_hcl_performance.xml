@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hcl_performance_title">Adaptive high-refresh performance</string>
+    <string name="hcl_performance_body">Instance: %1$s\n\nDetected display target: %4$d FPS\nView distance: at most %2$d chunks\nSimulation: at most 5 chunks where supported\nExisting entity distance: at most 75%%\nLower workload settings are retained.\n\nThe target follows the highest display mode at the current resolution (60/90/120/144/165/185 and other supported rates, up to 260). The game must be closed. A full options.txt backup is saved before editing. Instances sharing this run directory are also affected:\n%3$s\n\nA display refresh rate or configured cap is not a measured minimum game FPS. Terrain generation, mods, shaders, heat and hardware still affect frame time. Controls, resource packs, Java and custom JVM settings are retained.</string>
+    <string name="hcl_performance_legacy_body">Instance: %1$s\n\nDetected display target: %4$d FPS\nThis old game uses enumerated options: select maximum-FPS mode and Short view distance; retain an existing Tiny view. Numeric FPS/chunk settings are not added. The old engine may impose its own cap, so an exact target cannot be promised.\n\nClose the game before applying. Original options are backed up. Instances sharing this directory are also affected:\n%3$s\n\nDisplay refresh capability is not measured game FPS. Terrain generation, mods, heat and hardware can cause drops.</string>
+    <string name="hcl_performance_apply">Back up and apply</string>
+    <string name="hcl_performance_applied">Applied for the next launch. Original options backup:\n%1$s\n\nUndo restores only our values that have not since been changed in-game. The backup remains available for manual recovery.</string>
+    <string name="hcl_performance_unchanged">No supported option needs changing. Existing settings were retained; unknown option formats are not guessed.</string>
+    <string name="hcl_performance_undo">Undo this change</string>
+    <string name="hcl_performance_restored">Previous target values restored. Later game settings were retained.</string>
+    <string name="hcl_performance_busy">Close the game and wait for launch preparation or options editing to finish.</string>
+    <string name="hcl_performance_failed">Unable to edit options safely. Close the game and check storage access. Your original backup is retained if one was created.</string>
+</resources>

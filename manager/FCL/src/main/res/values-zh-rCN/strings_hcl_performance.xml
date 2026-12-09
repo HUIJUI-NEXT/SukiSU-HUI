@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hcl_performance_title">自动高刷 · 游戏性能方案</string>
+    <string name="hcl_performance_body">实例：%1$s\n\n检测到的屏幕目标：%4$d FPS\n渲染视距：最多 %2$d 区块\n模拟距离：支持时最多 5 区块\n已有实体显示距离：最多 75%%\n保留原本更低的负载设置。\n\n帧率目标读取当前分辨率下最高受支持档位，适配 60/90/120/144/165/185 等刷新率，最多 260。请先退出游戏，修改前完整备份 options.txt。共用以下运行目录的实例也会受影响：\n%3$s\n\n屏幕刷新率和配置上限不等于已测得的最低游戏帧率。新区块生成、模组、光影、发热和硬件仍会影响帧时间。按键、资源包、Java 和自定义 JVM 设置保持原值。</string>
+    <string name="hcl_performance_legacy_body">实例：%1$s\n\n检测到的屏幕目标：%4$d FPS\n此旧版游戏使用枚举选项：切换最大帧率模式和“短”视距；已有“极短”视距保持。不写入新版的数字帧率或区块数。旧引擎可能自带帧率限制，无法承诺精确达到目标。\n\n请先退出游戏。应用前备份原选项，共用以下目录的实例也会受影响：\n%3$s\n\n屏幕刷新能力不等于游戏实测帧率，新区块生成、模组、发热和硬件限制仍可能导致掉帧。</string>
+    <string name="hcl_performance_apply">备份并应用</string>
+    <string name="hcl_performance_applied">已应用，下次启动生效。原设置备份：\n%1$s\n\n可撤销仍保持本方案值的选项，不覆盖之后在游戏里修改的设置。备份文件也会保留，供手动恢复。</string>
+    <string name="hcl_performance_unchanged">没有需要修改的已知选项，已保留现有设置；未知配置格式不会擅自推测。</string>
+    <string name="hcl_performance_undo">撤销本次修改</string>
+    <string name="hcl_performance_restored">已恢复之前的目标选项，保留之后修改的游戏设置。</string>
+    <string name="hcl_performance_busy">请先退出游戏，并等待启动准备或游戏选项修改结束。</string>
+    <string name="hcl_performance_failed">无法安全修改游戏选项。请退出游戏并检查存储权限；已生成的原文件备份会保留。</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hui_tools_root_title">根权限</string>
+    <string name="hui_tools_root_sub">能力探测、一键提权、限时租约</string>
+    <string name="hui_tools_hotops_title">热刷入与重启</string>
+    <string name="hui_tools_hotops_sub">分析模块、即时生效、按最低档位重启</string>
+</resources>

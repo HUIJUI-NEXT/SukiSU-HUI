@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="module_repos_search_hint">Search modules</string>
+    <string name="module_repos_search_empty">No matching modules</string>
+    <string name="module_repos_search_clear">Clear search</string>
+</resources>

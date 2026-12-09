@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <com.tungsten.fcl.ui.main.hex.HexBackgroundView
+        android:id="@+id/hex_bg" android:layout_width="0dp" android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/announcement_container"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_percent="0.4">
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/announcement_layout"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_container_white"
+            android:orientation="vertical">
+
+            <com.tungsten.fcllibrary.component.view.FCLTextView
+                android:id="@+id/title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:padding="10dp"
+                android:singleLine="true"
+                android:text="@string/announcement"
+                app:auto_text_tint="true" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@android:color/darker_gray" />
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <com.tungsten.fcllibrary.component.view.FCLTextView
+                    android:id="@+id/announcement"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autoLink="web"
+                    android:padding="10dp"
+                    android:textColorLink="#77FF00"
+                    app:auto_text_tint="true" />
+
+            </ScrollView>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@android:color/darker_gray" />
+
+            <com.tungsten.fcllibrary.component.view.FCLTextView
+                android:id="@+id/date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:padding="10dp"
+                android:singleLine="true"
+                android:text="@string/update_date"
+                app:auto_text_tint="true" />
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <com.tungsten.fcllibrary.component.view.FCLButton
+            android:id="@+id/hide"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/button_hide"
+            app:ripple="true" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+
+    <com.mio.skin.SkinViewer
+        android:id="@+id/skin_viewer" android:layout_width="0dp" android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHeight_percent="0.88" app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintWidth_percent="0.28" />
+    <ScrollView
+        android:id="@+id/hex_home" android:layout_width="0dp" android:layout_height="0dp"
+        android:layout_marginStart="12dp" android:layout_marginEnd="12dp"
+        android:layout_marginTop="8dp" android:layout_marginBottom="8dp"
+        android:clipToPadding="false" android:fillViewport="true" android:scrollbars="vertical"
+        android:overScrollMode="ifContentScrolls"
+        app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toStartOf="@id/skin_viewer"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="16dp"
+            android:background="@drawable/bg_hcl_home_workspace" android:tag="home:workspace">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center_vertical" android:baselineAligned="false">
+                <TextView android:id="@+id/hex_brand" android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1" android:text="@string/hcl_home_brand" android:textColor="@color/hcl_home_text"
+                    android:textSize="28sp" android:textStyle="bold" android:letterSpacing="0.015"
+                    android:accessibilityHeading="true" />
+                <TextView android:id="@+id/hcl_home_release" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp" android:background="@drawable/bg_hcl_home_badge"
+                    android:paddingHorizontal="10dp" android:paddingVertical="5dp"
+                    android:textColor="@color/hcl_home_secondary" android:tag="home:secondary" android:textSize="11sp" />
+            </LinearLayout>
+            <TextView android:id="@+id/hex_tagline" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:text="@string/hcl_home_tagline"
+                android:textColor="@color/hcl_home_secondary" android:tag="home:secondary" android:textSize="13sp" />
+            <LinearLayout android:id="@+id/hex_stats_card" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" android:background="@drawable/bg_hcl_home_surface" android:tag="home:surface"
+                android:orientation="vertical" android:padding="16dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:baselineAligned="false">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                        android:layout_marginEnd="8dp" android:text="@string/hcl_home_instance" android:textSize="11sp" android:textStyle="bold"
+                        android:letterSpacing="0.07" android:textColor="@color/hcl_home_accent" android:tag="home:accent" android:accessibilityHeading="true" />
+                    <TextView android:id="@+id/hcl_home_status" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:background="@drawable/bg_hcl_home_badge" android:paddingHorizontal="9dp" android:paddingVertical="5dp"
+                        android:accessibilityLiveRegion="polite" android:text="@string/hcl_home_not_ready"
+                        android:textSize="11sp" android:textColor="@color/hcl_home_secondary" android:tag="home:secondary" />
+                </LinearLayout>
+                <TextView android:id="@+id/hex_stat_version" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp" android:text="@string/hcl_home_loading" android:textSize="22sp"
+                    android:textStyle="bold" android:textColor="@color/hcl_home_text" android:maxLines="2" android:ellipsize="end" />
+                <TextView android:id="@+id/hcl_home_profile" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:textSize="12sp" android:textColor="@color/hcl_home_secondary" android:tag="home:secondary" />
+                <LinearLayout android:id="@+id/hcl_home_launch_row" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp" android:orientation="horizontal" android:baselineAligned="false">
+                    <Button android:id="@+id/hcl_home_launch" style="@style/HclProHomeButton.Primary" android:layout_width="0dp"
+                        android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="8dp"
+                        android:text="@string/hcl_home_play" />
+                    <Button android:id="@+id/hcl_home_versions" style="@style/HclProHomeButton" android:layout_width="0dp"
+                        android:layout_height="match_parent" android:layout_weight="1" android:text="@string/hcl_home_choose_version"
+                        android:contentDescription="@string/hcl_home_choose_description" />
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp"
+                    android:layout_marginBottom="12dp" android:background="@color/hcl_home_border" android:tag="home:divider" android:importantForAccessibility="no" />
+                <TextView android:id="@+id/hex_stat_renderer" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textSize="12sp" android:textColor="@color/hcl_home_text" android:lineSpacingExtra="2dp" />
+                <TextView android:id="@+id/hex_stat_memory" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:textSize="12sp" android:textColor="@color/hcl_home_text" />
+                <TextView android:id="@+id/hex_stat_java" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:textSize="12sp" android:textColor="@color/hcl_home_text" />
+                <TextView android:id="@+id/hcl_home_device_memory" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp" android:textSize="11sp" android:textColor="@color/hcl_home_secondary" android:tag="home:secondary" android:lineSpacingExtra="2dp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:background="@drawable/bg_hcl_home_surface" android:tag="home:surface"
+                android:orientation="vertical" android:padding="16dp">
+                <TextView android:id="@+id/hex_preset_label" style="@style/HclProHomeSection" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="@string/hcl_home_presets" />
+                <TextView style="@style/HclProHomeHint" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:text="@string/hcl_home_preset_hint" />
+                <LinearLayout android:id="@+id/hex_preset_row" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:orientation="horizontal" android:baselineAligned="false">
+                    <Button android:id="@+id/hex_preset_smooth" style="@style/HclProHomeButton" android:layout_width="0dp"
+                        android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="8dp" android:text="@string/hcl_home_smooth" />
+                    <Button android:id="@+id/hex_preset_balance" style="@style/HclProHomeButton" android:layout_width="0dp"
+                        android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="8dp" android:text="@string/hcl_home_balance" />
+                    <Button android:id="@+id/hex_preset_ultra" style="@style/HclProHomeButton" android:layout_width="0dp"
+                        android:layout_height="match_parent" android:layout_weight="1" android:text="@string/hcl_home_ultra" />
+                </LinearLayout>
+                <Button android:id="@+id/hcl_game_performance" style="@style/HclProHomeButton" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/hcl_performance_title" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:background="@drawable/bg_hcl_home_surface" android:tag="home:surface"
+                android:orientation="vertical" android:padding="16dp">
+                <Button android:id="@+id/hex_mp_btn" style="@style/HclProHomeButton" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:text="@string/hcl_home_mp"
+                    android:textColor="@color/hcl_home_accent" android:textStyle="bold" />
+                <TextView style="@style/HclProHomeHint" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:text="@string/hcl_home_mp_hint" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:background="@drawable/bg_hcl_home_surface" android:tag="home:surface"
+                android:orientation="vertical" android:padding="16dp">
+                <TextView style="@style/HclProHomeSection" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/hcl_home_tools" />
+                <LinearLayout android:id="@+id/hex_tool_row" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:orientation="horizontal" android:baselineAligned="false">
+                    <Button android:id="@+id/hex_light_mode" style="@style/HclProHomeButton" android:layout_width="0dp"
+                        android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="8dp" android:text="@string/hcl_home_light_off" />
+                    <Button android:id="@+id/hex_health_btn" style="@style/HclProHomeButton" android:layout_width="0dp"
+                        android:layout_height="match_parent" android:layout_weight="1" android:text="@string/hcl_home_health" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/hex_bottom_row" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:orientation="horizontal" android:baselineAligned="false">
+                    <Button android:id="@+id/hex_toolbox_btn" style="@style/HclProHomeButton" android:layout_width="0dp"
+                        android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="8dp" android:text="@string/hcl_home_toolbox" />
+                    <Button android:id="@+id/hex_support_btn" style="@style/HclProHomeButton" android:layout_width="0dp"
+                        android:layout_height="match_parent" android:layout_weight="1" android:text="@string/hcl_home_support" />
+                </LinearLayout>
+                <Button android:id="@+id/hex_diagnostics_btn" style="@style/HclProHomeButton" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/hcl_launch_diagnostics" />
+            </LinearLayout>
+            <TextView android:id="@+id/hex_tip" style="@style/HclProHomeHint" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:paddingHorizontal="4dp" android:text="@string/hcl_home_tip" android:textSize="11sp" />
+        </LinearLayout>
+    </ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

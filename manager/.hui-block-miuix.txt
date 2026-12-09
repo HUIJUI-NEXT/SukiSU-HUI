@@ -1,0 +1,30 @@
+    ) { innerPadding ->
+        DynamicManagersMiuixContent(
+            state = state,
+            currentManager = currentManager,
+            installedApps = installedApps,
+            busy = busy,
+            error = error,
+            actions = actions,
+            listState = listState,
+            innerPadding = innerPadding,
+            layoutDirection = layoutDirection,
+            backdropModifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier,
+            nestedScrollConnection = scrollBehavior.nestedScrollConnection,
+        )
+    }
+
+    if (showAddSearch) {
+        DynamicManagerAddSearchMiuix(
+            state = state,
+            apps = apps,
+            searchQuery = searchQuery,
+            onSearchQueryChange = { searchQuery = it },
+            searchFocusRequester = searchFocusRequester,
+            busy = busy,
+            error = error,
+            actions = actions,
+            onDismiss = { showAddSearch = false },
+        )
+    }
+}

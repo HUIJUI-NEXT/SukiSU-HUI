@@ -1,0 +1,14 @@
+*.iml
+.gradle
+.idea
+.kotlin
+.DS_Store
+build
+captures
+.cxx
+local.properties
+key.jks
+ai.aar
+
+# Local assistant endpoint/key. Never commit: a shared key or gateway gets abused.
+ai.properties

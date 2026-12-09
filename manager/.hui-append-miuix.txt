@@ -1,0 +1,103 @@
+
+/**
+ * The pull-to-refresh shell and the list body. Hosted separately so the screen stays a scaffold:
+ * the scroll state, the backdrop layer, the layout direction and the page padding are the only
+ * inputs it needs from the top bar.
+ */
+@Composable
+private fun DynamicManagersMiuixContent(
+    state: DynamicManagerState?,
+    currentManager: InstalledApp?,
+    installedApps: List<InstalledApp>,
+    busy: Boolean,
+    error: String?,
+    actions: DynamicManagersActions,
+    listState: LazyListState,
+    innerPadding: PaddingValues,
+    layoutDirection: LayoutDirection,
+    backdropModifier: Modifier,
+    nestedScrollConnection: NestedScrollConnection,
+) {
+    val pullToRefreshState = rememberPullToRefreshState()
+    val refreshTexts = listOf(
+        stringResource(R.string.refresh_pulling),
+        stringResource(R.string.refresh_release),
+        stringResource(R.string.refresh_refresh),
+        stringResource(R.string.refresh_complete),
+    )
+    val contentPadding = PaddingValues(
+        top = innerPadding.calculateTopPadding() + 6.dp,
+        start = innerPadding.calculateStartPadding(layoutDirection),
+        end = innerPadding.calculateEndPadding(layoutDirection),
+        bottom = FloatingActionButtonDefaults.MinHeight + 20.dp + 12.dp,
+    )
+
+    PullToRefresh(
+        isRefreshing = busy,
+        pullToRefreshState = pullToRefreshState,
+        onRefresh = actions.onRefresh,
+        refreshTexts = refreshTexts,
+        contentPadding = contentPadding,
+    ) {
+        Box(modifier = backdropModifier) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .scrollEndHaptic()
+                    .overScrollVertical()
+                    .nestedScroll(nestedScrollConnection),
+                contentPadding = contentPadding,
+                overscrollEffect = null,
+            ) {
+                item(key = "status", contentType = "status") {
+                    StatusCard(
+                        state = state,
+                        error = error,
+                        onSetEnabled = actions.onSetEnabled,
+                    )
+                }
+
+                currentManager?.let { app ->
+                    item(key = "current", contentType = "manager") {
+                        val currentDetail = state?.entries
+                            ?.firstOrNull { it.packageName == app.packageName }
+                            ?.let { "${it.certSize} bytes · ${it.hash}" }
+                        ManagerCard(
+                            app = app,
+                            packageName = app.packageName,
+                            uid = app.uid,
+                            detail = currentDetail,
+                            current = true,
+                            onRemove = null,
+                        )
+                    }
+                }
+
+                val entries = state?.entries.orEmpty()
+                if (entries.isNotEmpty()) {
+                    item(key = "authorized_header", contentType = "header") {
+                        SectionTitle(stringResource(R.string.dynamic_manager_authorized))
+                    }
+                    items(
+                        items = entries.filter { it.packageName != currentManager?.packageName },
+                        key = { it.packageName },
+                        contentType = { "manager" },
+                    ) { entry ->
+                        val app = installedApps.firstOrNull { it.packageName == entry.packageName }
+                        ManagerCard(
+                            app = app,
+                            packageName = entry.packageName,
+                            uid = entry.uid,
+                            detail = "${entry.certSize} bytes · ${entry.hash}",
+                            current = false,
+                        ) {
+                            actions.onRemove(entry.packageName)
+                        }
+                    }
+                }
+
+            }
+        }
+    }
+}

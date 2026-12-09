@@ -1,0 +1,35 @@
+plugins {
+    id 'com.android.library'
+}
+
+// 跟随 HUI 主工程 extra 里的 SDK/工具链；找不到时回退到本机已安装版本
+def huiCompileSdk = rootProject.ext.has('androidCompileSdkVersion') ? rootProject.ext.androidCompileSdkVersion : 37
+def huiBuildTools = rootProject.ext.has('androidBuildToolsVersion') ? rootProject.ext.androidBuildToolsVersion : '37.0.0'
+
+android {
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+        checkDependencies false
+    }
+
+    buildToolsVersion huiBuildTools
+    namespace 'fr.spse.gamepad_remapper'
+    compileSdk huiCompileSdk
+
+    defaultConfig {
+        minSdk 21
+    }
+
+    // 宿主 :app 只产出 debug/release；自定义 fordebug 会让变体匹配失败，这里只保留标准两种
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SukiSU HUI — 干净、安静、可控</title>
+<meta name="description" content="SukiSU HUI（Huijuisu）是新一代内核级 root 管理器：热刷入、分级重启、低功耗动效、内置主题。">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="field" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="brand" href="#top">
+    <img src="assets/logo.png" alt="" width="32" height="32">
+    <span>SukiSU <b>HUI</b></span>
+  </a>
+  <nav>
+    <a href="#features">功能</a>
+    <a href="#hotops">热刷入</a>
+    <a href="#theme">主题</a>
+    <a href="#donate">捐赠</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <img class="hero-logo" src="assets/logo.png" alt="SukiSU HUI" width="176" height="176">
+    <h1>SukiSU <b>HUI</b></h1>
+    <p class="tagline">干净 · 安静 · 可控</p>
+    <p class="lead">
+      基于 SukiSU 方案的新一代 root 管理器。<br>
+      热刷入模块无需重启，重启按四档精确到单个应用，<br>
+      动效走绘制层，空闲不耗一颗电。
+    </p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/mangi-hui/SukiSU-HUI/releases">下载最新版</a>
+      <a class="btn ghost" href="https://github.com/mangi-hui/SukiSU-HUI">查看源码</a>
+    </div>
+    <p class="meta">v2.0.0 · Android 11–17 · arm64 / armeabi-v7a</p>
+  </section>
+
+  <section id="features" class="section">
+    <h2>为什么是 HUI</h2>
+    <div class="grid">
+      <article class="card">
+        <div class="ico">⚡</div>
+        <h3>热刷入</h3>
+        <p>安装前读压缩包判断它到底碰了什么：只含 WebUI 与脚本的模块当场生效，动内核的模块明确告诉你需要哪一档重启。失败自动回滚到安装前快照。</p>
+      </article>
+      <article class="card">
+        <div class="ico">🔄</div>
+        <h3>四档重启</h3>
+        <p>L1 单应用 1–3 秒、L2 界面 2–5 秒、L3 框架 12–20 秒、L4 整机。系统按变更内容自动推荐最低够用的档位，不做无谓的整机重启。</p>
+      </article>
+      <article class="card">
+        <div class="ico">🔒</div>
+        <h3>限时授权</h3>
+        <p>租约加密落盘，与 boot_id 绑定，重启必然失效；1Hz 看门狗到期自动回收。上限、系统 UID、自授权等约束在客户端就拦住，不发注定失败的调用。</p>
+      </article>
+      <article class="card">
+        <div class="ico">🌊</div>
+        <h3>动效不费电</h3>
+        <p>动画全部走 <code>graphicsLayer</code> 与绘制阶段，不触发重组、不重新布局。系统关闭动画或省电模式下整层降级到静止。</p>
+      </article>
+      <article class="card">
+        <div class="ico">🎨</div>
+        <h3>内置主题</h3>
+        <p>初音未来、樱、赛博、冰川、落日、琥珀、极光、墨，八套配色由四个种子推导完整 Material 3 体系，切换即时全局生效。</p>
+      </article>
+      <article class="card">
+        <div class="ico">🛡</div>
+        <h3>状态不撒谎</h3>
+        <p>内核未安装就是未安装，Shizuku 是 shell 还是 root 分别标注。界面只展示探测到的事实，不显示推测的数字。</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="hotops" class="section split">
+    <div>
+      <h2>热刷入怎么运作</h2>
+      <p>模块 zip 在安装前先被读一遍，不是猜的：</p>
+      <ul class="rules">
+        <li><code>.replace</code> 标记 → <b>整机重启</b></li>
+        <li><code>post-fs-data.sh</code> → <b>整机重启</b></li>
+        <li><code>zygisk/</code> 或框架类替换 → <b>框架级重启</b></li>
+        <li><code>*.ko</code> → 加载内核模块，<b>即时生效</b></li>
+        <li>只有 <code>webroot/</code> 与脚本 → <b>即时生效</b></li>
+      </ul>
+      <p class="note">安装流程是事务化的：空间预检 → 快照 → 安装 → 校验，任一步失败自动还原到安装前的目录状态。</p>
+    </div>
+    <div class="orbit-wrap">
+      <div class="orbit"><span>L1</span></div>
+      <div class="orbit d2"><span>L2</span></div>
+      <div class="orbit d3"><span>L3</span></div>
+      <div class="orbit d4"><span>L4</span></div>
+    </div>
+  </section>
+
+  <section id="theme" class="section">
+    <h2>主题</h2>
+    <p class="center">八套配色，四个种子推导整套语义色。选一套，整个应用跟着变。</p>
+    <div class="palettes">
+      <div class="palette"><i style="--a:#39C5BB;--b:#00E5C0;--c:#7CE0D3"></i><span>初音未来</span></div>
+      <div class="palette"><i style="--a:#E86A8A;--b:#FFB7C5;--c:#F48FB1"></i><span>樱</span></div>
+      <div class="palette"><i style="--a:#7C4DFF;--b:#00E5FF;--c:#FF2E88"></i><span>赛博</span></div>
+      <div class="palette"><i style="--a:#2E7DFF;--b:#6FD3FF;--c:#9BB8FF"></i><span>冰川</span></div>
+      <div class="palette"><i style="--a:#FF7A45;--b:#FFB86B;--c:#C86BFF"></i><span>落日</span></div>
+      <div class="palette"><i style="--a:#C9982F;--b:#E8C86A;--c:#8D6E3A"></i><span>琥珀</span></div>
+      <div class="palette"><i style="--a:#34D399;--b:#8B5CF6;--c:#38BDF8"></i><span>极光</span></div>
+      <div class="palette"><i style="--a:#4A4A52;--b:#8A8A96;--c:#2A2A31"></i><span>墨</span></div>
+    </div>
+  </section>
+
+  <section id="donate" class="section donate">
+    <h2>支持开发</h2>
+    <p class="center">
+      SukiSU HUI 始终免费、开源。<br>
+      如果它帮到了你，可以通过下面的微信收款码支持作者。
+    </p>
+    <figure class="qr">
+      <img src="assets/donate-wechat.png" alt="微信收款码" width="260">
+      <figcaption>微信支付 · 青羽</figcaption>
+    </figure>
+  </section>
+
+  <footer>
+    <p>SukiSU HUI · Huijuisu · 基于 SukiSU Nova 二次开发</p>
+    <p>
+      <a href="https://github.com/mangi-hui/SukiSU-HUI">GitHub</a>
+      <a href="https://github.com/mangi-hui/SukiSU-HUI/issues">反馈</a>
+      <a href="https://github.com/mangi-hui/SukiSU-HUI/blob/main/LICENSE">许可</a>
+    </p>
+  </footer>
+
+</main>
+
+<script src="main.js"></script>
+</body>
+</html>

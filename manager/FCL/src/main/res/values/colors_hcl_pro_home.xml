@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hcl_home_surface">#F7F9FF</color>
+    <color name="hcl_home_surface_alt">#EDF1FB</color>
+    <color name="hcl_home_text">#182238</color>
+    <color name="hcl_home_secondary">#52617A</color>
+    <color name="hcl_home_accent">#5742CB</color>
+    <color name="hcl_home_teal">#087C84</color>
+    <color name="hcl_home_border">#D7DEEE</color>
+    <color name="hcl_home_glow">#22745BEE</color>
+    <color name="hcl_home_grid_fill">#08745BEE</color>
+    <color name="hcl_home_workspace">#F5EDF2FC</color>
+    <color name="hcl_home_success_surface">#E0F3ED</color>
+    <color name="hcl_home_success_text">#16634D</color>
+    <color name="hcl_home_action_focus">#DDE4FC</color>
+    <color name="hcl_home_ripple">#29745BEE</color>
+    <color name="hcl_home_primary_start">#5943CE</color>
+    <color name="hcl_home_primary_end">#3269BB</color>
+    <color name="hcl_home_selected">#5641C5</color>
+    <color name="hcl_home_selected_focus">#432EAA</color>
+</resources>

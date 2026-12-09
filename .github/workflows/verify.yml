@@ -1,0 +1,83 @@
+name: verify
+
+# Runs before any Gradle job. These checks fail in seconds and cover the error classes a rename
+# or an automated refactor actually introduces, so a broken push never reaches the 5-minute
+# Android build.
+
+on:
+  push:
+    branches: [ main, dev ]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Structure (brace depth)
+        run: sh scripts/hui-structure.sh manager
+
+      - name: Symbols (imports resolve)
+        run: sh scripts/hui-symbols.sh manager
+
+      - name: Identity and resources
+        run: sh scripts/hui-preflight.sh manager
+
+      - name: Code health (ratchets)
+        run: sh scripts/hui-code-health.sh manager
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### HUI static checks"
+            echo ""
+            echo '```'
+            sh scripts/hui-code-health.sh manager | head -40 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  detekt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # Deliberately NOT wired as a Gradle plugin: plugin resolution happens at configuration
+    # time, so a version mismatch would break the whole :app build instead of one check.
+    # Running the CLI keeps detekt advisory and leaves the APK pipeline independent.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Detekt CLI
+        run: |
+          VER=1.23.8
+          curl -fsSL -o detekt.jar \
+            "https://github.com/detekt/detekt/releases/download/v${VER}/detekt-cli-${VER}-all.jar"
+
+      - name: Run detekt
+        run: |
+          java -jar detekt.jar \
+            --config manager/config/detekt/detekt.yml \
+            --input manager/app/src/main/java \
+            --report xml:detekt-report.xml \
+            --build-upon-default-config \
+            --parallel
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: detekt-report
+          path: detekt-report.xml
+          if-no-files-found: ignore

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hui_tools_root_title">Root access</string>
+    <string name="hui_tools_root_sub">Capability probe, one-tap acquire, expiring leases</string>
+    <string name="hui_tools_hotops_title">Hot install &amp; restart</string>
+    <string name="hui_tools_hotops_sub">Analyse a module, apply it live, restart at the lowest sufficient level</string>
+</resources>

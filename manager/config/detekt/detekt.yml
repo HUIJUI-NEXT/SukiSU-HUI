@@ -1,0 +1,149 @@
+# HUI · detekt configuration
+#
+# These thresholds are the CI gate for the "石山" problem. They are set to the values the tree
+# already meets *after* the refactor, so they block regressions rather than requiring a big bang.
+# Raise a number only with a note in the PR explaining why the file cannot be split.
+
+build:
+  maxIssues: 0
+
+config:
+  validation: false
+  warningsAsErrors: true
+
+processors:
+  active: true
+  exclude:
+    - '**/build/**'
+    - '**/test/**'
+    - '**/androidTest/**'
+
+console-reports:
+  active: true
+  exclude:
+    - 'ProjectStatisticsReport'
+
+complexity:
+  active: true
+  LongMethod:
+    active: true
+    # 120 lines. The five longest functions in the tree are already under this after the
+    # catalog split; anything longer is a screen or a ViewModel that should delegate.
+    threshold: 120
+    ignoreAnnotated: ['Composable']
+  LongParameterList:
+    active: true
+    functionThreshold: 8
+    constructorThreshold: 10
+    ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    active: true
+    # `when` over the route enum is legitimately wide; 20 is the ceiling before a split.
+    threshold: 20
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 40
+    thresholdInClasses: 40
+    # ViewModels that hold one setter per preference are the known debt; allow more there.
+    thresholdInInterfaces: 20
+    thresholdInObjects: 40
+    thresholdInEnums: 12
+    ignoreDeprecated: true
+    ignorePrivate: true
+    ignoreOverridden: true
+  NestedBlockDepth:
+    active: true
+    threshold: 5
+  ComplexCondition:
+    active: true
+    threshold: 5
+  TooManyReturnStatements:
+    active: false
+
+style:
+  active: true
+  MagicNumber:
+    active: false   # dp/sp literals live in design tokens; enforcing here fights Compose
+  MaxLineLength:
+    active: true
+    maxLineLength: 140
+    excludeCommentStatements: true
+  ReturnCount:
+    active: false
+  UnusedPrivateMember:
+    active: true
+  UnusedPrivateProperty:
+    active: true
+  ForbiddenComment:
+    active: true
+    comments:
+      - reason: 'No TODOs without an owner and a tracking issue.'
+        value: 'TODO:'
+      - reason: 'No FIXME left in a release branch.'
+        value: 'FIXME:'
+  WildcardImport:
+    active: false   # `com.sukisu.hui.ai.api.*` is intentional in the AI host
+  ForbiddenImport:
+    active: true
+    imports:
+      - value: 'kotlinx.coroutines.GlobalScope'
+        reason: 'GlobalScope leaks work past the caller; use viewModelScope or an injected scope.'
+      - value: 'kotlin.concurrent.Thread.sleep'
+        reason: 'Blocking sleep in a coroutine wastes a dispatcher thread; use delay().'
+  UnnecessaryAbstractClass:
+    active: false
+  DataClassContainsFunctions:
+    active: false
+  FunctionOnlyReturningConstant:
+    active: false
+
+potential-bugs:
+  active: true
+  UnsafeCallOnNullableType:
+    active: true    # this is the `!!` ban; the tree is at zero
+  UnsafeCast:
+    active: true
+  LateinitUsage:
+    active: false
+  IgnoredReturnValue:
+    active: false
+
+naming:
+  active: true
+  FunctionNaming:
+    active: true
+    # @Composable functions are PascalCase by convention; do not fight the framework.
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    active: true
+    constantPattern: '[A-Z][_A-Z0-9]*'
+  VariableNaming:
+    active: true
+  MatchingDeclarationName:
+    active: true
+    mustBeFirst: false
+
+performance:
+  active: true
+  SpreadOperator:
+    active: false   # vararg forwarding in Compose modifiers is fine
+
+formatting:
+  active: true
+  android: false
+  autoCorrect: false
+  Indentation:
+    active: true
+    indentSize: 4
+  MaximumLineLength:
+    active: true
+    maxLineLength: 140
+  NoTrailingSpaces:
+    active: true
+  NoUnusedImports:
+    active: true
+  NoConsecutiveBlankLines:
+    active: true
+  Filename:
+    active: false   # several files hold a small family of related declarations

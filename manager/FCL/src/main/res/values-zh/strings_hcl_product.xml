@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hcl_modpack_install_incomplete">整合包安装未完成</string>
+    <string name="hcl_modpack_install_incomplete_retry">部分必需文件尚未完成下载或校验，已保留当前游戏实例。请检查网络后启动该实例，重试剩余文件的下载。</string>
+    <string name="hcl_launch_busy">已有启动任务正在准备，请等待完成或先取消该任务。</string>
+    <string name="hcl_profile_product">HCL Pro · 游戏库</string>
+    <string name="hcl_profile_legacy">旧版游戏目录 · 兼容</string>
+    <string name="hcl_launch_diagnostics">启动诊断</string>
+    <string name="hcl_diagnostics_loading">正在读取上次启动计划…</string>
+    <string name="hcl_diagnostics_empty">启动一次游戏后即可查看报告。HCLCore 会记录实际运行时、渲染器、内存预算、启动检查和分阶段耗时。桥接创建成功不等于游戏已完成加载。</string>
+    <string name="hcl_diagnostics_copy">复制报告</string>
+    <string name="hcl_diagnostics_copied">已复制启动报告</string>
+</resources>

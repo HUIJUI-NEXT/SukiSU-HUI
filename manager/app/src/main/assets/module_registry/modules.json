@@ -1,0 +1,2461 @@
+{
+  "schemaVersion": 1,
+  "buildId": "54e8849828f6032b",
+  "modules": [
+    {
+      "id": "A-STEPS",
+      "name": "拟步[HyperOS]",
+      "summary": "拟步 · 智能步数与步数管理",
+      "authors": [
+        {
+          "name": "xiaoji0308",
+          "url": "https://github.com/xiaoji0308"
+        }
+      ],
+      "tags": [],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/dddd96b10cbeec75.webp",
+      "stable": {
+        "version": "1204",
+        "versionCode": 20261204,
+        "publishedAt": "2026-12-04T10:05:17Z"
+      },
+      "stars": 19,
+      "starsRepository": "xiaoji0308/Steps",
+      "detail": "api/v1/modules/A-STEPS.json",
+      "updatedAt": "2026-12-04T10:05:17Z"
+    },
+    {
+      "id": "AD_Killer_By_NFQUEUE",
+      "name": "AD Killer (by NFQUEUE)",
+      "summary": "基于 NFQUEUE 的 Android 本地去广告模块，提供规则管理、应用名单和离线 WebUI。需要内核支持 NFQUEUE。",
+      "authors": [
+        {
+          "name": "fengwenhua",
+          "url": "https://github.com/fengwenhua"
+        }
+      ],
+      "tags": [
+        "ad-blocking",
+        "network",
+        "privacy"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v1.2.17",
+        "versionCode": 13701,
+        "publishedAt": "2026-11-25T01:46:45Z"
+      },
+      "stars": 12,
+      "starsRepository": "fengwenhua/AD_Killer_By_NFQUEUE",
+      "detail": "api/v1/modules/AD_Killer_By_NFQUEUE.json",
+      "updatedAt": "2026-11-25T01:46:45Z"
+    },
+    {
+      "id": "AZenith",
+      "name": "AZenith火",
+      "summary": "A Dynamic Performance Module to tweak gaming experience while keeping user preferences",
+      "authors": [
+        {
+          "name": "Liliya",
+          "url": "https://github.com/Liliya2727"
+        },
+        {
+          "name": "Xia",
+          "url": "https://github.com/ryanistr"
+        },
+        {
+          "name": "Kanao",
+          "url": "https://github.com/kanaodnd"
+        }
+      ],
+      "tags": [
+        "performance",
+        "tools"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/1e142f7a865af89d.jpg",
+      "stable": {
+        "version": "5.3 (2049-56aa3446-Stellars-Beta)",
+        "versionCode": 2049,
+        "publishedAt": "2026-10-23T14:45:59Z"
+      },
+      "stars": 157,
+      "starsRepository": "Liliya2727/AZenith",
+      "detail": "api/v1/modules/AZenith.json",
+      "updatedAt": "2026-11-30T13:16:16.674Z"
+    },
+    {
+      "id": "ByeBlur",
+      "name": "Bye Blur",
+      "summary": "Disable the blur effect, this improves performance by discarding this complex visual effect.",
+      "authors": [
+        {
+          "name": "Lean",
+          "url": "https://github.com/LeanxModulostk"
+        }
+      ],
+      "tags": [
+        "blur",
+        "performance",
+        "reduce",
+        "smooth",
+        "disable",
+        "effect"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/6fc6bb874bb5ad22.jpg",
+      "stable": {
+        "version": "v9",
+        "versionCode": 9,
+        "publishedAt": "2026-11-13T21:57:55Z"
+      },
+      "stars": 17,
+      "starsRepository": "LeanxModulostk/Bye-Blur",
+      "detail": "api/v1/modules/ByeBlur.json",
+      "updatedAt": "2026-11-16T08:58:51.970Z"
+    },
+    {
+      "id": "COPG",
+      "name": "COPG",
+      "summary": "Advanced Android customization & spoofing — per-app device, CPU, GPU, Build, SIM, DRM and ID control with a WebUI.",
+      "authors": [
+        {
+          "name": "AlirezaParsi",
+          "url": "https://github.com/AlirezaParsi"
+        }
+      ],
+      "tags": [
+        "gaming",
+        "spoofing",
+        "tweaks",
+        "webui",
+        "zygisk"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/4b6804c0f27f12f5.png",
+      "stable": {
+        "version": "7.8.2",
+        "versionCode": 782,
+        "publishedAt": "2026-11-21T14:02:51Z"
+      },
+      "stars": 449,
+      "starsRepository": "AlirezaParsi/COPG",
+      "detail": "api/v1/modules/COPG.json",
+      "updatedAt": "2026-11-21T14:02:51Z"
+    },
+    {
+      "id": "COPG-VD",
+      "name": "COPG-VD",
+      "summary": "Globally spoof your device fingerprint and build properties so that even system apps and the whole device see the forged values.",
+      "authors": [
+        {
+          "name": "VD171",
+          "url": "https://github.com/VD171"
+        }
+      ],
+      "tags": [
+        "kernelsu",
+        "apatch",
+        "magisk",
+        "root",
+        "spoofing",
+        "fingerprint",
+        "zygisk",
+        "props",
+        "webui"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/b4bb76883f8eb9e3.png",
+      "stable": {
+        "version": "v6.20-vd",
+        "versionCode": 602000,
+        "publishedAt": "2026-12-01T23:40:20Z"
+      },
+      "stars": 190,
+      "starsRepository": "VD171/COPG-VD",
+      "detail": "api/v1/modules/COPG-VD.json",
+      "updatedAt": "2026-12-07T19:08:58.485Z"
+    },
+    {
+      "id": "CRecordEvolution",
+      "name": "CRecord Evolution",
+      "summary": "在 root 管理器的模块描述里实时显示电池健康度，内置 WebUI 估算曲线，刷入即用、零配置。 | Real-time battery health in your root manager's module description, with a built-in WebUI — flash and go, zero configuration.",
+      "authors": [
+        {
+          "name": "f1owkang",
+          "url": "https://github.com/f1owkang"
+        },
+        {
+          "name": "hcnk3HrzQe",
+          "url": "https://github.com/hcnk3HrzQe"
+        }
+      ],
+      "tags": [
+        "battery",
+        "power",
+        "root",
+        "magisk",
+        "kernelsu"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/ef5a7662da7b1a2d.png",
+      "stable": {
+        "version": "1.4.3",
+        "versionCode": 43,
+        "publishedAt": "2026-12-03T12:02:50Z"
+      },
+      "stars": 40,
+      "starsRepository": "f1owkang/CRecordEvolution",
+      "detail": "api/v1/modules/CRecordEvolution.json",
+      "updatedAt": "2026-12-05T05:15:54.885Z"
+    },
+    {
+      "id": "CertBridge",
+      "name": "证书桥",
+      "summary": "把 Reqable / ProxyPin / 自定义 PEM 注入系统信任库，兼容 Magisk、KernelSU、APatch。",
+      "authors": [
+        {
+          "name": "许小墨",
+          "url": "https://github.com/Eikeitsu"
+        }
+      ],
+      "tags": [
+        "system",
+        "security",
+        "tools"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/2ed88922ec2dff12.png",
+      "stable": {
+        "version": "v5.2.1",
+        "versionCode": 50210,
+        "publishedAt": "2026-12-03T08:13:53Z"
+      },
+      "stars": 79,
+      "starsRepository": "Eikeitsu/CertBridge",
+      "detail": "api/v1/modules/CertBridge.json",
+      "updatedAt": "2026-12-03T08:13:53Z"
+    },
+    {
+      "id": "Clear_Rubbish",
+      "name": "AutoPurge Pro",
+      "summary": "面向 Android Root 设备的智能清理模块：自动发现应用、扫描缓存与残留、分析空间占用，六道校验后安全清理。",
+      "authors": [
+        {
+          "name": "liancan",
+          "url": "https://github.com/yunyu614"
+        }
+      ],
+      "tags": [
+        "android",
+        "root",
+        "cleaner",
+        "storage",
+        "automation",
+        "webui"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v4.5.4",
+        "versionCode": 454,
+        "publishedAt": "2026-12-03T20:05:02Z"
+      },
+      "stars": 29,
+      "starsRepository": "yunyu614/AutoPurge-Pro",
+      "detail": "api/v1/modules/Clear_Rubbish.json",
+      "updatedAt": "2026-12-03T20:05:02Z"
+    },
+    {
+      "id": "FreePPS",
+      "name": "FreePPS",
+      "summary": "解锁并启用米系设备的公版 PPS 快充协议支持。",
+      "authors": [
+        {
+          "name": "酷安@瓦力喀/GitHub@Seyud",
+          "url": "https://github.com/Seyud"
+        }
+      ],
+      "tags": [
+        "free-pps",
+        "pps",
+        "programmable-power-supply",
+        "xiaomi"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/86fe640cbee594cb.png",
+      "stable": {
+        "version": "v1.7.0",
+        "versionCode": 20260821,
+        "publishedAt": "2026-10-12T09:00:55Z"
+      },
+      "stars": 331,
+      "starsRepository": "Seyud/FreePPS",
+      "detail": "api/v1/modules/FreePPS.json",
+      "updatedAt": "2026-10-12T10:06:11.284Z"
+    },
+    {
+      "id": "KernelSU-Tuner",
+      "name": "KernelSU Tuner",
+      "summary": "Kernel-level tuning for rooted Android. Performance profiles that switch themselves based on temperature, screen state and charging, plus charge limiting, per-app policies and a WebUI console.",
+      "authors": [
+        {
+          "name": "ylh440104",
+          "url": "https://github.com/ylh440104"
+        }
+      ],
+      "tags": [
+        "kernelsu",
+        "root",
+        "performance",
+        "tuning",
+        "battery",
+        "system"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/b5e57153d1e72350.png",
+      "stable": {
+        "version": "v3.6.0",
+        "versionCode": 30060,
+        "publishedAt": "2026-11-10T00:37:39Z"
+      },
+      "stars": 31,
+      "starsRepository": "ylh440104/KernelSU-Tuner",
+      "detail": "api/v1/modules/KernelSU-Tuner.json",
+      "updatedAt": "2026-11-10T00:37:39Z"
+    },
+    {
+      "id": "Logd_Disabler_ColorOS16",
+      "name": "ColorOS16 优化版",
+      "summary": "ColorOS 16（一加 / OPPO）系统精简与隐私优化。图形界面逐项关闭日志、遥测、云控域名与冗余服务，所有改动可一键还原。",
+      "authors": [
+        {
+          "name": "starlifezzz",
+          "url": "https://github.com/starlifezzz"
+        }
+      ],
+      "tags": [
+        "coloros",
+        "oplus",
+        "oneplus",
+        "debloat",
+        "privacy",
+        "telemetry",
+        "logs"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v2.3.29",
+        "versionCode": 62,
+        "publishedAt": "2026-11-16T12:37:00Z"
+      },
+      "stars": 27,
+      "starsRepository": "starlifezzz/Logd_Disabler_ColorOS16",
+      "detail": "api/v1/modules/Logd_Disabler_ColorOS16.json",
+      "updatedAt": "2026-11-16T12:50:15.693Z"
+    },
+    {
+      "id": "MagicNet",
+      "name": "MagicNet",
+      "summary": "Android root 设备上的 sing-box 透明网络工作台，支持 TUN、eBPF、订阅导入、应用与热点分流，以及 WebUI、CLI 和 MCP。",
+      "authors": [
+        {
+          "name": "LIghtJUNction",
+          "url": "https://github.com/LIghtJUNction"
+        }
+      ],
+      "tags": [
+        "network",
+        "proxy",
+        "sing-box",
+        "tools"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/3c34d4d23d484c3b.png",
+      "stable": {
+        "version": "v1.9.6",
+        "versionCode": 10624,
+        "publishedAt": "2026-12-03T15:05:01Z"
+      },
+      "stars": 244,
+      "starsRepository": "LIghtJUNction/MagicNet",
+      "detail": "api/v1/modules/MagicNet.json",
+      "updatedAt": "2026-12-08T00:19:15.398Z"
+    },
+    {
+      "id": "Mediatek_Mali_GPU_Governor",
+      "name": "天玑 GPU 调速器",
+      "summary": "适用于联发科 Mali GPU 的动态调速器：Rust 引擎实时监控 GPU 负载并动态调整频率，在游戏性能与功耗之间取得平衡。",
+      "authors": [
+        {
+          "name": "瓦力喀 / Seyud",
+          "url": "https://github.com/Seyud"
+        },
+        {
+          "name": "Tools-cx-app",
+          "url": "https://github.com/Tools-cx-app"
+        }
+      ],
+      "tags": [
+        "gpu",
+        "governor",
+        "mali",
+        "mediatek"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/f784b1d7dff06d0a.png",
+      "stable": {
+        "version": "v2.12.5",
+        "versionCode": 20261012,
+        "publishedAt": "2026-10-12T04:39:36Z"
+      },
+      "stars": 81,
+      "starsRepository": "Seyud/Mediatek_Mali_GPU_Governor",
+      "detail": "api/v1/modules/Mediatek_Mali_GPU_Governor.json",
+      "updatedAt": "2026-10-12T09:19:47.073Z"
+    },
+    {
+      "id": "MoveCertificate",
+      "name": "MoveCertificate",
+      "summary": "支持Android7-17移动证书，兼容magiskv20.4+/kernelsu/APatch",
+      "authors": [
+        {
+          "name": "ys1231",
+          "url": "https://github.com/ys1231"
+        }
+      ],
+      "tags": [],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v1.6.2",
+        "versionCode": 28,
+        "publishedAt": "2026-09-02T13:29:48Z"
+      },
+      "stars": 5,
+      "starsRepository": "ys1231/MoveCertificate-ksu",
+      "detail": "api/v1/modules/MoveCertificate.json",
+      "updatedAt": "2026-11-06T05:18:06.651Z"
+    },
+    {
+      "id": "QSC_Battery",
+      "name": "充电控制",
+      "summary": "电量/温度停充与可选电流控制，附 WebUI、伴侣 APP 与可选守护进程。",
+      "authors": [
+        {
+          "name": "top大佬"
+        },
+        {
+          "name": "许小墨",
+          "url": "https://github.com/Eikeitsu"
+        }
+      ],
+      "tags": [
+        "system",
+        "battery",
+        "tools"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/4f63d92c815e1177.png",
+      "stable": {
+        "version": "2026.12.07",
+        "versionCode": 2026120701,
+        "publishedAt": "2026-12-07T10:45:28Z"
+      },
+      "stars": 89,
+      "starsRepository": "Eikeitsu/QSC-Battery",
+      "detail": "api/v1/modules/QSC_Battery.json",
+      "updatedAt": "2026-12-07T10:45:28Z"
+    },
+    {
+      "id": "ReSuSFS",
+      "name": "ReSuSFS",
+      "summary": "SuSFS for KernelSU (Built-in & LKM Supported) | Strong Hiding by Default | Powerful UserHub Script Manager with Scheduling | Clean Configs & Toggles",
+      "authors": [
+        {
+          "name": "ahmed-alnassif",
+          "url": "https://github.com/ahmed-alnassif"
+        }
+      ],
+      "tags": [
+        "automate",
+        "freedom",
+        "lkm",
+        "susfs",
+        "root-hiding"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/95dbf1081f54f345.png",
+      "stable": {
+        "version": "v26.10.23",
+        "versionCode": 22,
+        "publishedAt": "2026-10-23T10:22:26Z"
+      },
+      "stars": 195,
+      "starsRepository": "ahmed-alnassif/ReSuSFS",
+      "detail": "api/v1/modules/ReSuSFS.json",
+      "updatedAt": "2026-10-23T10:22:26Z"
+    },
+    {
+      "id": "SvcHub",
+      "name": "SvcHub",
+      "summary": "一个开机启动和保活 Termux 服务和二进制服务的管理模块，支持多种启停策略、二进制服务更新，并带有 WebUI 聚合管理",
+      "authors": [
+        {
+          "name": "LimpidMo",
+          "url": "https://github.com/LimpidMo"
+        }
+      ],
+      "tags": [
+        "termux",
+        "service",
+        "tools"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/0a2dfed188db2b04.png",
+      "stable": {
+        "version": "1.5.1",
+        "versionCode": 14,
+        "publishedAt": "2026-11-09T08:01:40Z"
+      },
+      "stars": 42,
+      "starsRepository": "LimpidMo/SvcHub",
+      "detail": "api/v1/modules/SvcHub.json",
+      "updatedAt": "2026-11-18T01:23:15.169Z"
+    },
+    {
+      "id": "VanadiumWebviewManager",
+      "name": "Vanadium WebView Manager",
+      "summary": "Vanadium GrapheneOS hardened Chromium-based browser and WebView, focused on security and privacy. Installs and updates WebView, Browser and Config, with WebUI.",
+      "authors": [
+        {
+          "name": "Lean",
+          "url": "https://github.com/LeanxModulostk"
+        }
+      ],
+      "tags": [
+        "webview",
+        "privacy",
+        "security",
+        "webui"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/6fc6bb874bb5ad22.jpg",
+      "stable": {
+        "version": "3.1",
+        "versionCode": 31,
+        "publishedAt": "2026-11-13T21:31:26Z"
+      },
+      "stars": 21,
+      "starsRepository": "LeanxModulostk/VanadiumWebviewManager",
+      "detail": "api/v1/modules/VanadiumWebviewManager.json",
+      "updatedAt": "2026-11-16T08:59:56.855Z"
+    },
+    {
+      "id": "acc",
+      "name": "Advanced Charging Controller (ACC) with WebUI",
+      "summary": "Extend your battery's service life by controlling charging current, temperature, and voltage.",
+      "authors": [
+        {
+          "name": "Infiniti151",
+          "url": "https://github.com/Infiniti151"
+        },
+        {
+          "name": "VR25",
+          "url": "https://github.com/VR25"
+        }
+      ],
+      "tags": [
+        "charging-controller",
+        "battery-longevity",
+        "battery-health"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/26ef13138d9c44b8.png",
+      "stable": {
+        "version": "v1.7.0 (ACC: dev-2025-06-06)",
+        "versionCode": 10700,
+        "publishedAt": "2026-12-03T12:23:21Z"
+      },
+      "stars": 17,
+      "starsRepository": "Infiniti151/acc-with-webui",
+      "detail": "api/v1/modules/acc.json",
+      "updatedAt": "2026-12-03T20:28:36.410Z"
+    },
+    {
+      "id": "adbdisabler",
+      "name": "ADB Disabler",
+      "summary": "Blocks adb,dev options,OEM unlock at boot",
+      "authors": [
+        {
+          "name": "Shuos118",
+          "url": "https://github.com/Shuos118"
+        }
+      ],
+      "tags": [],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/e7734a970891d0f7.png",
+      "stable": {
+        "version": "1.1.2",
+        "versionCode": 10102,
+        "publishedAt": "2026-12-05T04:37:14Z"
+      },
+      "stars": 3,
+      "starsRepository": "Shuos118/ADB-Disabler",
+      "detail": "api/v1/modules/adbdisabler.json",
+      "updatedAt": "2026-12-05T05:15:54.885Z"
+    },
+    {
+      "id": "adblocker",
+      "name": "ADBlocker",
+      "summary": "Blocks ads and trackers in the apps you choose with browser ad-blocking lists (EasyList, uBlock Origin, AdGuard), including inside HTTPS.",
+      "authors": [
+        {
+          "name": "Mercury Li",
+          "url": "https://github.com/lihenggui"
+        }
+      ],
+      "tags": [
+        "adblock",
+        "privacy",
+        "network"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/c3a4530bc036a62a.png",
+      "stable": {
+        "version": "v0.1.19",
+        "versionCode": 20,
+        "publishedAt": "2026-12-08T03:58:06Z"
+      },
+      "stars": 29,
+      "starsRepository": "lihenggui/ADBlocker",
+      "detail": "api/v1/modules/adblocker.json",
+      "updatedAt": "2026-12-08T03:58:06Z"
+    },
+    {
+      "id": "altdb",
+      "name": "altdb",
+      "summary": "Alternative adb server over TCP or guest-to-host vsock",
+      "authors": [
+        {
+          "name": "Nullptr",
+          "url": "https://github.com/Dr-TSNG"
+        }
+      ],
+      "tags": [
+        "tools"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v0.4.0",
+        "versionCode": 35,
+        "publishedAt": "2026-12-06T04:34:43Z"
+      },
+      "stars": 117,
+      "starsRepository": "Dr-TSNG/altdb",
+      "detail": "api/v1/modules/altdb.json",
+      "updatedAt": "2026-12-06T04:34:43Z"
+    },
+    {
+      "id": "ancli",
+      "name": "AnCLI",
+      "summary": "在 Root 安卓设备上运行 Ubuntu Linux 命令行工具和 AI Agent。",
+      "authors": [
+        {
+          "name": "AHLLX",
+          "url": "https://github.com/AHLLX"
+        }
+      ],
+      "tags": [
+        "root",
+        "terminal",
+        "linux",
+        "proot",
+        "tools"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/a8204981e4610cd4.png",
+      "stable": {
+        "version": "v1.2.671",
+        "versionCode": 82,
+        "publishedAt": "2026-11-26T12:39:44Z"
+      },
+      "stars": 8,
+      "starsRepository": "AHLLX/AnCLI",
+      "detail": "api/v1/modules/ancli.json",
+      "updatedAt": "2026-12-01T13:42:20.876Z"
+    },
+    {
+      "id": "auriya",
+      "name": "Auriya",
+      "summary": "Yet Another Android Performance Optimizer",
+      "authors": [
+        {
+          "name": "Pavelc4",
+          "url": "https://github.com/pavelc4"
+        }
+      ],
+      "tags": [
+        "performance",
+        "gaming",
+        "optimizer",
+        "telemetry",
+        "system"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/fa21522f92290d3d.png",
+      "stable": {
+        "version": "2.2.2 (870-d62e265-release)",
+        "versionCode": 870,
+        "publishedAt": "2026-11-03T14:02:50Z"
+      },
+      "stars": 47,
+      "starsRepository": "pavelc4/auriya",
+      "detail": "api/v1/modules/auriya.json",
+      "updatedAt": "2026-11-18T01:23:15.169Z"
+    },
+    {
+      "id": "autousb",
+      "name": "Auto USB",
+      "summary": "Plug in to automatically turn on USB Automatically turns off when unplugged",
+      "authors": [
+        {
+          "name": "Shuos118",
+          "url": "https://github.com/Shuos118"
+        }
+      ],
+      "tags": [],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/79e9414f0d5b9391.png",
+      "stable": {
+        "version": "1.1.1",
+        "versionCode": 10101,
+        "publishedAt": "2026-12-05T05:15:25Z"
+      },
+      "stars": 4,
+      "starsRepository": "Shuos118/Auto-USB",
+      "detail": "api/v1/modules/autousb.json",
+      "updatedAt": "2026-12-05T05:15:54.885Z"
+    },
+    {
+      "id": "big_brother",
+      "name": "Big Brother",
+      "summary": "Records which apps access shared files or request device identifiers and other private data. Jail lets you isolate selected apps and control what they can access.",
+      "authors": [
+        {
+          "name": "Mercury Li",
+          "url": "https://github.com/lihenggui"
+        }
+      ],
+      "tags": [],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v0.6.1",
+        "versionCode": 15,
+        "publishedAt": "2026-12-02T01:45:40Z"
+      },
+      "stars": 11,
+      "starsRepository": "lihenggui/bigbrother",
+      "detail": "api/v1/modules/big_brother.json",
+      "updatedAt": "2026-12-02T01:45:40Z"
+    },
+    {
+      "id": "cacerts_bind_manager",
+      "name": "System CA Manager",
+      "summary": "系统证书管理模块，自动适配 /system 与 Android 14+ /apex 证书路径",
+      "authors": [
+        {
+          "name": "jjh138792",
+          "url": "https://github.com/jjh138792"
+        }
+      ],
+      "tags": [
+        "system"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v1.0.0",
+        "versionCode": 100,
+        "publishedAt": "2026-11-01T09:13:50Z"
+      },
+      "stars": 1,
+      "starsRepository": "jjh138792/System-CA-Manager",
+      "detail": "api/v1/modules/cacerts_bind_manager.json",
+      "updatedAt": "2026-11-01T11:30:58.490Z"
+    },
+    {
+      "id": "chargebypasscap",
+      "name": "ChargeBypassCap",
+      "summary": "Adjustable charge cap for Sakata kernel via the bypass node.",
+      "authors": [
+        {
+          "name": "9M2PJU",
+          "url": "https://github.com/9M2PJU"
+        }
+      ],
+      "tags": [
+        "battery",
+        "charging"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v1.15",
+        "versionCode": 19,
+        "publishedAt": "2026-11-04T07:58:05Z"
+      },
+      "stars": 1,
+      "starsRepository": "9M2PJU/ChargeBypassCap",
+      "detail": "api/v1/modules/chargebypasscap.json",
+      "updatedAt": "2026-12-01T13:44:04.615Z"
+    },
+    {
+      "id": "chargebypasscap-pmi",
+      "name": "ChargeBypassCap PMI",
+      "summary": "Adjustable charge cap for POCO X3 Pro via input_suspend.",
+      "authors": [
+        {
+          "name": "9M2PJU",
+          "url": "https://github.com/9M2PJU"
+        }
+      ],
+      "tags": [
+        "battery",
+        "charging"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v1.10",
+        "versionCode": 12,
+        "publishedAt": "2026-11-04T07:58:15Z"
+      },
+      "stars": 1,
+      "starsRepository": "9M2PJU/ChargeBypassCap-PMI",
+      "detail": "api/v1/modules/chargebypasscap-pmi.json",
+      "updatedAt": "2026-11-16T12:15:03.847Z"
+    },
+    {
+      "id": "classic_galaxy_sounds",
+      "name": "Classic Galaxy Sounds",
+      "summary": "The original sounds of classic Galaxy phones (Galaxy S3 and friends) on One UI 8/9. Extracted on the phone from the old Galaxy's official firmware; no Samsung audio is bundled.",
+      "authors": [
+        {
+          "name": "Kutjaneiro",
+          "url": "https://github.com/Kutjaneiro"
+        }
+      ],
+      "tags": [
+        "sounds",
+        "samsung",
+        "one-ui",
+        "ringtones",
+        "customization"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v1.0.3",
+        "versionCode": 103,
+        "publishedAt": "2026-11-19T01:55:58Z"
+      },
+      "stars": 2,
+      "starsRepository": "Kutjaneiro/Classic-galaxy-sounds",
+      "detail": "api/v1/modules/classic_galaxy_sounds.json",
+      "updatedAt": "2026-12-01T13:44:04.615Z"
+    },
+    {
+      "id": "clipshield",
+      "name": "别动我的剪切板",
+      "summary": "按应用拦截剪贴板窥探并弹提示：Zygisk hook 剪贴板 API，智能模式仅在用户主动粘贴时放行",
+      "authors": [
+        {
+          "name": "klmmlk",
+          "url": "https://github.com/klmmlk"
+        }
+      ],
+      "tags": [
+        "privacy",
+        "clipboard",
+        "zygisk"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/803304929aae6606.png",
+      "stable": {
+        "version": "v1.2.1",
+        "versionCode": 7,
+        "publishedAt": "2026-10-13T16:51:13Z"
+      },
+      "stars": 11,
+      "starsRepository": "klmmlk/KernelSU-ClipShield",
+      "detail": "api/v1/modules/clipshield.json",
+      "updatedAt": "2026-10-13T16:51:13Z"
+    },
+    {
+      "id": "clouddrive2_fuse_fix",
+      "name": "CloudDrive2 FUSE 挂载修复",
+      "summary": "放行 untrusted_app 读写 /dev/fuse，修复 CloudDrive2 在安卓上挂载网盘报 IO Permission denied(error 13)，保持 SELinux 强制模式。",
+      "authors": [
+        {
+          "name": "Buger",
+          "url": "https://github.com/Buger2008"
+        }
+      ],
+      "tags": [
+        "clouddrive2",
+        "fuse",
+        "selinux",
+        "mount"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "V1.1",
+        "versionCode": 2,
+        "publishedAt": "2026-10-20T07:29:28Z"
+      },
+      "stars": 3,
+      "starsRepository": "Buger2008/CloudDrive2-FuseFix",
+      "detail": "api/v1/modules/clouddrive2_fuse_fix.json",
+      "updatedAt": "2026-10-20T08:39:41.800Z"
+    },
+    {
+      "id": "coloros_wifi_sense",
+      "name": "ColorOS WIFI感知",
+      "summary": "弱信号时自动断开当前 Wi-Fi 接入点，可选原生流体云倒计时与手动断开。",
+      "authors": [
+        {
+          "name": "酷安@NVMEX夜莺",
+          "url": "https://github.com/mazemingw"
+        }
+      ],
+      "tags": [
+        "network",
+        "wifi",
+        "coloros"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v1.7.0",
+        "versionCode": 12,
+        "publishedAt": "2026-11-23T02:20:24Z"
+      },
+      "stars": 19,
+      "starsRepository": "mazemingw/coloros-wifi-sense",
+      "detail": "api/v1/modules/coloros_wifi_sense.json",
+      "updatedAt": "2026-11-23T02:20:48.200Z"
+    },
+    {
+      "id": "deadhand",
+      "name": "deadhand",
+      "summary": "Panic wipe module that crypto-shreds the FBE keys and factory-resets the device on a configurable key-hold gesture, shipping disarmed and in dry-run by default.",
+      "authors": [
+        {
+          "name": "VD171",
+          "url": "https://github.com/VD171"
+        }
+      ],
+      "tags": [
+        "kernelsu",
+        "apatch",
+        "magisk",
+        "root",
+        "security",
+        "panic",
+        "wipe",
+        "anti-forensics"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/46c774f6a23ecf28.png",
+      "stable": {
+        "version": "v0.3.1",
+        "versionCode": 4,
+        "publishedAt": "2026-11-27T23:55:37Z"
+      },
+      "stars": 9,
+      "starsRepository": "VD171/deadhand",
+      "detail": "api/v1/modules/deadhand.json",
+      "updatedAt": "2026-12-07T19:08:58.485Z"
+    },
+    {
+      "id": "device_faker",
+      "name": "Device Faker",
+      "summary": "基于 Zygisk 的机型伪装模块：为每个应用单独配置设备型号与系统属性，只对配置的应用生效，无需重启系统。",
+      "authors": [
+        {
+          "name": "瓦力喀 / Seyud",
+          "url": "https://github.com/Seyud"
+        }
+      ],
+      "tags": [
+        "device-faker",
+        "faker",
+        "spoof",
+        "zygisk"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/f385b3354a656eab.png",
+      "stable": {
+        "version": "v1.7.0 (172-9ce1894-release)",
+        "versionCode": 20261109,
+        "publishedAt": "2026-11-09T10:29:46Z"
+      },
+      "stars": 956,
+      "starsRepository": "Seyud/device_faker",
+      "detail": "api/v1/modules/device_faker.json",
+      "updatedAt": "2026-11-09T10:30:07.247Z"
+    },
+    {
+      "id": "duck-toolbox",
+      "name": "Duck ToolBox",
+      "summary": "Android attestation toolbox with a Tricky Store, TEESimulator and OhMyKeymint manager, RKP workbench and Qualcomm device ID provisioning in one WebUI.",
+      "authors": [
+        {
+          "name": "Eltavine",
+          "url": "https://github.com/eltavine"
+        },
+        {
+          "name": "KOW"
+        },
+        {
+          "name": "MhmRdd"
+        }
+      ],
+      "tags": [
+        "system",
+        "tools",
+        "attestation"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "0.2.2-Stable",
+        "versionCode": 155,
+        "publishedAt": "2026-11-09T06:46:43Z"
+      },
+      "stars": 532,
+      "starsRepository": "eltavine/Duck-ToolBox",
+      "detail": "api/v1/modules/duck-toolbox.json",
+      "updatedAt": "2026-11-09T06:46:43Z"
+    },
+    {
+      "id": "enable_miui_adb",
+      "name": "Enable MIUI ADB",
+      "summary": "Enable \"adb install\" on MIUI / HyperOS without Xiaomi account login and SIM card",
+      "authors": [
+        {
+          "name": "Ylarod",
+          "url": "https://github.com/Ylarod"
+        }
+      ],
+      "tags": [
+        "miui",
+        "hyperos",
+        "adb",
+        "xiaomi",
+        "tools"
+      ],
+      "metamodule": false,
+      "kind": "script",
+      "icon": "assets/8759ef78bdc0290a.png",
+      "stable": {
+        "version": "v1.1.1",
+        "versionCode": 111,
+        "publishedAt": "2026-10-14T21:56:48Z"
+      },
+      "stars": 130,
+      "starsRepository": "Ylarod/enable-miui-adb",
+      "detail": "api/v1/modules/enable_miui_adb.json",
+      "updatedAt": "2026-10-14T21:56:48Z"
+    },
+    {
+      "id": "example_closed_module_demo",
+      "name": "Example Closed Module Demo",
+      "summary": "Shows how a closed-source module publishes releases to a separate public repository",
+      "authors": [
+        {
+          "name": "KernelSU-Modules contributors",
+          "url": "https://github.com/KernelSU-Modules"
+        }
+      ],
+      "tags": [
+        "example",
+        "tools"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/2ebaa6f72c2ac3a7.png",
+      "stable": {
+        "version": "v1.0.0",
+        "versionCode": 100,
+        "publishedAt": "2026-10-11T02:18:50Z"
+      },
+      "stars": 0,
+      "starsRepository": "KernelSU-Modules/example-closed-module-dist",
+      "detail": "api/v1/modules/example_closed_module_demo.json",
+      "updatedAt": "2026-10-11T02:24:34.108Z"
+    },
+    {
+      "id": "example_module_demo",
+      "name": "Example Module Demo",
+      "summary": "A minimal module that shows how to publish to KernelSU Modules",
+      "authors": [
+        {
+          "name": "KernelSU-Modules contributors",
+          "url": "https://github.com/KernelSU-Modules"
+        }
+      ],
+      "tags": [
+        "example",
+        "tools"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/2ebaa6f72c2ac3a7.png",
+      "stable": {
+        "version": "v1.0.0",
+        "versionCode": 100,
+        "publishedAt": "2026-10-11T01:26:58Z"
+      },
+      "stars": 5,
+      "starsRepository": "KernelSU-Modules/example-module",
+      "detail": "api/v1/modules/example_module_demo.json",
+      "updatedAt": "2026-10-11T01:38:10.702Z"
+    },
+    {
+      "id": "frida-ksu",
+      "name": "Frida Server (KernelSU)",
+      "summary": "Frida server as a root daemon with auto-update and WebUI, by reverser.id",
+      "authors": [
+        {
+          "name": "reverser.id",
+          "url": "https://github.com/ReverserID"
+        }
+      ],
+      "tags": [
+        "frida",
+        "tools",
+        "debug"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/0c5eed5f45b6ed52.png",
+      "stable": {
+        "version": "v17.24.3",
+        "versionCode": 172404,
+        "publishedAt": "2026-10-27T12:31:16Z"
+      },
+      "stars": 2,
+      "starsRepository": "ReverserID/KSU_Frida",
+      "detail": "api/v1/modules/frida-ksu.json",
+      "updatedAt": "2026-11-13T11:31:25.145Z"
+    },
+    {
+      "id": "galaxy_watch_nfc_provide",
+      "name": "Galaxy Watch NFC Provide",
+      "summary": "Editable device NFC configuration for KernelSU and BakaSU on Wear OS devices.",
+      "authors": [
+        {
+          "name": "gohj99",
+          "url": "https://github.com/gohj99"
+        }
+      ],
+      "tags": [
+        "nfc",
+        "wear-os",
+        "kernelsu",
+        "bakasu"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "1.0.8",
+        "versionCode": 108,
+        "publishedAt": "2026-11-14T15:18:42Z"
+      },
+      "stars": 1,
+      "starsRepository": "gohj99/galaxy_watch_nfc_provide",
+      "detail": "api/v1/modules/galaxy_watch_nfc_provide.json",
+      "updatedAt": "2026-11-16T12:15:03.847Z"
+    },
+    {
+      "id": "genshin_bootanim",
+      "name": "原神开机动画",
+      "summary": "把开机动画换成原神启动画面",
+      "authors": [
+        {
+          "name": "ZNH",
+          "url": "https://github.com/kingsznhone"
+        }
+      ],
+      "tags": [
+        "bootanimation",
+        "theme"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/d7db11202bbd7f6f.png",
+      "stable": {
+        "version": "1.0.3",
+        "versionCode": 10003,
+        "publishedAt": "2026-11-03T01:58:50Z"
+      },
+      "stars": 3,
+      "starsRepository": "kingsznhone/genshin-bootanimation",
+      "detail": "api/v1/modules/genshin_bootanim.json",
+      "updatedAt": "2026-11-06T05:16:41.341Z"
+    },
+    {
+      "id": "gs_quick_reload",
+      "name": "一键重载模块（Fold7）",
+      "summary": "三星 Galaxy Z Fold7（Android 17）专用：一键重载 KernelSU 模块，只重启 zygote、跳过 stop/start，副屏不掉；附体检与夜间模式自愈。",
+      "authors": [
+        {
+          "name": "CodeFishK",
+          "url": "https://github.com/CodeFishK"
+        }
+      ],
+      "tags": [
+        "kernelsu",
+        "zygote",
+        "foldable",
+        "samsung",
+        "night-mode",
+        "utility"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/daf86036a0c05308.png",
+      "stable": {
+        "version": "v2.4",
+        "versionCode": 6,
+        "publishedAt": "2026-11-12T16:27:03Z"
+      },
+      "stars": 3,
+      "starsRepository": "CodeFishK/gs-quick-reload",
+      "detail": "api/v1/modules/gs_quick_reload.json",
+      "updatedAt": "2026-11-12T16:27:31.507Z"
+    },
+    {
+      "id": "hybrid_mount",
+      "name": "Hybrid Mount",
+      "summary": "Mix OverlayFS, Magic Mount, and VFS per module and path on KernelSU and APatch.",
+      "authors": [
+        {
+          "name": "Hybrid Mount Developers",
+          "url": "https://github.com/Hybrid-Mount"
+        }
+      ],
+      "tags": [
+        "system",
+        "mounting",
+        "tools"
+      ],
+      "metamodule": true,
+      "kind": "module",
+      "icon": "assets/b3a933b89393bb5f.png",
+      "stable": {
+        "version": "6.2.6",
+        "versionCode": 602006999,
+        "publishedAt": "2026-11-14T11:39:33Z"
+      },
+      "stars": 1924,
+      "starsRepository": "Hybrid-Mount/meta-hybrid_mount",
+      "detail": "api/v1/modules/hybrid_mount.json",
+      "updatedAt": "2026-11-14T11:39:56.348Z"
+    },
+    {
+      "id": "hypercool",
+      "name": "HyperCool - Heat & Battery Fix",
+      "summary": "Cuts overheating and battery drain on Qualcomm and MediaTek phones, with a built-in WebUI to choose what runs.",
+      "authors": [
+        {
+          "name": "Yudharn",
+          "url": "https://github.com/yudharn"
+        }
+      ],
+      "tags": [
+        "battery",
+        "performance",
+        "thermal",
+        "webui"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/f94576f5a2403819.png",
+      "stable": {
+        "version": "v2.5.8",
+        "versionCode": 258,
+        "publishedAt": "2026-12-07T16:24:22Z"
+      },
+      "stars": 58,
+      "starsRepository": "yudharn/HyperCool",
+      "detail": "api/v1/modules/hypercool.json",
+      "updatedAt": "2026-12-07T17:23:52.600Z"
+    },
+    {
+      "id": "hyperos-accessibility-fix",
+      "name": "HyperOS Accessibility Fix",
+      "summary": "Stop HyperOS from randomly disabling accessibillity services",
+      "authors": [
+        {
+          "name": "chkndrp",
+          "url": "https://github.com/chkndrp"
+        }
+      ],
+      "tags": [
+        "system",
+        "a11y",
+        "accessibility",
+        "hyperos",
+        "fix"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "1.0.6",
+        "versionCode": 106,
+        "publishedAt": "2026-11-21T10:37:15Z"
+      },
+      "stars": 23,
+      "starsRepository": "chkndrp/hyperos-accessibility-fix",
+      "detail": "api/v1/modules/hyperos-accessibility-fix.json",
+      "updatedAt": "2026-12-01T13:44:04.615Z"
+    },
+    {
+      "id": "irqbalance",
+      "name": "IRQ Kernel Sync",
+      "summary": "Syncs kernel IRQ IDs into msm_irqbalance.conf (necessary when changing kernel) and lets you edit from a WebUI.",
+      "authors": [
+        {
+          "name": "Lean",
+          "url": "https://github.com/LeanxModulostk"
+        }
+      ],
+      "tags": [
+        "irq",
+        "sync",
+        "kernel",
+        "webui"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/6478bc88764d6dbe.jpg",
+      "stable": {
+        "version": "v5",
+        "versionCode": 5,
+        "publishedAt": "2026-11-20T03:37:57Z"
+      },
+      "stars": 17,
+      "starsRepository": "LeanxModulostk/IRQ-Balancer-Configuration",
+      "detail": "api/v1/modules/irqbalance.json",
+      "updatedAt": "2026-12-01T13:48:52.320Z"
+    },
+    {
+      "id": "k60_sms_guard",
+      "name": "K60-SMS-Guard",
+      "summary": "限制 Redmi K60 Pro 上已识别的后台激活短信，保留默认短信应用的收发权限。",
+      "authors": [
+        {
+          "name": "liyan173",
+          "url": "https://github.com/liyan173"
+        }
+      ],
+      "tags": [
+        "xiaomi",
+        "sms",
+        "privacy"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v1.0.0",
+        "versionCode": 100,
+        "publishedAt": "2026-11-26T05:06:39Z"
+      },
+      "stars": 1,
+      "starsRepository": "liyan173/K60-SMS-Guard",
+      "detail": "api/v1/modules/k60_sms_guard.json",
+      "updatedAt": "2026-12-01T13:44:04.615Z"
+    },
+    {
+      "id": "kernelsu-tailscaled",
+      "name": "KernelSU-Tailscaled",
+      "summary": "Official Tailscale daemon integration for rooted Android with KernelSU WebUI, service health monitoring, and verified in-module engine updates.",
+      "authors": [
+        {
+          "name": "WayneShao",
+          "url": "https://github.com/WayneShao"
+        },
+        {
+          "name": "ryukora",
+          "url": "https://github.com/ryukora"
+        },
+        {
+          "name": "ANASFANANI",
+          "url": "https://github.com/anasfanani"
+        }
+      ],
+      "tags": [
+        "network",
+        "vpn",
+        "tailscale"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "2.0.5",
+        "versionCode": 20000017,
+        "publishedAt": "2026-10-22T08:54:48Z"
+      },
+      "stars": 20,
+      "starsRepository": "WayneShao/KernelSU-Tailscaled",
+      "detail": "api/v1/modules/kernelsu-tailscaled.json",
+      "updatedAt": "2026-10-28T06:35:45.116Z"
+    },
+    {
+      "id": "ksuGrantToast",
+      "name": "KernelSU Grant Toast",
+      "summary": "Show a root granted toast like Magisk.让KSU像Magisk一样显示超级用户授权Toast.",
+      "authors": [
+        {
+          "name": "NativeStar",
+          "url": "https://github.com/NativeStar"
+        }
+      ],
+      "tags": [
+        "magisk",
+        "toast",
+        "notify"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "2.5",
+        "versionCode": 16,
+        "publishedAt": "2026-11-21T12:37:48Z"
+      },
+      "stars": 68,
+      "starsRepository": "NativeStar/KernelSUGrantToast",
+      "detail": "api/v1/modules/ksuGrantToast.json",
+      "updatedAt": "2026-11-21T12:37:48Z"
+    },
+    {
+      "id": "ksuwebui_demo",
+      "name": "KSU WebUI demo",
+      "summary": "KernelSU WebUI javascript interface demo",
+      "authors": [
+        {
+          "name": "KOWX712",
+          "url": "https://github.com/KOWX712"
+        }
+      ],
+      "tags": [
+        "ksuwebui"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v3.3.0",
+        "versionCode": 330,
+        "publishedAt": "2026-10-30T12:47:29Z"
+      },
+      "stars": 17,
+      "starsRepository": "KOWX712/ksu-webui-demo",
+      "detail": "api/v1/modules/ksuwebui_demo.json",
+      "updatedAt": "2026-10-30T12:52:18.696Z"
+    },
+    {
+      "id": "leanspoof",
+      "name": "Spoof Root Temporary",
+      "summary": "Unlocks the max FPS (165/144/120) for your games such as CODM, Free Fire, PUBG and more... Game list in the WebUI.",
+      "authors": [
+        {
+          "name": "Lean",
+          "url": "https://github.com/LeanxModulostk"
+        }
+      ],
+      "tags": [
+        "spoof",
+        "camuflaje",
+        "fps",
+        "game",
+        "gamer",
+        "games",
+        "hz",
+        "unlock",
+        "codm",
+        "webui"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/89a6ed3cabb619bd.jpg",
+      "stable": {
+        "version": "v1",
+        "versionCode": 1,
+        "publishedAt": "2026-11-24T17:15:14Z"
+      },
+      "stars": 3,
+      "starsRepository": "LeanxModulostk/LeanSpoof",
+      "detail": "api/v1/modules/leanspoof.json",
+      "updatedAt": "2026-12-01T13:44:04.615Z"
+    },
+    {
+      "id": "lkm4ctr",
+      "name": "lkm4ctr Kernel Module",
+      "summary": "Auto-load lkm4ctr.ko enables Docker and containers on all currently released arm64 Android GKI KMIs; no custom kernel flash.",
+      "authors": [
+        {
+          "name": "cyanmint",
+          "url": "https://github.com/cyanmint"
+        }
+      ],
+      "tags": [
+        "android",
+        "containers",
+        "docker",
+        "kernel",
+        "root"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "4.0.5",
+        "versionCode": 40005,
+        "publishedAt": "2026-10-17T16:50:14Z"
+      },
+      "stars": 50,
+      "starsRepository": "cyanmint/lkm4ctr",
+      "detail": "api/v1/modules/lkm4ctr.json",
+      "updatedAt": "2026-10-19T08:39:05.030Z"
+    },
+    {
+      "id": "magic_mount_rs",
+      "name": "Magic Mount-rs",
+      "summary": "An implementation of a metamodule using Magic Mount, Based on MKSU, Template is from meta-overlay.",
+      "authors": [
+        {
+          "name": "mmrs developers"
+        }
+      ],
+      "tags": [
+        "metamodule"
+      ],
+      "metamodule": true,
+      "kind": "module",
+      "icon": "assets/d03aff7290c7f834.png",
+      "stable": {
+        "version": "v4.2.0-980",
+        "versionCode": 402000,
+        "publishedAt": "2026-11-28T08:49:12Z"
+      },
+      "stars": 667,
+      "starsRepository": "Tools-cx-app/meta-magic_mount-rs",
+      "detail": "api/v1/modules/magic_mount_rs.json",
+      "updatedAt": "2026-11-29T01:53:56.346Z"
+    },
+    {
+      "id": "magic_v2ray",
+      "name": "Magic V2Ray",
+      "summary": "System-level transparent proxy for rooted Android, built on Xray-core, with a full management app. Tap Action after installing to get the app.",
+      "authors": [
+        {
+          "name": "HuskyDG"
+        },
+        {
+          "name": "vincentng295",
+          "url": "https://github.com/vincentng295"
+        }
+      ],
+      "tags": [
+        "proxy",
+        "vpn",
+        "network",
+        "xray",
+        "tproxy"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/807cc18fde6f9e5f.png",
+      "stable": {
+        "version": "v6.0.1",
+        "versionCode": 225,
+        "publishedAt": "2026-12-06T02:29:37Z"
+      },
+      "stars": 87,
+      "starsRepository": "vincentng295/Magic_V2Ray",
+      "detail": "api/v1/modules/magic_v2ray.json",
+      "updatedAt": "2026-12-06T02:29:37Z"
+    },
+    {
+      "id": "magisk-netbird",
+      "name": "Magisk NetBird",
+      "summary": "NetBird mesh VPN client for rooted Android devices",
+      "authors": [
+        {
+          "name": "ahsaboy",
+          "url": "https://github.com/ahsaboy"
+        }
+      ],
+      "tags": [
+        "network",
+        "vpn",
+        "tools"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/f02f1e5d4edd4fbe.png",
+      "stable": {
+        "version": "v1.5.1-0.83.2",
+        "versionCode": 10501,
+        "publishedAt": "2026-11-27T05:40:55Z"
+      },
+      "stars": 13,
+      "starsRepository": "ahsaboy/magisk-netbird",
+      "detail": "api/v1/modules/magisk-netbird.json",
+      "updatedAt": "2026-11-27T05:40:55Z"
+    },
+    {
+      "id": "mirage_forge",
+      "name": "蜃楼工坊 · MirageForge",
+      "summary": "千面万象，一念幻化 —— 基于 Zygisk 的应用级多机型伪装引擎。",
+      "authors": [
+        {
+          "name": "jjh138792",
+          "url": "https://jjh138792.com"
+        }
+      ],
+      "tags": [
+        "spoofing",
+        "tweaks",
+        "webui",
+        "zygisk"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/bf87da9eba197fa7.png",
+      "stable": {
+        "version": "1.4.0",
+        "versionCode": 1400,
+        "publishedAt": "2026-12-06T02:38:44Z"
+      },
+      "stars": 13,
+      "starsRepository": "jjh138792/MirageForge",
+      "detail": "api/v1/modules/mirage_forge.json",
+      "updatedAt": "2026-12-06T02:39:07.862Z"
+    },
+    {
+      "id": "motion_cues_port",
+      "name": "晕动舒缓显示（欧加通用）",
+      "summary": "为缺少「晕动舒缓显示」的 OPPO/一加/realme ColorOS 16 机型补全原生防晕动圆点，驱动原厂渲染，免改分区",
+      "authors": [
+        {
+          "name": "MieAiiii",
+          "url": "https://github.com/MieAiiii"
+        }
+      ],
+      "tags": [],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v7.5",
+        "versionCode": 75,
+        "publishedAt": "2026-11-17T14:42:22Z"
+      },
+      "stars": 3,
+      "starsRepository": "MieAiiii/oplus-antidizzy-module",
+      "detail": "api/v1/modules/motion_cues_port.json",
+      "updatedAt": "2026-11-17T14:43:02.594Z"
+    },
+    {
+      "id": "netproxy",
+      "name": "NetProxy",
+      "summary": "Android sing-box 透明代理模块，支持 eBPF、TUN、节点订阅和应用代理。",
+      "authors": [
+        {
+          "name": "Fanju",
+          "url": "https://github.com/Fanju6"
+        }
+      ],
+      "tags": [
+        "network",
+        "proxy"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/4bef947f9024d913.png",
+      "stable": {
+        "version": "v8.7.4",
+        "versionCode": 1134,
+        "publishedAt": "2026-11-27T00:15:54Z"
+      },
+      "stars": 1524,
+      "starsRepository": "Fanju6/NetProxy-Magisk",
+      "detail": "api/v1/modules/netproxy.json",
+      "updatedAt": "2026-11-27T00:15:54Z"
+    },
+    {
+      "id": "nomount",
+      "name": "NoMount",
+      "summary": "A kernel-level VFS path redirection metamodule for KernelSU and APatch.",
+      "authors": [
+        {
+          "name": "maxsteeel",
+          "url": "https://github.com/maxsteeel"
+        }
+      ],
+      "tags": [
+        "kernel",
+        "vfs",
+        "filesystem",
+        "system",
+        "metamodule"
+      ],
+      "metamodule": true,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v2.3.1 (785)",
+        "versionCode": 785,
+        "publishedAt": "2026-11-19T19:35:18Z"
+      },
+      "stars": 805,
+      "starsRepository": "maxsteeel/nomount",
+      "detail": "api/v1/modules/nomount.json",
+      "updatedAt": "2026-11-19T19:35:18Z"
+    },
+    {
+      "id": "oh_my_keymint",
+      "name": "Oh My Keymint",
+      "summary": "Custom keystore implementation for Android Keystore Spoofer",
+      "authors": [
+        {
+          "name": "James Clef",
+          "url": "https://github.com/qwq233"
+        }
+      ],
+      "tags": [
+        "system",
+        "cryptography",
+        "attestation",
+        "keystore",
+        "keymint",
+        "integrity"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "1.3.0-7742865",
+        "versionCode": 182,
+        "publishedAt": "2026-11-22T09:25:29Z"
+      },
+      "stars": 847,
+      "starsRepository": "qwq233/OhMyKeymint",
+      "detail": "api/v1/modules/oh_my_keymint.json",
+      "updatedAt": "2026-11-22T09:25:29Z"
+    },
+    {
+      "id": "oplus-cloud-block",
+      "name": "ColorOS 温控与云控",
+      "summary": "解除 ColorOS/一加出厂 CPU 频率上限（大核 58%→100%），拦截 OTA 与云控，带温度保护与内存面板。",
+      "authors": [
+        {
+          "name": "谋事在人成事在天",
+          "url": "https://github.com/706412584"
+        }
+      ],
+      "tags": [
+        "performance",
+        "system",
+        "tools"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/560d9b835338b4aa.png",
+      "stable": {
+        "version": "01.7.77",
+        "versionCode": 188,
+        "publishedAt": "2026-12-02T10:51:00Z"
+      },
+      "stars": 10,
+      "starsRepository": "706412584/ColorOS-thermal",
+      "detail": "api/v1/modules/oplus-cloud-block.json",
+      "updatedAt": "2026-12-02T10:51:00Z"
+    },
+    {
+      "id": "playintegrityfix",
+      "name": "Play Integrity Fix",
+      "summary": "Universal modular fix for Play Integrity on devices running Android 8-17",
+      "authors": [
+        {
+          "name": "KOWX712",
+          "url": "https://github.com/KOWX712"
+        }
+      ],
+      "tags": [
+        "playintegrity"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/c13b2850b0089151.jpg",
+      "stable": {
+        "version": "v4.9-inject-s",
+        "versionCode": 490,
+        "publishedAt": "2026-10-15T14:11:46Z"
+      },
+      "stars": 4291,
+      "starsRepository": "KOWX712/PlayIntegrityFix",
+      "detail": "api/v1/modules/playintegrityfix.json",
+      "updatedAt": "2026-10-17T14:23:28.718Z"
+    },
+    {
+      "id": "power11",
+      "name": "Power11",
+      "summary": "Bring back the old gem from Android 11. The classic AOSP power menu on HyperOS, with custom items, reboot entries and blur.",
+      "authors": [
+        {
+          "name": "Luigi Colantuono",
+          "url": "https://github.com/LuigiColantuono"
+        }
+      ],
+      "tags": [
+        "hyperos",
+        "miui",
+        "power-menu",
+        "systemui",
+        "aosp",
+        "xposed"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/ad128c7a9d17ce87.png",
+      "stable": {
+        "version": "v3.0.2",
+        "versionCode": 302,
+        "publishedAt": "2026-10-27T01:35:05Z"
+      },
+      "stars": 2,
+      "starsRepository": "LuigiColantuono/Power11",
+      "detail": "api/v1/modules/power11.json",
+      "updatedAt": "2026-11-13T11:32:25.479Z"
+    },
+    {
+      "id": "rkp_mfr_auto",
+      "name": "RKP Manufacturer Auto-Match",
+      "summary": "Auto-detect RKP keybox map[3] manufacturer and match props at boot with Zygisk per-app restore.",
+      "authors": [
+        {
+          "name": "Najip",
+          "url": "https://github.com/Najip"
+        }
+      ],
+      "tags": [
+        "rkp",
+        "keybox",
+        "zygisk",
+        "props"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v0.4.5",
+        "versionCode": 1799941062,
+        "publishedAt": "2026-12-05T09:42:19Z"
+      },
+      "stars": 76,
+      "starsRepository": "Najip/RKP-Mfr-Auto-Match",
+      "detail": "api/v1/modules/rkp_mfr_auto.json",
+      "updatedAt": "2026-12-05T12:18:14.242Z"
+    },
+    {
+      "id": "shellscaled",
+      "name": "Shellscaled",
+      "summary": "Run Tailscale natively on rooted Android, with a KernelSU WebUI and offline installation.",
+      "authors": [
+        {
+          "name": "KyuubiRan",
+          "url": "https://github.com/KyuubiRan"
+        }
+      ],
+      "tags": [
+        "network",
+        "tailscale",
+        "vpn"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "1.106.4",
+        "versionCode": 110600400,
+        "publishedAt": "2026-12-07T14:24:34Z"
+      },
+      "stars": 52,
+      "starsRepository": "KyuubiRan/Shellscaled",
+      "detail": "api/v1/modules/shellscaled.json",
+      "updatedAt": "2026-12-07T14:24:34Z"
+    },
+    {
+      "id": "sidewire",
+      "name": "sidewire",
+      "summary": "native bridge for controlling rooted Android devices from Windows, macOS, or Linux. It does not rely on ADB.",
+      "authors": [
+        {
+          "name": "mzggr0914",
+          "url": "https://github.com/mzggr0914"
+        }
+      ],
+      "tags": [
+        "tools"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "1.2.1",
+        "versionCode": 38,
+        "publishedAt": "2026-12-01T08:29:41Z"
+      },
+      "stars": 49,
+      "starsRepository": "mzggr0914/sidewire",
+      "detail": "api/v1/modules/sidewire.json",
+      "updatedAt": "2026-12-01T08:29:41Z"
+    },
+    {
+      "id": "smallbattery",
+      "name": "Small Battery",
+      "summary": "This module makes the system think that it has a smaller battery than normal, which will apply more precise adjustments to save battery.",
+      "authors": [
+        {
+          "name": "Lean",
+          "url": "https://github.com/LeanxModulostk"
+        }
+      ],
+      "tags": [
+        "battery",
+        "reduce",
+        "disable",
+        "save",
+        "drain"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/d0edba7d345331fb.jpg",
+      "stable": {
+        "version": "v2",
+        "versionCode": 2,
+        "publishedAt": "2026-11-16T15:22:29Z"
+      },
+      "stars": 26,
+      "starsRepository": "LeanxModulostk/SmallBattery",
+      "detail": "api/v1/modules/smallbattery.json",
+      "updatedAt": "2026-11-17T18:27:57.012Z"
+    },
+    {
+      "id": "smart_bypass_charging",
+      "name": "Smart Bypass Charging",
+      "summary": "Advanced Smart Charging & Gaming Bypass Charging controller with Material 3 WebUI.",
+      "authors": [
+        {
+          "name": "mhmithu",
+          "url": "https://github.com/mhmithu"
+        }
+      ],
+      "tags": [],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v1.1.2",
+        "versionCode": 112,
+        "publishedAt": "2026-11-21T13:13:33Z"
+      },
+      "stars": 3,
+      "starsRepository": "mhmithu/Smart-Bypass-Charging",
+      "detail": "api/v1/modules/smart_bypass_charging.json",
+      "updatedAt": "2026-12-01T13:42:20.876Z"
+    },
+    {
+      "id": "ssmcp",
+      "name": "SSMCP",
+      "summary": "Publish configured MCP mounts from arm64 Android at boot. Set the startup command and mount configuration in plain text files.",
+      "authors": [
+        {
+          "name": "LIghtJUNction",
+          "url": "https://github.com/LIghtJUNction"
+        }
+      ],
+      "tags": [
+        "mcp",
+        "tools"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v0.13.4",
+        "versionCode": 1304,
+        "publishedAt": "2026-12-07T19:08:43Z"
+      },
+      "stars": 12,
+      "starsRepository": "LIghtJUNction/ssmcp",
+      "detail": "api/v1/modules/ssmcp.json",
+      "updatedAt": "2026-12-07T19:08:43Z"
+    },
+    {
+      "id": "susdock",
+      "name": "SusDock",
+      "summary": "A SuSFS Manager for LKM Setups",
+      "authors": [
+        {
+          "name": "Nix24",
+          "url": "https://nixy.ing"
+        }
+      ],
+      "tags": [
+        "system",
+        "tools"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/67136f7e6e0f80f8.svg",
+      "stable": {
+        "version": "0.4.0",
+        "versionCode": 400,
+        "publishedAt": "2026-11-07T15:16:46Z"
+      },
+      "stars": 11,
+      "starsRepository": "Nixie24/susdock",
+      "detail": "api/v1/modules/susdock.json",
+      "updatedAt": "2026-11-07T15:16:46Z"
+    },
+    {
+      "id": "tailscale-bindhosts",
+      "name": "tailscale-bindhosts",
+      "summary": "Generate MagicDNS hosts entries for tailscaled and apply them through bindhosts.",
+      "authors": [
+        {
+          "name": "PEMessage"
+        }
+      ],
+      "tags": [
+        "tailscale",
+        "hosts",
+        "dns"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v1.0.0",
+        "versionCode": 1,
+        "publishedAt": "2026-11-05T09:15:09Z"
+      },
+      "stars": 7,
+      "starsRepository": "PEMessage/tailscale-bindhosts",
+      "detail": "api/v1/modules/tailscale-bindhosts.json",
+      "updatedAt": "2026-11-11T12:56:51.210Z"
+    },
+    {
+      "id": "unityfix",
+      "name": "UnityFix",
+      "summary": "Improves the performance of Call of Duty Mobile, Genshin Impact and other Unity engine games (You can add the library for a game or app via the web UI.)",
+      "authors": [
+        {
+          "name": "Lean",
+          "url": "https://github.com/LeanxModulostk"
+        }
+      ],
+      "tags": [
+        "improves",
+        "game",
+        "unity",
+        "codm",
+        "webui"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/534732bfdd665a9a.jpg",
+      "stable": {
+        "version": "10",
+        "versionCode": 10,
+        "publishedAt": "2026-11-22T02:07:31Z"
+      },
+      "stars": 44,
+      "starsRepository": "LeanxModulostk/UnityFix",
+      "detail": "api/v1/modules/unityfix.json",
+      "updatedAt": "2026-12-01T13:48:52.320Z"
+    },
+    {
+      "id": "vdbackup",
+      "name": "VD Backup",
+      "summary": "Full app and data backup and restore as root, driven from a KernelSU/APatch/Magisk WebUI with no grant prompt.",
+      "authors": [
+        {
+          "name": "VD171",
+          "url": "https://github.com/VD171"
+        }
+      ],
+      "tags": [
+        "kernelsu",
+        "apatch",
+        "magisk",
+        "root",
+        "backup",
+        "restore",
+        "encryption",
+        "webui"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/e6e869bd4388e380.png",
+      "stable": {
+        "version": "v1.23",
+        "versionCode": 102300,
+        "publishedAt": "2026-12-07T20:17:53Z"
+      },
+      "stars": 120,
+      "starsRepository": "VD171/VD-Backup",
+      "detail": "api/v1/modules/vdbackup.json",
+      "updatedAt": "2026-12-07T20:18:22.523Z"
+    },
+    {
+      "id": "vddropbear",
+      "name": "VD Dropbear",
+      "summary": "Standalone, fully configurable Dropbear SSH server for KernelSU/APatch/Magisk, with port, keys, passwords and start behaviour all set from its WebUI.",
+      "authors": [
+        {
+          "name": "VD171",
+          "url": "https://github.com/VD171"
+        }
+      ],
+      "tags": [
+        "kernelsu",
+        "apatch",
+        "magisk",
+        "root",
+        "ssh",
+        "dropbear",
+        "sftp",
+        "webui"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/4590f3c034f69574.png",
+      "stable": {
+        "version": "v1.15.2",
+        "versionCode": 101502,
+        "publishedAt": "2026-12-01T17:05:31Z"
+      },
+      "stars": 30,
+      "starsRepository": "VD171/VD-dropbear",
+      "detail": "api/v1/modules/vddropbear.json",
+      "updatedAt": "2026-12-07T19:08:58.485Z"
+    },
+    {
+      "id": "vdgoogle",
+      "name": "VD Google",
+      "summary": "Read your RCS, Google Wallet and Play Integrity attestation state on-device through root, with no internet access.",
+      "authors": [
+        {
+          "name": "VD171",
+          "url": "https://github.com/VD171"
+        }
+      ],
+      "tags": [
+        "kernelsu",
+        "apatch",
+        "magisk",
+        "root",
+        "google",
+        "play-integrity",
+        "rcs",
+        "attestation",
+        "webui"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/289c4e44347ccc10.png",
+      "stable": {
+        "version": "v1.16.1",
+        "versionCode": 20,
+        "publishedAt": "2026-11-29T16:59:38Z"
+      },
+      "stars": 159,
+      "starsRepository": "VD171/VD-Google",
+      "detail": "api/v1/modules/vdgoogle.json",
+      "updatedAt": "2026-12-07T19:08:58.485Z"
+    },
+    {
+      "id": "vdinstaller",
+      "name": "VD Installer",
+      "summary": "Frictionless root sideload installer for single, batch and split APKs, with a Play Protect verifier toggle and install-source spoof, driven from a KernelSU/APatch/Magisk WebUI.",
+      "authors": [
+        {
+          "name": "VD171",
+          "url": "https://github.com/VD171"
+        }
+      ],
+      "tags": [
+        "kernelsu",
+        "apatch",
+        "magisk",
+        "root",
+        "installer",
+        "sideload",
+        "apk",
+        "webui"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/0575cd154727829d.png",
+      "stable": {
+        "version": "v1.08",
+        "versionCode": 100800,
+        "publishedAt": "2026-12-07T20:27:31Z"
+      },
+      "stars": 35,
+      "starsRepository": "VD171/VD-Installer",
+      "detail": "api/v1/modules/vdinstaller.json",
+      "updatedAt": "2026-12-07T20:27:31Z"
+    },
+    {
+      "id": "vivo-xfold-frame-interpolation",
+      "name": "vivo X Fold 插帧解锁",
+      "summary": "为 vivo X Fold 2 解锁游戏插帧（60→120 / 30→60），需 KernelSU",
+      "authors": [
+        {
+          "name": "ZiRCON",
+          "url": "https://github.com/Zircon10086"
+        }
+      ],
+      "tags": [
+        "display",
+        "performance",
+        "game",
+        "vivo"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/0a743ed3ed289f9f.png",
+      "stable": {
+        "version": "v1.8.0",
+        "versionCode": 12,
+        "publishedAt": "2026-12-01T11:18:50Z"
+      },
+      "stars": 1,
+      "starsRepository": "Zircon10086/vivo-xfold-frame-interpolation",
+      "detail": "api/v1/modules/vivo-xfold-frame-interpolation.json",
+      "updatedAt": "2026-12-01T13:44:04.615Z"
+    },
+    {
+      "id": "wipe_cache",
+      "name": "ClearBox",
+      "summary": "A Magisk module dedicated to automatic cleaning and optimization of Android",
+      "authors": [
+        {
+          "name": "FlyCome",
+          "url": "https://github.com/FLYCOM-E"
+        }
+      ],
+      "tags": [],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/91029961db5df320.png",
+      "stable": {
+        "version": "V5.2.2",
+        "versionCode": 102,
+        "publishedAt": "2026-11-16T00:53:00Z"
+      },
+      "stars": 67,
+      "starsRepository": "FLYCOM-E/ClearBox",
+      "detail": "api/v1/modules/wipe_cache.json",
+      "updatedAt": "2026-11-16T00:53:00Z"
+    },
+    {
+      "id": "yukizygisk",
+      "name": "YukiZygisk",
+      "summary": "Standalone kernel-level Zygisk",
+      "authors": [
+        {
+          "name": "Rouyashiki Developers",
+          "url": "https://github.com/Rouyashiki"
+        }
+      ],
+      "tags": [
+        "zygisk",
+        "system"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": "assets/015f8fe60dc9a038.png",
+      "stable": {
+        "version": "v0.5.1-10176",
+        "versionCode": 10176,
+        "publishedAt": "2026-12-08T07:39:53Z"
+      },
+      "stars": 185,
+      "starsRepository": "Rouyashiki/YukiZygisk",
+      "detail": "api/v1/modules/yukizygisk.json",
+      "updatedAt": "2026-12-08T07:39:53Z"
+    },
+    {
+      "id": "zygisk-sui",
+      "name": "Zygisk - Sui",
+      "summary": "Fork by XiaoTong. Modern super user interface implementation on Android.",
+      "authors": [
+        {
+          "name": "XiaoTong",
+          "url": "https://github.com/XiaoTong6666"
+        },
+        {
+          "name": "RikkaW",
+          "url": "https://github.com/RikkaW"
+        },
+        {
+          "name": "Sui Contributors",
+          "url": "https://github.com/XiaoTong6666/Sui/graphs/contributors"
+        }
+      ],
+      "tags": [
+        "android",
+        "root",
+        "shizuku",
+        "shizuku-api",
+        "sui",
+        "zygisk"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v13.5.4.3 (597-0a9f053-release)",
+        "versionCode": 597,
+        "publishedAt": "2026-11-30T02:14:55Z"
+      },
+      "stars": 27,
+      "starsRepository": "XiaoTong6666/zygisk-sui",
+      "detail": "api/v1/modules/zygisk-sui.json",
+      "updatedAt": "2026-11-30T02:14:55Z"
+    },
+    {
+      "id": "zygisk_fusehide",
+      "name": "Zygisk - FuseHide",
+      "summary": "Hide /sdcard paths per-UID in MediaProvider using Zygisk.",
+      "authors": [
+        {
+          "name": "XiaoTong",
+          "url": "https://github.com/XiaoTong6666"
+        }
+      ],
+      "tags": [
+        "android",
+        "root",
+        "storage",
+        "zygisk",
+        "fusehide"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "1.239 (239-89c1e48-release)",
+        "versionCode": 239,
+        "publishedAt": "2026-12-08T07:05:56Z"
+      },
+      "stars": 43,
+      "starsRepository": "XiaoTong6666/zygisk_fusehide",
+      "detail": "api/v1/modules/zygisk_fusehide.json",
+      "updatedAt": "2026-12-08T07:05:56Z"
+    },
+    {
+      "id": "zygisknextsu",
+      "name": "ZNNext",
+      "summary": "A from-scratch, standalone implementation of the Zygisk Next API",
+      "authors": [
+        {
+          "name": "baaad",
+          "url": "https://baaad.xyz"
+        },
+        {
+          "name": "Anan",
+          "url": "https://anatdx.moe"
+        },
+        {
+          "name": "Rouyashiki Developers",
+          "url": "https://github.com/Rouyashiki"
+        }
+      ],
+      "tags": [
+        "system",
+        "zygisk-next"
+      ],
+      "metamodule": false,
+      "kind": "module",
+      "icon": null,
+      "stable": {
+        "version": "v2.23.0 (519-aee2166-release)",
+        "versionCode": 519,
+        "publishedAt": "2026-12-05T09:57:25Z"
+      },
+      "stars": 129,
+      "starsRepository": "Rouyashiki/ZNNext",
+      "detail": "api/v1/modules/zygisknextsu.json",
+      "updatedAt": "2026-12-05T10:08:20.781Z"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hcl_render_auto">Vulkan first · checked at launch</string>
+    <string name="hcl_render_compatibility">OpenGL compatibility</string>
+    <string name="hcl_render_vulkan">Vulkan · native or Zink</string>
+    <string name="hcl_render_unavailable">No usable rendering route is installed. Review the renderer and driver settings.</string>
+    <string name="hcl_render_offer_compatibility">The requested Vulkan route cannot be started safely.
+%1$s
+
+Use a compatible OpenGL route for this launch? Your saved launcher preference stays unchanged; game options will reflect this launch.</string>
+    <string name="hcl_render_use_compatibility">Use compatibility</string>
+    <string name="hcl_render_use_plan">Use this rendering plan</string>
+    <string name="hcl_render_zink_confirmation">This plan uses Zink to translate the game\'s OpenGL frontend to Vulkan. This is a translation route. The device passed baseline checks; full game and shader compatibility still depends on the driver. If you see rendering errors, choose OpenGL compatibility. No performance increase is guaranteed.</string>
+    <string name="hcl_render_fallback_confirmation">HCL Pro adjusted the rendering route because the preferred path is unavailable or requires a driver change:
+%1$s
+
+Apply this plan for this launch only?</string>
+    <string name="hcl_render_backend_description">Automatic selects native Vulkan for games that implement it, or Zink translation for older games after checks. Explicit Vulkan cannot silently fall back. Select OpenGL compatibility to avoid Vulkan.</string>
+</resources>

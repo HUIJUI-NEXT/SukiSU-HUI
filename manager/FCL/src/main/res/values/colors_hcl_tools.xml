@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hcl_tools_surface">#F7F9FF</color>
+    <color name="hcl_tools_card">#FFFFFF</color>
+    <color name="hcl_tools_text">#182238</color>
+    <color name="hcl_tools_secondary">#52617A</color>
+    <color name="hcl_tools_accent">#5742CB</color>
+    <color name="hcl_tools_border">#D7DEEE</color>
+    <color name="hcl_tools_action">#EDF1FB</color>
+    <color name="hcl_tools_ok">#08724B</color>
+    <color name="hcl_tools_warn">#8A5600</color>
+    <color name="hcl_tools_bad">#B32637</color>
+    <color name="hcl_tools_ok_bg">#E3F4EB</color>
+    <color name="hcl_tools_warn_bg">#FFF1D6</color>
+    <color name="hcl_tools_bad_bg">#FFE7EA</color>
+</resources>

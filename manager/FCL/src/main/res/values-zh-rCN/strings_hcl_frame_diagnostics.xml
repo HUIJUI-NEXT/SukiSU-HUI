@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hcl_frame_diagnostics_title">游戏帧时间诊断</string>
+    <string name="hcl_frame_diagnostics_reset">重新采样</string>
+    <string name="hcl_frame_diagnostics_waiting">等待受支持的游戏交换采样，尚无可报告的帧率数据。</string>
+    <string name="hcl_frame_diagnostics_paused">采样已暂停。返回游戏后重新打开面板，开始新的采样窗口。</string>
+    <string name="hcl_frame_diagnostics_unsupported" formatted="false">原生 Vulkan 的呈现路径未被 GL 交换采样器拦截，当前无法报告帧时间与 1% low，不推算或填入数值。</string>
+    <string name="hcl_frame_diagnostics_unavailable">原生采样器或快照不可用，请重新构建匹配的原生库后使用诊断。此处不报告帧率结果。</string>
+    <string name="hcl_frame_diagnostics_metrics">采样来源：%1$s\n间隔样本：%2$d\n覆盖的间隔时长：%3$.3f 秒\n平均交换速率：%4$.2f FPS\n\np50：%5$.3f ms\np95：%6$.3f ms\np99：%7$.3f ms\n1%% low：%8$.2f FPS</string>
+    <string name="hcl_frame_diagnostics_counters">已被覆盖的旧样本：%1$d\n竞争丢弃的采样：%2$d\n无效/长间隔/来源变化事件：%3$d</string>
+    <string name="hcl_frame_diagnostics_scope" formatted="false">仅在本面板打开时采样，关闭面板或应用暂停即停止。窗口失焦、打开游戏菜单可能暂停游戏或改变负载，不能据此判断正常游玩的最低帧率。\n\n数值反映 CPU 侧游戏交换返回间隔，不等于屏幕实际显示帧率或 GPU 完成时间。仅保留最近 2,048 个间隔；进入后台会重置采样窗口，超过 5 秒的间隔不计入统计并记为断点。百分位采用最近秩法；1% low 为最慢 ceil(N × 1%) 个间隔平均耗时的倒数。短窗口与丢弃的采样无法代表完整游玩过程。不采集账号、路径或服务器信息。</string>
+</resources>

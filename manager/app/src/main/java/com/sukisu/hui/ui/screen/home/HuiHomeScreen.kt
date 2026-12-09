@@ -1,0 +1,450 @@
+package com.sukisu.hui.ui.screen.home
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import com.sukisu.hui.rootx.ShizukuProbe
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import com.sukisu.hui.ui.theme.backgroundAwareColor
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.sukisu.hui.R
+import com.sukisu.hui.design.component.HuiAnimatedLogo
+import com.sukisu.hui.design.component.HuiMeter
+import com.sukisu.hui.design.motion.HuiBurstRipple
+import com.sukisu.hui.design.motion.HuiTilt3D
+import com.sukisu.hui.design.theme.HuiMotionLevel
+import com.sukisu.hui.design.theme.LocalHuiMotionLevel
+import com.sukisu.hui.design.tokens.HuiAlpha
+import com.sukisu.hui.design.tokens.HuiRadius
+import com.sukisu.hui.design.tokens.HuiSpacing
+
+/**
+ * HUI home screen.
+ *
+ * Keeps Nova's information order — status card, version/device rows, security rows, support
+ * links — because that order is what people already know and it answers "is it installed"
+ * first. What changes is only the surface: tokens from `designsystem`, a single entrance clock,
+ * and a gauge instead of plain text where a value has a ceiling.
+ *
+ * The status card branches on the same condition Nova uses (`ksuVersion != null`). Getting this
+ * wrong is what produced the earlier contradiction of "root 正常" next to "内核未连接": those two
+ * are the same fact, and a screen that reports both is worse than one that reports neither.
+ */
+@Composable
+fun HuiHomeScreen(
+    state: HomeUiState,
+    actions: HomeActions,
+    bottomInnerPadding: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val level = LocalHuiMotionLevel.current
+    // Same signal Nova uses: ksuVersion is non-null exactly when the kernel side answered a
+    // supercall with a version. Using anything else (a direct Natives call, or "root available")
+    // produces the contradiction this screen had before: "root 正常" next to "内核未连接".
+    val kernelInstalled = state.ksuVersion != null
+
+    val clock = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        if (level == HuiMotionLevel.Off) {
+            clock.snapTo(1f)
+        } else {
+            clock.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(
+                    // Was 820ms and still read as instant because every block started within the
+                    // first half of it. The whole screen now assembles over 1.5s, with the last
+                    // block finishing at the end instead of at 0.84.
+                    durationMillis = if (level == HuiMotionLevel.Reduced) 500 else 1500,
+                    easing = CubicBezierEasing(0.32f, 0f, 0.24f, 1f),
+                ),
+            )
+        }
+    }
+    val t = clock.value
+    fun phase(start: Float, end: Float): Float =
+        ((t - start) / (end - start)).coerceIn(0f, 1f)
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.statusBars),
+    ) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = HuiSpacing.page,
+            end = HuiSpacing.page,
+            top = HuiSpacing.s,
+            bottom = bottomInnerPadding + HuiSpacing.xxl,
+        ),
+        verticalArrangement = Arrangement.spacedBy(HuiSpacing.cardGap),
+    ) {
+        item {
+            HomeHeader(state = state, kernelInstalled = kernelInstalled, progress = phase(0f, 0.26f))
+        }
+
+        // H123 助手放在首页第一屏的最上方：它是这个管理器唯一能“听懂人话”的入口，
+        // 放在下面会被状态卡和统计卡挤到折叠线以下。
+        item {
+            H123HeroCard(
+                onOpen = actions.onOpenAi,
+                kernelInstalled = kernelInstalled,
+                progress = phase(0.04f, 0.30f),
+            )
+        }
+
+        item {
+            if (state.isRootAvailable && !kernelInstalled) {
+                RootGrantedStatusCard(
+                    directInstallAvailable = state.kernelVersion.isGKI(),
+                    onInstall = actions.onInstallClick,
+                )
+            } else {
+                StatusBlock(
+                    state = state,
+                    actions = actions,
+                    kernelInstalled = kernelInstalled,
+                    progress = phase(0.10f, 0.42f),
+                )
+            }
+        }
+
+        item {
+            HomeDashboardActions(state = state, actions = actions)
+        }
+
+        item {
+            SecurityGauges(state = state, progress = phase(0.24f, 0.56f))
+        }
+
+        item {
+            InfoBlock(
+                rows = listOf(
+                    stringResource(R.string.home_manager_version) to state.systemInfo.managerVersion,
+                    stringResource(R.string.home_kernel) to state.systemInfo.kernelVersion,
+                    stringResource(R.string.home_device_model) to state.systemInfo.deviceModel,
+                    stringResource(R.string.home_fingerprint) to state.systemInfo.fingerprint,
+                ),
+                progress = phase(0.24f, 0.56f),
+            )
+        }
+    }
+    }
+}
+
+// ---------------------------------------------------------------- header
+
+@Composable
+private fun HomeHeader(
+    state: HomeUiState,
+    kernelInstalled: Boolean,
+    progress: Float,
+) {
+    val level = LocalHuiMotionLevel.current
+    val reduced = level != HuiMotionLevel.Full
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = HuiSpacing.s)
+            .graphicsLayer {
+                alpha = progress
+                translationY = if (reduced) 0f else (1f - progress) * 12f * density
+            },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(HuiSpacing.m),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            HuiBurstRipple(color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(78.dp))
+            HuiAnimatedLogo(
+                painter = painterResource(R.drawable.ic_launcher_foreground),
+                size = 56.dp,
+                glowColor = MaterialTheme.colorScheme.primary,
+                floatAmplitude = 1.5.dp,
+                contentDescription = null,
+            )
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = if (state.customHomeTitle.isNotBlank()) state.customHomeTitle else "SukiSU HUI",
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(2.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(HuiSpacing.xs),
+            ) {
+                Box(
+                    Modifier
+                        .size(6.dp)
+                        .background(
+                            if (kernelInstalled) MaterialTheme.colorScheme.secondary
+                            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = HuiAlpha.secondary),
+                            CircleShape,
+                        ),
+                )
+                Text(
+                    text = if (kernelInstalled) "内核已加载" else "内核未安装",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- status
+
+@Composable
+private fun StatusBlock(
+    state: HomeUiState,
+    actions: HomeActions,
+    kernelInstalled: Boolean,
+    progress: Float,
+) {
+    val reduced = LocalHuiMotionLevel.current != HuiMotionLevel.Full
+    val shape = RoundedCornerShape(HuiRadius.header)
+    val context = LocalContext.current
+
+    val probe = rememberShizukuProbe(context)
+    val shizukuAuthorized = probe?.state == ShizukuProbe.State.Authorized
+
+    // Working mode, in the order that matters to the user.
+    val modeLabel = when {
+        kernelInstalled -> (state.workingModeLabel.ifBlank { "LKM" }).uppercase()
+        shizukuAuthorized -> "SHIZUKU"
+        else -> null
+    }
+
+    val container = when {
+        modeLabel != null -> MaterialTheme.colorScheme.primaryContainer
+        else -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.55f)
+    }
+    val onContainer = when {
+        modeLabel != null -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val onShizukuTap = shizukuTapHandler(context)
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                alpha = progress
+                val s = if (reduced) 1f else 0.97f + 0.03f * progress
+                scaleX = s
+                scaleY = s
+            },
+    ) {
+        HuiTilt3D(
+            modifier = Modifier.fillMaxWidth(),
+            maxTiltDegrees = 6f,
+        ) { pointer ->
+        androidx.compose.material3.Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = shape,
+            color = backgroundAwareColor(container),
+        ) {
+            Box {
+                StatusBackdrop(active = modeLabel != null, pointer = pointer)
+
+                Column(Modifier.padding(HuiSpacing.xl)) {
+                    StatusHeadline(modeLabel = modeLabel, onContainer = onContainer)
+
+                    Spacer(Modifier.height(HuiSpacing.xs))
+                    Text(
+                        text = statusSubtitle(
+                            kernelInstalled = kernelInstalled,
+                            ksuVersion = state.ksuVersion?.toString(),
+                            kernelUapi = state.kernelUAPIVersion?.toString(),
+                            managerUapi = state.managerUAPIVersion.toString(),
+                            shizukuAuthorized = shizukuAuthorized,
+                            kernelSupported = state.kernelVersion.isSupported(),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = onContainer.copy(alpha = 0.85f),
+                    )
+
+                    // Shizuku row: actionable. Installed-but-not-authorized is the state a user
+                    // most often needs to act on, so the row itself is the button.
+                    if (!kernelInstalled && probe != null && probe.state != ShizukuProbe.State.Absent) {
+                        Spacer(Modifier.height(HuiSpacing.s))
+                        ShizukuNoticeRow(
+                            probe = probe,
+                            authorized = shizukuAuthorized,
+                            onContainer = onContainer,
+                            onTap = onShizukuTap,
+                        )
+                    }
+
+                    if (modeLabel == null) {
+                        Spacer(Modifier.height(HuiSpacing.m))
+                        InstallPrompt(onInstall = { actions.onInstallClick() })
+                    }
+                }
+            }
+        }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- info rows
+
+@Composable
+private fun InfoBlock(rows: List<Pair<String, String>>, progress: Float) {
+    androidx.compose.material3.Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer { alpha = progress },
+        shape = RoundedCornerShape(HuiRadius.card),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(Modifier.padding(vertical = HuiSpacing.xs)) {
+            rows.forEachIndexed { index, (label, value) ->
+                if (index > 0) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = HuiSpacing.l)
+                            .height(0.5.dp)
+                            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = HuiSpacing.l, vertical = HuiSpacing.m),
+                    verticalArrangement = Arrangement.spacedBy(HuiSpacing.xs),
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = value.ifBlank { "—" },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- gauges
+
+@Composable
+private fun SecurityGauges(state: HomeUiState, progress: Float) {
+    // Read the raw string once. `Enforcing` is the only value that means enforced; anything else
+    // (Permissive, Unknown) is not, and guessing from a substring made this disagree with the
+    // text row that used to sit above it.
+    val raw = state.systemInfo.selinuxStatus
+    val enforcing = raw.equals("Enforcing", ignoreCase = true)
+    val filtered = state.systemInfo.seccompStatus == 2 // SECCOMP_MODE_FILTER
+
+    androidx.compose.material3.Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer { alpha = progress },
+        shape = RoundedCornerShape(HuiRadius.card),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(Modifier.padding(HuiSpacing.xl)) {
+            Gauge(
+                label = "SELinux",
+                value = raw.ifBlank { "未知" },
+                fraction = if (enforcing) 1f else 0.35f,
+                ok = enforcing,
+            )
+            Spacer(Modifier.height(HuiSpacing.m))
+            Gauge(
+                label = "Seccomp",
+                value = seccompLabel(state.systemInfo.seccompStatus),
+                fraction = if (filtered) 1f else 0.35f,
+                ok = filtered,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Gauge(label: String, value: String, fraction: Float, ok: Boolean) {
+    // The bar has to be visible against a light card, so an "ok" state uses the saturated
+    // secondary seed rather than the container tint, and a bad state uses the error colour
+    // instead of a fading tertiary. Previously both looked like a pale line.
+    val accent = if (ok) {
+        MaterialTheme.colorScheme.secondary
+    } else {
+        MaterialTheme.colorScheme.error
+    }
+
+    Column {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.labelLarge,
+                color = accent,
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        HuiMeter(
+            fraction = fraction,
+            accent = accent,
+            track = MaterialTheme.colorScheme.surfaceContainerHighest,
+            height = 5.dp,
+        )
+    }
+}
+
+private fun seccompLabel(status: Int): String = when (status) {
+    2 -> "过滤模式"
+    1 -> "严格模式"
+    else -> "未启用"
+}

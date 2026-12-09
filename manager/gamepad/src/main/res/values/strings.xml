@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_a" translatable="false">A</string>
+    <string name="button_b" translatable="false">B</string>
+    <string name="button_x" translatable="false">X</string>
+    <string name="button_y" translatable="false">Y</string>
+
+    <string name="button_select" translatable="false">SELECT</string>
+    <string name="button_start" translatable="false">START</string>
+
+    <string name="button_shoulder" translatable="false">SHOULDER</string>
+    <string name="button_trigger" translatable="false">TRIGGER</string>
+    <string name="button_dpad" translatable="false">DPAD</string>
+    <string name="button_joystick" translatable="false">JOYSTICK</string>
+
+    <string name="bind_process_waiting_button">Press the %s button</string>
+    <string name="bind_process_waiting_joystick">Move the %s joystick to the %s</string>
+    <string name="skip">SKIP</string>
+
+    <string name="bind_process_bottom">BOTTOM</string>
+    <string name="bind_process_left">LEFT</string>
+    <string name="bind_process_right">RIGHT</string>
+    <string name="bind_process_up">UP</string>
+    <string name="bind_process_down">DOWN</string>
+
+
+
+
+
+
+</resources>

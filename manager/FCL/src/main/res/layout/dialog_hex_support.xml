@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_hex_card"
+    android:orientation="vertical"
+    android:padding="18dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="支持 HCL"
+        android:textColor="#FFFFFF"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:text="青羽 · Huijui Craft Launcher"
+        android:textColor="#B9B3FF"
+        android:textSize="11sp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="① 微信赞助"
+                android:textColor="#E8E4FF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="扫码请我喝杯奶茶，服务器和电费靠它续命 ♡"
+                android:textColor="#9F98D8"
+                android:textSize="10sp" />
+
+            <ImageView
+                android:id="@+id/support_wechat"
+                android:layout_width="match_parent"
+                android:layout_height="260dp"
+                android:layout_marginTop="8dp"
+                android:adjustViewBounds="true"
+                android:background="#14FFFFFF"
+                android:contentDescription="微信赞助码"
+                android:scaleType="fitCenter"
+                android:src="@drawable/hex_donate_wechat" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="② 加 QQ 一起玩"
+                android:textColor="#E8E4FF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="QQ：1767544328 · 有问题、想联机、想加模组都可以戳我"
+                android:textColor="#9F98D8"
+                android:textSize="10sp" />
+
+            <ImageView
+                android:id="@+id/support_qq"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:layout_marginTop="8dp"
+                android:adjustViewBounds="true"
+                android:background="#14FFFFFF"
+                android:contentDescription="QQ 好友码"
+                android:scaleType="fitCenter"
+                android:src="@drawable/hex_qq" />
+
+            <TextView
+                android:id="@+id/support_donate_site"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_hex_primary"
+                android:gravity="center"
+                android:text="打开在线赞助页 ↗"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="huijui123neo.github.io/donate-site"
+                android:textColor="#6F6A9A"
+                android:textSize="9sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/support_copy_qq"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_hex_pill"
+                    android:gravity="center"
+                    android:text="复制 QQ 号"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/support_close"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_hex_primary"
+                    android:gravity="center"
+                    android:text="关闭"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="赞助完全自愿，不加任何功能限制；不赞助也一样是完整的 HCL。"
+                android:textColor="#6F6A9A"
+                android:textSize="9sp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

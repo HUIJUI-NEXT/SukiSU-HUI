@@ -1,0 +1,25 @@
+    ) { innerPadding ->
+        DynamicManagersMaterialContent(
+            state = state,
+            currentManager = currentManager,
+            installedApps = installedApps,
+            busy = busy,
+            error = error,
+            actions = actions,
+            listState = listState,
+            innerPadding = innerPadding,
+            nestedScrollConnection = scrollBehavior.nestedScrollConnection,
+        )
+    }
+
+    if (showAddSearch) {
+        DynamicManagerAddSearchMaterial(
+            state = state,
+            apps = apps,
+            busy = busy,
+            error = error,
+            actions = actions,
+            onDismiss = { showAddSearch = false },
+        )
+    }
+}

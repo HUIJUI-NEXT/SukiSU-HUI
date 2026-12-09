@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Branded adaptive-icon background.
+
+  Two failed attempts before this one:
+   1. #FFF6FA flat pink — rendered as a coloured ring around the sticker on a rounded tile.
+   2. Fully transparent — on Material You launchers the tile inherits the themed container,
+      which is near-black in dark mode, so the mascot sat on a black square.
+
+  A vertical gradient from the character's own accent (cyan-green) to a deep teal solves both:
+  it is opaque, so no launcher theme leaks in, and it is the art's own colour family, so there
+  is no ring. The gradient is subtle enough that the white sticker outline still separates.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="315"
+        android:startColor="#5FE0D2"
+        android:centerColor="#2AB5A8"
+        android:endColor="#14867C"
+        android:type="linear" />
+</shape>

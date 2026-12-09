@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="module_repos_search_hint">搜索模块</string>
+    <string name="module_repos_search_empty">没有匹配的模块</string>
+    <string name="module_repos_search_clear">清除搜索</string>
+</resources>

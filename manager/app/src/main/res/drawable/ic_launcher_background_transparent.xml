@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Transparent plate.
+
+  The mascot is a die-cut sticker with a white outline, so any tinted background shows up as
+  a coloured ring around the art on a launcher that rounds the tile — which is exactly what the
+  user reported. A transparent background lets the wallpaper through and the sticker reads as
+  the icon itself.
+
+  Launchers that require a background layer still get this drawable; it simply draws nothing.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@android:color/transparent" />
+</shape>

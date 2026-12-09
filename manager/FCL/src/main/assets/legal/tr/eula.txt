@@ -1,0 +1,72 @@
+HCL Kullanıcı Sözleşmesi
+
+Sürüm: 2
+Son güncelleme: 23 Ekim 2026
+
+HCL'a ("HCL") hoş geldiniz. HCL, HCL Team tarafından geliştirilen, Minecraft: Java Edition için ücretsiz ve açık kaynaklı bir başlatıcıdır. HCL'yi kullanmadan önce bu sözleşmeyi ve Gizlilik Politikası'nı dikkatlice okuyun. "Kabul et ve devam et" düğmesine dokunarak bu sözleşmeyi ve Gizlilik Politikası'nı okuduğunuzu, anladığınızı ve tamamını kabul ettiğinizi onaylamış olursunuz. Kabul etmiyorsanız HCL'yi kullanmayın.
+
+1. Yazılım lisansı
+
+1) HCL, GNU Genel Kamu Lisansı sürüm 3 (GPL-3.0) kapsamında yayımlanan özgür bir yazılımdır. Bu sözleşme, GPL-3.0 kapsamında sahip olduğunuz hakları sınırlamaz. Bu sözleşme ile GPL-3.0 arasında çelişki olması durumunda GPL-3.0 geçerlidir. Kaynak kodu:
+https://github.com/HCL Team/FoldCraftLauncher
+2) HCL ücretsiz olarak sunulur ve HCL Team kullanımı için hiçbir zaman ücret talep etmez. Projeyi isteğe bağlı olarak destekleyebilirsiniz.
+3) HCL'nin kullandığı üçüncü taraf bileşenler kendi lisanslarına tabidir.
+
+2. Minecraft ile ilişki
+
+1) HCL resmî olmayan bir başlatıcıdır. Mojang Studios, Microsoft veya NetEase ile hiçbir bağlantısı yoktur ve bu şirketler tarafından onaylanmamıştır.
+2) Minecraft, Mojang Synergies AB'nin ticari markasıdır. Minecraft oyunu ve ilgili içerikler üzerindeki haklar ilgili hak sahiplerine aittir. HCL, Minecraft lisansı sağlamaz veya satmaz.
+3) Minecraft oynarken Minecraft Son Kullanıcı Lisans Sözleşmesi'ne ve ilgili koşullara uymalı, oyunu yasal yollarla edinmelisiniz.
+
+3. Bölgesel özellikler
+
+1) Bazı özellikler, ülkenizin veya bölgenizin yasa ve düzenlemeleri nedeniyle kullanılamayabilir.
+2) HCL, cihaz bölgesini yalnızca cihazın saat dilimine ve sistem bölgesine bakarak belirler, örneğin daha yakın bir indirme yansısını tercih etmek için. Bu değerlendirme tamamen cihazınızda yapılır ve ağ konumunuzu sorgulamaz, Gizlilik Politikası'nda açıklandığı gibi.
+
+4. Kabul edilebilir kullanım
+
+HCL'yi kullanırken şunları kabul edersiniz:
+1) ülkenizin veya bölgenizin yasa ve düzenlemelerine uymak;
+2) HCL'yi yasa dışı faaliyetler için kullanmamak ve başkalarının fikrî mülkiyet haklarını, gizliliğini veya diğer meşru haklarını ihlal etmemek;
+3) mod paketleri, modlar, kaynak paketleri, dünyalar ve kontrol düzenleri dâhil ancak bunlarla sınırlı olmamak üzere yasa dışı veya hak ihlali içeren içerik dağıtmamak;
+4) kullandığınız oyun sunucularının, çok oyunculu hizmetlerin ve diğer üçüncü taraf hizmetlerin kurallarına uymak;
+5) HCL'ye veya ilgili hizmetlere saldırmamak, bunları aksatmamak veya bunlara zarar vermemek ve başkalarının bunları kullanmasını engellememek.
+
+5. Üçüncü taraf içerik ve hizmetler
+
+1) HCL aracılığıyla edinilen modlar, mod paketleri, kaynak paketleri, gölgelendirici paketleri, dünyalar, görünümler, kontrol düzenleri ve diğer içerikler üçüncü taraflarca sağlanır ve asıl sahiplerine aittir. İlgili lisanslara uyun.
+2) HCL'nin bağlandığı indirme kaynakları, içerik platformları, hesap hizmetleri, çok oyunculu düğümler ve diğer hizmetler, ilgili işletmecileri tarafından sağlanır. HCL Team bu hizmetlerin erişilebilirliğinden, güvenliğinden, yasallığından veya içeriğinden sorumlu değildir; bu hizmetlerin kullanım koşullarına uymanız gerekir.
+3) HCL üçüncü taraf içerikleri incelemez. Üçüncü taraf içerikleri kendi sorumluluğunuzda kullanırsınız.
+4) HCL üçüncü taraf tanıtımları veya sponsorluk bağlantıları içerebilir. İlgili hizmetler üçüncü taraflarca sağlanır.
+
+6. Garanti reddi
+
+1) HCL, satılabilirlik, belirli bir amaca uygunluk ve hak ihlali olmaması garantileri dâhil ancak bunlarla sınırlı olmamak üzere, açık veya örtük hiçbir garanti verilmeksizin "olduğu gibi" sunulur.
+2) HCL'nin her cihazda çalışacağı veya tüm ihtiyaçlarınızı karşılayacağı garanti edilmez.
+3) HCL'nin veya üçüncü taraf içeriklerin kullanımından doğan veri kaybı, cihaz sorunları veya hesap yasakları gibi sonuçlar size aittir. Önemli dünyalarınızı ve verilerinizi düzenli olarak yedekleyin.
+
+7. Sorumluluğun sınırlandırılması
+
+Yürürlükteki hukukun izin verdiği azami ölçüde, HCL Team ve katkıda bulunanlar, HCL'nin kullanılmasından veya kullanılamamasından doğan doğrudan, dolaylı, arızi, özel veya sonuç niteliğindeki hiçbir zarardan sorumlu değildir.
+
+8. Fikrî mülkiyet
+
+1) HCL'nin kaynak kodu, adı ve simgesi üzerindeki haklar HCL Team'e ve katkıda bulunanlara aittir. Kaynak kodunun kullanımı GPL-3.0'a tabidir.
+2) HCL'de adı geçen üçüncü taraf ticari markaları, adları ve logoları ilgili sahiplerine aittir.
+
+9. Değişiklikler ve fesih
+
+1) HCL Team, yasalar, düzenlemeler veya özellikler değiştikçe bu sözleşmeyi güncelleyebilir. Güncellemeden sonra HCL, açılışta yeni sürümü gösterir ve onayınızı yeniden ister.
+2) HCL'yi kullanmayı istediğiniz zaman bırakabilir ve kaldırabilirsiniz.
+
+10. Diğer hükümler
+
+1) Gizlilik Politikası bu sözleşmenin bir parçasıdır.
+2) Bu sözleşmenin herhangi bir hükmünün geçersiz sayılması, diğer hükümlerin geçerliliğini etkilemez.
+3) Bu sözleşme birden fazla dilde sunulmaktadır. Dil sürümleri arasında farklılık olması durumunda Basitleştirilmiş Çince sürüm esas alınır.
+4) Sorularınız varsa bize şu adresten ulaşın:
+https://github.com/HCL Team/FoldCraftLauncher/issues
+
+---
+HCL is based on Fold Craft Launcher (FCL) 1.3.4.9 by FCL-Team, licensed under GPLv3.
+Upstream: https://github.com/FCL-Team/FoldCraftLauncher

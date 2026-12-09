@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hcl_frame_diagnostics_title">Game frame-time diagnostics</string>
+    <string name="hcl_frame_diagnostics_reset">Reset samples</string>
+    <string name="hcl_frame_diagnostics_waiting">Waiting for supported game-swap samples. No FPS measurement is available yet.</string>
+    <string name="hcl_frame_diagnostics_paused">Sampling is paused. Resume the game and reopen this panel to start a new window.</string>
+    <string name="hcl_frame_diagnostics_unsupported" formatted="false">Native Vulkan presentation is not intercepted by the GL swap sampler. Frame time and 1% low are unavailable for this route; no values are estimated.</string>
+    <string name="hcl_frame_diagnostics_unavailable">The native sampler or snapshot is unavailable. Rebuild matching native libraries before using diagnostics. No FPS result is reported.</string>
+    <string name="hcl_frame_diagnostics_metrics">Source: %1$s\nIntervals: %2$d\nCovered interval time: %3$.3f s\nAverage swap rate: %4$.2f FPS\n\np50: %5$.3f ms\np95: %6$.3f ms\np99: %7$.3f ms\n1%% low: %8$.2f FPS</string>
+    <string name="hcl_frame_diagnostics_counters">Older intervals overwritten: %1$d\nContention samples dropped: %2$d\nInvalid/gap/source-change events: %3$d</string>
+    <string name="hcl_frame_diagnostics_scope" formatted="false">Sampling runs only while this panel is open and stops on close or app pause. Window focus loss or an open game menu may pause the game or change its workload, so this panel cannot establish normal gameplay minimum FPS.\n\nValues describe CPU game-swap return intervals, not actual screen presentation or GPU completion. Only the latest 2,048 intervals are retained. Background pauses reset the window; intervals over 5 seconds are excluded and counted as gaps. Percentiles use nearest ranks; 1% low is the reciprocal of the mean of the slowest ceil(N × 1%) intervals. Small windows and dropped samples are not a complete play session. No account, path or server data is collected.</string>
+</resources>

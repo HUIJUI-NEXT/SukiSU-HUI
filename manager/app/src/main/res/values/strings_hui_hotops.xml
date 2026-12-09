@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hui_hotops_title">Hot install &amp; restart</string>
+
+    <string name="hui_hotops_section_install">Hot install</string>
+    <string name="hui_hotops_install_title">Install a module zip</string>
+    <string name="hui_hotops_install_sub">The archive is analysed first: what it touches decides whether it can go live without a restart.</string>
+    <string name="hui_hotops_pick">Choose zip</string>
+
+    <string name="hui_hotops_section_analysis">Analysis</string>
+    <string name="hui_hotops_section_result">Install steps</string>
+    <string name="hui_hotops_applied_now">Applied now</string>
+    <string name="hui_hotops_applied_yes">Yes: the module only ships userspace assets and its service hook ran</string>
+    <string name="hui_hotops_applied_no">No: this build needs %1$s before the change is live</string>
+
+    <string name="hui_hotops_section_reboot">Restart</string>
+    <string name="hui_hotops_level_app">L1 · App</string>
+    <string name="hui_hotops_level_app_sub">Force-stop one package. 1–3 s, nothing else is touched.</string>
+    <string name="hui_hotops_level_ui">L2 · System UI</string>
+    <string name="hui_hotops_level_ui_sub">Restart SystemUI only. 2–5 s, status bar and shade reset.</string>
+    <string name="hui_hotops_level_framework">L3 · Framework</string>
+    <string name="hui_hotops_level_framework_sub">ksud soft-reboot or a zygote restart. 12–25 s, every app process is replaced.</string>
+    <string name="hui_hotops_level_full">L4 · Full reboot</string>
+    <string name="hui_hotops_level_full_sub">Kernel reboot. 30–60 s, init re-runs post-fs-data.</string>
+    <string name="hui_hotops_last_dispatch">Last dispatch</string>
+
+    <string name="hui_hotops_section_matrix">Capability matrix</string>
+    <string name="hui_hotops_matrix_line">Minimal level that makes this change live</string>
+</resources>

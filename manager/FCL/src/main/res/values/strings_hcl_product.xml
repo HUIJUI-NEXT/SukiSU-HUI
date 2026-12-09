@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hcl_modpack_install_incomplete">Modpack installation incomplete</string>
+    <string name="hcl_modpack_install_incomplete_retry">Some required files could not be downloaded or verified. This game instance has been kept. Check your connection and launch the instance to retry the remaining downloads.</string>
+    <string name="hcl_launch_busy">Another launch is being prepared. Please wait or cancel it first.</string>
+    <string name="hcl_profile_product">HCL Pro · Games</string>
+    <string name="hcl_profile_legacy">Legacy games · Compatibility</string>
+    <string name="hcl_launch_diagnostics">Launch diagnostics</string>
+    <string name="hcl_diagnostics_loading">Reading the last launch plan…</string>
+    <string name="hcl_diagnostics_empty">Launch a game to create a report. HCLCore records the selected runtime, renderer, heap budget, preflight checks and startup stages. A created bridge does not mean the game has finished loading.</string>
+    <string name="hcl_diagnostics_copy">Copy report</string>
+    <string name="hcl_diagnostics_copied">Launch report copied</string>
+</resources>

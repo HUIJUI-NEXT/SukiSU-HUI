@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hcl_render_auto">Vulkan 优先 · 启动时检测</string>
+    <string name="hcl_render_compatibility">OpenGL 兼容模式</string>
+    <string name="hcl_render_vulkan">Vulkan · 原生或 Zink 转译</string>
+    <string name="hcl_render_unavailable">没有已安装且可用的渲染路线，请检查渲染器和驱动设置。</string>
+    <string name="hcl_render_offer_compatibility">当前 Vulkan 路线未满足启动条件。
+%1$s
+
+是否为本次启动选择兼容的 OpenGL 路线？启动器里保存的偏好不变，游戏设置会同步为本次路线。</string>
+    <string name="hcl_render_use_compatibility">使用兼容方案</string>
+    <string name="hcl_render_use_plan">使用此渲染方案</string>
+    <string name="hcl_render_zink_confirmation">此方案通过 Zink 把游戏的 OpenGL 前端转译为 Vulkan。设备已通过基础检查，但游戏、模组和光影的完整兼容性仍取决于驱动；出现花屏或黑屏时可改用 OpenGL 兼容模式。此路线属于转译，不保证所有设备都能提升帧率。</string>
+    <string name="hcl_render_fallback_confirmation">优先路线不可用或需要更换驱动，HCL Pro 已生成替代渲染方案：
+%1$s
+
+是否仅为本次启动使用该方案？</string>
+    <string name="hcl_render_backend_description">自动模式先检测能力：新版走原生 Vulkan，旧版可经 Zink 转译；仅限 Vulkan 不会静默降级。选择 OpenGL 兼容模式可不进行 Vulkan 探测。</string>
+</resources>

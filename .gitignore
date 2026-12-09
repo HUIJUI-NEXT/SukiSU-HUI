@@ -1,0 +1,40 @@
+# ---- Gradle / 构建产物 ----
+**/build/
+.gradle/
+.local/
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# ---- 本机与签名 ----
+local.properties
+*.jks
+*.keystore
+signing.properties
+sign.example.properties
+
+# ---- 密钥与私有配置（绝不入库）----
+manager/ai.properties
+ai.properties
+**/ai.properties
+*.token
+hui-secrets/
+
+# ---- 临时/备份文件 ----
+.refactor-tmp/
+*.bak
+*.bak-*
+*.orig-*
+*.pre-process
+*.tmp
+*.log
+
+# ---- 系统垃圾 ----
+.DS_Store
+Thumbs.db
+
+# ---- HCL 启动器的大体积资产（由 scripts/fetch-hcl-assets.sh 拉取）----
+manager/FCL/src/main/jniLibs/
+manager/FCL/src/main/assets/app_runtime/
