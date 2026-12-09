@@ -10,9 +10,13 @@ public final class MemoryBudget {
         // Java heap shares RAM with Android, the native renderer, textures and audio.
         long nativeReserve = Math.max(384, Math.min(1024, total / 8));
         long physicalLimit = Math.max(64, total - Math.max(1024, total / 3));
+        // 只看瞬时 availMem 会把大内存设备饿死：Android 在收到内存压力时会回收页缓存，
+        // 8 GB 以上的机器按 total/4 兜底更贴近真实可用量（否则 12 GB 设备上开个大型整
+        // 合包，会拿到 512 MiB 的堆然后直接 OutOfMemoryError）。
+        long generous = Math.max(1024, total / 4);
         long availableLimit = availableMiB >= 0
-                ? Math.max(64, availableMiB - nativeReserve)
-                : Math.min(1024, total / 3);
+                ? Math.max(generous, availableMiB - nativeReserve)
+                : generous;
         long limit = Math.min(Math.min(physicalLimit, availableLimit), is32Bit ? 1024 : 8192);
         int safetyLimit = (int) Math.max(64, limit / 64 * 64);
         int target = automatic ? 4096 : Math.max(64, requestedMiB);

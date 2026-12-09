@@ -8,18 +8,19 @@ import java.nio.IntBuffer;
 /**
  * HCL-Pro 输入桥的 Java 侧（org.lwjgl.glfw.CallbackBridge）。
  *
- * 上游 FCL 只公开了一个 60 行的精简版本，而 HCL-Pro 的 FCL 源码用到了完整输入桥：
- * 修饰键状态、窗口尺寸、手柄直通缓冲、SDL 复位、帧率读取等。HCL-Pro 的 LWJGL 模块
- * 未随仓库公开，这里按三处权威来源把契约补全，保证编译期符号一致：
+ * 上游 FCL 只公开了一个精简版本，HCL-Pro 的 FCL 源码用到了完整输入桥：修饰键状态、
+ * 窗口尺寸、手柄直通缓冲、SDL 复位、帧率读取等。
  *
+ * 契约来源：
  *   1. FCL/src/main/jni/input_bridge_v3.c 的 critical_fcns[] / noncritical_fcns[]
- *      → 本类必须声明的 native 方法与精确 JNI 签名；
- *   2. 同一文件的 GetStaticMethodID 段
- *      → native 反过来回调的 Java 方法（accessAndroidClipboard 等）；
- *   3. FCL 源码里所有 CallbackBridge.* 调用点
- *      → 静态字段与方法签名。
+ *      —— 这些方法必须声明成 native，RegisterNatives 只会绑定 native 方法，
+ *         写成普通 Java 方法会直接 NoSuchMethodError 并且 JNI 侧 ABORT；
+ *   2. libpojavexec.so 的导出符号（getFps / nativeClipboard / nativeSetGrabbing /
+ *      nativeSetInputReady / nativeNotifyLauncher / nativeSetWindowAttrib /
+ *      setupBridgeWindow）—— 同样声明成 native 才能命中；
+ *   3. FCL 源码里所有 CallbackBridge.* 调用点。
  *
- * 运行期真正的输入注入由 libpojavexec 完成，本类只做状态缓存与转发。
+ * 前提：libpojavexec.so 必须在第一次调用这些方法之前加载完成（见 FCLBridge 的静态块）。
  */
 public class CallbackBridge {
     public static final int CLIPBOARD_COPY = 2000;
@@ -53,7 +54,6 @@ public class CallbackBridge {
     /** 手柄直通模式；DirectGamepad 只有在它为 true 时才把事件写进下面的缓冲区。 */
     public static volatile boolean sGamepadDirectInput = false;
 
-    /** GLFW 手柄按钮/轴数量上限，缓冲开得比实际用到的 15/6 大一号，避免越界。 */
     private static final int GAMEPAD_BUTTON_SLOTS = 16;
     private static final int GAMEPAD_AXIS_SLOTS = 8;
 
@@ -62,10 +62,16 @@ public class CallbackBridge {
 
     private static volatile boolean cleanroomActive = false;
     private static volatile Object fclBridge;
-    private static volatile int fps = 0;
 
     static {
         INPUT_DEBUG_ENABLED = Boolean.parseBoolean(System.getProperty("glfwstub.debugInput", "false"));
+        // 尽早把输入桥拉起来：RegisterNatives 的目标就是这个类，
+        // 类初始化时加载能保证后续任何一次 native 调用都已经绑定好。
+        // 加载失败也不能让类初始化炸掉，所以吞掉异常。
+        try {
+            System.loadLibrary("pojavexec");
+        } catch (Throwable ignored) {
+        }
     }
 
     /** 按钮缓冲必须按 byte 存放：DirectGamepad 用的是 GLFW_PRESS/RELEASE 的 Byte 常量。 */
@@ -158,11 +164,6 @@ public class CallbackBridge {
         nativeResetInputState();
     }
 
-    /** 由 FCLBridge 在渲染 surface 就绪时调用；纯 Java 侧只记录尺寸变化。 */
-    public static void setupBridgeWindow(Object surface) {
-        // surface 由 JVMActivity/FCLBridge 持有，回调到 native 侧通过 sendUpdateWindowSize 完成
-    }
-
     public static void setFCLBridge(Object bridge) {
         fclBridge = bridge;
     }
@@ -175,29 +176,15 @@ public class CallbackBridge {
         cleanroomActive = active;
     }
 
-    /** 帧率由 native 帧统计写入；没有写入方时如实返回 0，不伪造数值。 */
-    public static int getFps() {
-        return fps;
-    }
-
-    public static void setFps(int value) {
-        fps = value;
-    }
-
-    /**
-     * HCL 用它恢复窗口的 FOCUSED/HOVERED 属性。上游 GLFW.java 没有 glfwSetWindowAttrib，
-     * 这里保持空实现：窗口属性在 JVMActivity 重建 surface 时已由 GLFW 自身处理。
-     */
-    public static void nativeSetWindowAttrib(int attrib, int value) {
-        // no-op: 见方法注释
-    }
-
+    /** SDL 桥接复位。CallbackBridge 自身不做输入状态缓存，保持幂等空实现。 */
     public static void clearSdlBridgeState() {
-        // 状态由 SdlBridge / SDLSurface 持有，这里只保证复位幂等
         sGamepadDirectInput = false;
     }
 
-    // ------------------------------------------------------- native 注入点
+    // ------------------------------------------------ native（libpojavexec 提供）
+    //
+    // 下面这批要么由 input_bridge_v3.c 的 RegisterNatives 动态绑定，要么是
+    // libpojavexec.so 的导出符号，两者都要求 Java 侧声明成 native。
 
     public static native void nativeSendData(boolean isAndroid, int type, String data);
 
@@ -209,7 +196,6 @@ public class CallbackBridge {
 
     public static native boolean nativeNotifyLauncher(int type, int[] action);
 
-    // input_bridge_v3.c 的 RegisterNatives 表（critical / noncritical 共用签名）
     public static native void nativeSetUseInputStackQueue(boolean useStackQueue);
 
     public static native boolean nativeSendChar(char code);
@@ -227,6 +213,13 @@ public class CallbackBridge {
     public static native void nativeSendScroll(double x, double y);
 
     public static native void nativeSendScreenSize(int width, int height);
+
+    public static native int getFps();
+
+    public static native void nativeSetWindowAttrib(int attrib, int value);
+
+    /** 由 FCLBridge 在渲染 surface 就绪时调用。C 侧按 jobject 接参，Java 侧用 Object 即可。 */
+    public static native void setupBridgeWindow(Object surface);
 
     // ------------------------------------------- native → Java 回调（被 C 侧调用）
 

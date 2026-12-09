@@ -287,6 +287,9 @@ dependencies {
     implementation(libs.touchcontroller)
     implementation(libs.palette.ktx)
     implementation(project(":gamepad"))
+    // 必须进 dex：:hcl 进程在 JVM 起来之前就要用 org.lwjgl.glfw.CallbackBridge。
+    // 其中所有 native 方法在 lwjgl-glfw 里都改成了 Java 兜底实现，
+    // libpojavexec 加载后由 RegisterNatives 覆盖成真 native，两条路都不会崩。
     implementation(project(":lwjgl-glfw"))
     implementation(libs.datastore)
     implementation(libs.kotlinx.serialization.json)

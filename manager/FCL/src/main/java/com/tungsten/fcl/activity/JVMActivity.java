@@ -223,8 +223,19 @@ public class JVMActivity extends FCLActivity implements TextureView.SurfaceTextu
             return new int[]{FCLBridge.FORCE_RESOLUTION_WIDTH, FCLBridge.FORCE_RESOLUTION_HEIGHT};
         }
         double factor = fclBridge.getScaleFactor();
-        int width = (int) ((viewWidth + ((GameMenu) menu).getMenuSetting().getCursorOffset()) * factor);
+        if (factor <= 0) factor = 1.0;
+        double offset = ((GameMenu) menu).getMenuSetting().getCursorOffset();
+        int width = (int) ((viewWidth + offset) * factor);
         int height = (int) (viewHeight * factor);
+        // SurfaceTexture 第一次回调时视图可能还没布局（宽高为 0），
+        // 再叠上负的 cursorOffset 就会算出 -19 x -19，原生层直接判定无效并放弃渲染。
+        // 这里兜底到屏幕尺寸 / 默认分辨率，避免首帧把 surface 判成已释放。
+        if (width <= 0 || height <= 0) {
+            int screenWidth = (int) ((AndroidUtilKt.getScreenWidth() + offset) * factor);
+            int screenHeight = (int) (AndroidUtilKt.getScreenHeight() * factor);
+            width = screenWidth > 0 ? screenWidth : FCLBridge.DEFAULT_WIDTH;
+            height = screenHeight > 0 ? screenHeight : FCLBridge.DEFAULT_HEIGHT;
+        }
         return new int[]{width, height};
     }
 

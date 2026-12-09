@@ -93,6 +93,11 @@ public class FCLBridge {
 
     static {
         System.loadLibrary("fcl");
+        // 合并进 HUI 后 APK 里同时存在 libpojavexec.so 与 libpojavexec_awt.so，
+        // 后者不再 DT_NEEDED 前者，getJavaVMPointer()/executeBinary() 这些符号就没人注册，
+        // 启动 JVM 时会报 "No implementation found ... FCLBridge.getJavaVMPointer"。
+        // 这里显式按依赖顺序加载。
+        System.loadLibrary("pojavexec");
         System.loadLibrary("pojavexec_awt");
     }
 
