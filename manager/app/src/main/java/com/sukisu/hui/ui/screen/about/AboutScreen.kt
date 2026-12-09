@@ -40,7 +40,9 @@ fun AboutScreen() {
         id = R.string.about_source_code,
         "<b><a href=\"https://github.com/HUIJUI-NEXT\">GitHub</a></b>",
         "<b><a href=\"https://t.me/HuiJuiSU\">Telegram</a></b>",
-    )
+    ) + "<br/><a href=\"https://huijui-next.github.io/SukiSU-HUI/sponsor.html\">赞助 SukiSU HUI</a>" +
+        "<br/><a href=\"https://github.com/HUIJUI-NEXT/SukiSU-HUI/releases/latest\">检查更新</a>" +
+        "<br/><a href=\"https://github.com/HUIJUI-NEXT/SukiSU-HUI/actions\">检查 CI 构建</a>"
     val state = AboutUiState(
         title = customText(CustomTextKey.PAGE_ABOUT),
         appName = stringResource(R.string.app_name),
