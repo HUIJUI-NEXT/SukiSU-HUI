@@ -8,52 +8,104 @@
 
 ---
 
+## 這是什麼
 
-### 這是什麼
+**HUIJUI**（套件名 `com.sukisu.hui`）是一個基於 SukiSU 的 Android root 管理器前端。它本身不提供 root，
+而是連線到已經刷入裝置的 **SukiSU 核心**（或載入 LKM 模組）來管理超級使用者授權、模組安裝與核心擴充。
 
-HUIJUI 是 root 管理器的前端應用程式。它本身不提供 root，而是連接已刷入手機的 SukiSU 核心（或載入 LKM 模組）來管理系統權限、模組與核心擴充功能。
+從 2.5.0 起，它把 **HCL Pro HUI 定製版**（Minecraft Java 版啟動器）合併進同一個 APK：
+兩套框架跑在各自的行程裡，點一下就能從管理器切到啟動器，返回就回到管理器。
 
-若裝置沒有對應核心，應用程式仍可開啟並瀏覽介面，但涉及權限與核心的功能會明確顯示為不可用，不會假裝成功。
+> 本專案是個人分支，不是 SukiSU 官方發行版。刷寫核心與模組都有風險，動手前請先備份。
 
-### 主要功能
+## 兩套框架，一個應用程式
 
-- **超級使用者管理**：依 UID 分組授權、臨時 root 租約、單一應用程式的 umount 策略
-- **模組管理**：從內建倉庫或本機 zip 安裝，附大小與 SHA-256 驗證
-- **熱刷入**：安裝後依變更類型建議最小重啟層級（應用程式 / SystemUI / Framework / 整機）
-- **SuSFS**：隱藏路徑、掛載、日誌與版本偽裝等設定
-- **KPM**：核心模組載入與 boot 映像補丁
-- **主題商店**：瀏覽、下載、套用主題包
-- **H123 助理**：可選的對話式助理，需自行設定服務端點與金鑰
+| | 管理器（HUI） | 啟動器（HCL Pro HUI 定製版） |
+|---|---|---|
+| 行程 | `com.sukisu.hui` | `com.sukisu.hui:hcl`（另有 `:jvm` 遊戲行程） |
+| 職責 | root 授權、模組、核心擴充、主題、助理 | Minecraft Java 版實例管理、JRE 與渲染後端 |
+| 需要 root | 是（沒有核心時介面仍可瀏覽，功能會明確標示不可用） | 否，未授權 root 也能啟動遊戲 |
+| 技術棧 | Kotlin + Jetpack Compose（Miuix / Material 雙外殼） | Java + 內建 JRE 17/21 與 LWJGL |
 
-### 安裝
+兩個行程各自初始化：`:hcl` 行程不執行管理器的 WebUI 預熱、套件變更廣播與 root 偵測；
+管理器行程也不會載入啟動器的任何介面程式碼。
 
-1. 確認裝置核心支援 SukiSU，或準備載入 LKM 模組
-2. 安裝 APK
-3. 開啟應用程式並完成核心端授權
-4. 需要核心模組時，於核心模組頁載入對應的 `kernelsu.ko`
+## 核心功能
 
-### 建置
+### 超級使用者
+- 依 UID 群組授權，同群組應用程式共用一次授權
+- 臨時 root 租約：限時、限次，到期自動回收
+- 依應用程式設定 umount 策略，避免偵測類應用看到掛載痕跡
+
+### 模組
+- 從內建倉庫或本機 zip 安裝，附大小與 SHA-256 驗證
+- 內建 84 個常用模組的離線目錄，斷網也能瀏覽
+- 熱刷入：安裝後依變更類型給出最小重新啟動等級（應用程式 / SystemUI / Framework / 整機）
+
+### 核心擴充
+- **SuSFS**：隱藏路徑、掛載、日誌與版本偽裝
+- **KPM**：核心模組載入與 boot 映像修補
+- 隱藏狀態頁：五項核心回傳值的 0–5 進度，一眼看出哪一層真正生效
+
+### 介面
+- **Miuix** 與 **Material** 兩套外殼，隨時切換，各自記住狀態
+- 主題商店：瀏覽、下載、匯入主題包，支援外觀 / 自適應 / 首頁狀態等多種格式
+- 卡片 3D 傾斜、掃光、首頁星塵粒子與連線，全部限制在卡片內繪製
+- 全域三檔動效門檻，低階機可以關閉
+
+### H123 助理
+- 對話式助理，能查裝置狀態、找模組、執行經確認的操作
+- 附件：圖片最大 100 MB、檔案最大 500 MB；自備端點與金鑰時不限
+- 內建中轉站與模型，也可換成自己的 OpenAI 相容端點
+- 能力依實際偵測分級：僅聊天 / Shizuku / Root
+
+### 環境自我檢查
+33 項偵測（root 來源、SELinux、Zygisk、LSPosed、掛載痕跡、模擬器特徵等），
+依結果給四檔評級與處置建議，不做「看起來很安全」的假綠燈。
+
+## 螢幕截圖
+
+| 首頁 | 首頁下半 | 超級使用者 | 模組 |
+|---|---|---|---|
+| ![home](docs/screenshots/home.png) | ![cards](docs/screenshots/home-cards.png) | ![superuser](docs/screenshots/superuser.png) | ![modules](docs/screenshots/modules.png) |
+
+| 設定 | H123 助理 | 啟動器首頁 | 啟動器遊戲設定 |
+|---|---|---|---|
+| ![settings](docs/screenshots/settings.png) | ![assistant](docs/screenshots/assistant.png) | ![hcl](docs/screenshots/hcl.png) | ![hcl-game](docs/screenshots/hcl-game.png) |
+
+## 安裝
+
+1. 確認裝置核心支援 SukiSU（或準備載入 LKM 模組）
+2. 安裝 APK（約 200 MB，已內建啟動器的 JRE 與原生函式庫）
+3. 開啟應用程式，依提示完成核心端授權
+4. 需要核心模組時，在核心模組頁載入對應的 `kernelsu.ko`
+5. 想玩 Minecraft：首頁下滑到 Minecraft 卡片點進去，Java 17/21 已內建
+
+首次使用 Minecraft 需要連網下載遊戲資源；Java 8 執行環境（舊版 MC 用）要進啟動器
+「設定 → 執行環境」點一次安裝。
+
+## 從原始碼建置
 
 ```bash
+# 1) 取得啟動器的原生與 JRE 資產（約 204 MB，不入庫）
+./scripts/fetch-hcl-assets.sh
+
+# 2) 把 .so 統一為 16 KB 頁對齊（Android 15+ 的要求）
+./scripts/ci-align-native.sh
+
+# 3) 建置：-Phcl 拉起支援模組，-PhclApp 把啟動器編進同一個 APK
 cd manager
-./gradlew :app:assembleDebug
+./gradlew :app:assembleDebug -Phcl=true -PhclApp=true -Phui.skipNative=true
 ```
 
-### 隱私
+只要純管理器（不含啟動器）時，去掉這兩個 `-P` 參數即可。
 
-不收集使用資料。助理模組在你設定端點與金鑰之前不會發出任何網路請求，金鑰僅儲存在本機。
+## 社群
 
----
-
-
----
-
-## 截图 / Screenshots
-
-| 首页 Home | 导航 Navigation | 助手 Assistant |
-|---|---|---|
-| ![home](docs/screenshots/home.png) | ![nav](docs/screenshots/nav.png) | ![ai](docs/screenshots/ai.png) |
+- 頻道：https://t.me/HuiJuiSU
+- 群組：https://t.me/Huijuiforge
+- 作者：https://github.com/huijui123neo
 
 ## License
 
-见 `LICENSE` / See `LICENSE`. 内核与上游组件遵循其各自许可。
+見 `LICENSE`。核心與上游元件遵循其各自授權。

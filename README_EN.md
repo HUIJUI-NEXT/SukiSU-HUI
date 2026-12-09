@@ -8,58 +8,106 @@
 
 ---
 
+## What is this
 
-### What this is
+**HUIJUI** (`com.sukisu.hui`) is a front-end for kernel-level root on Android. It does not provide
+root by itself: it talks to a SukiSU kernel that is already flashed on the device (or an LKM module
+loaded at boot) to manage superuser grants, module installation and kernel extensions.
 
-HUIJUI is the front end of a root manager. It does not provide root itself: it talks to a
-SukiSU kernel already flashed on the device (or to a loaded LKM module) to manage permissions,
-modules and kernel extensions.
+Since 2.5.0 it also ships **HCL Pro HUI edition**, a Minecraft Java launcher, inside the same APK.
+The two frameworks live in separate processes — tap once to switch from the manager to the launcher,
+press back and you are in the manager again.
 
-Without that kernel the app still opens and lets you browse, but anything that touches
-privileges or the kernel reports itself as unavailable instead of pretending to succeed.
+> Personal fork, not an official SukiSU release. Flashing kernels and modules carries risk — back up first.
 
-### Features
+## Two frameworks, one app
 
-- **Superuser**: per-UID grouping, temporary root leases, per-app umount policy
-- **Modules**: install from the built-in repository or a local zip, verified by size and SHA-256
-- **Hot install**: after installing, the smallest restart tier the change needs is named
-  (app / SystemUI / Framework / full reboot)
-- **SuSFS**: hidden paths, mounts, log and version spoofing
+| | Manager (HUI) | Launcher (HCL Pro HUI edition) |
+|---|---|---|
+| Process | `com.sukisu.hui` | `com.sukisu.hui:hcl` (plus `:jvm` for the game) |
+| Scope | root grants, modules, kernel extensions, themes, assistant | Minecraft Java instances, JRE and render backends |
+| Needs root | Yes (UI still browsable without a kernel, features are marked unavailable) | No — the game launches without root |
+| Stack | Kotlin + Jetpack Compose (Miuix and Material shells) | Java + bundled JRE 17/21 and LWJGL |
+
+Initialisation is per-process: the `:hcl` process skips the manager's WebUI warm-up, package
+broadcasts and root probing; the manager process never loads the launcher's UI code.
+
+## Features
+
+### Superuser
+- Grant by UID group — one approval covers the whole group
+- Temporary root leases with an expiry and a use counter
+- Per-app umount policy, so detection-aware apps do not see the mount traces
+
+### Modules
+- Install from the built-in repository or a local zip, with size and SHA-256 verification
+- 84 popular modules catalogued offline — browse even without a network
+- Hot flashing: after install it tells you the smallest reboot tier needed (app / SystemUI / framework / full)
+
+### Kernel extensions
+- **SuSFS**: hidden paths, mounts, logs and version spoofing
 - **KPM**: kernel module loading and boot image patching
-- **Theme store**: browse, download and apply theme packages
-- **H123 assistant**: optional chat assistant; you supply the endpoint and key
+- Hidden-surface page: five real kernel return values on a 0–5 scale, so you can see which layer actually took effect
 
-### Install
+### Interface
+- **Miuix** and **Material** shells, switchable at any time, each remembering its own state
+- Theme store: browse, download and import theme packages (appearance / adaptive / home-state formats)
+- 3D card tilt, sweep highlights, starfield particles on the home screen — all drawn inside the cards
+- Three motion levels; turn it down on low-end devices
 
-1. Make sure the kernel supports SukiSU, or prepare an LKM module
-2. Install the APK
+### H123 assistant
+- Conversational assistant that can read device state, find modules and run confirmed actions
+- Attachments: images up to 100 MB, files up to 500 MB (unlimited with your own endpoint)
+- Works with the bundled relay and model, or point it at any OpenAI-compatible endpoint
+- Capability is probed, not assumed: chat-only / Shizuku / root
+
+### Environment audit
+33 checks (root source, SELinux, Zygisk, LSPosed, mount traces, emulator fingerprints…) graded into
+four levels with concrete advice — no fake green lights.
+
+## Screenshots
+
+| Home | Home (cards) | Superuser | Modules |
+|---|---|---|---|
+| ![home](docs/screenshots/home.png) | ![cards](docs/screenshots/home-cards.png) | ![superuser](docs/screenshots/superuser.png) | ![modules](docs/screenshots/modules.png) |
+
+| Settings | H123 assistant | Launcher | Launcher game settings |
+|---|---|---|---|
+| ![settings](docs/screenshots/settings.png) | ![assistant](docs/screenshots/assistant.png) | ![hcl](docs/screenshots/hcl.png) | ![hcl-game](docs/screenshots/hcl-game.png) |
+
+## Install
+
+1. Make sure the kernel supports SukiSU (or load the LKM module)
+2. Install the APK (~200 MB, the launcher's JRE and native libraries are bundled)
 3. Open the app and complete the kernel-side grant
-4. For kernel modules, load the matching `kernelsu.ko` from the kernel modules page
+4. Load `kernelsu.ko` on the kernel-module page if you need kernel features
+5. For Minecraft: scroll the home screen to the Minecraft card; Java 17/21 is already installed
 
-### Build
+Game assets are downloaded on first run. The Java 8 runtime (needed by older MC versions) has to be
+installed once from the launcher's **Settings → Runtime**.
+
+## Build from source
 
 ```bash
+# 1) Fetch the launcher's native + JRE assets (~204 MB, not committed)
+./scripts/fetch-hcl-assets.sh
+
+# 2) Align every .so to 16 KB pages (required by Android 15+)
+./scripts/ci-align-native.sh
+
+# 3) Build: -Phcl pulls in the support modules, -PhclApp bundles the launcher
 cd manager
-./gradlew :app:assembleDebug        # full build including native code
-./gradlew :app:assembleRelease      # requires signing configuration
+./gradlew :app:assembleDebug -Phcl=true -PhclApp=true -Phui.skipNative=true
 ```
 
-### Privacy
+Drop both `-P` flags to build the plain manager without the launcher.
 
-No usage data is collected. The assistant sends nothing until you configure an endpoint and key,
-and the key stays on the device.
+## Community
 
----
-
-
----
-
-## 截图 / Screenshots
-
-| 首页 Home | 导航 Navigation | 助手 Assistant |
-|---|---|---|
-| ![home](docs/screenshots/home.png) | ![nav](docs/screenshots/nav.png) | ![ai](docs/screenshots/ai.png) |
+- Channel: https://t.me/HuiJuiSU
+- Group: https://t.me/Huijuiforge
+- Author: https://github.com/huijui123neo
 
 ## License
 
-见 `LICENSE` / See `LICENSE`. 内核与上游组件遵循其各自许可。
+See `LICENSE`. The kernel and upstream components follow their own licenses.

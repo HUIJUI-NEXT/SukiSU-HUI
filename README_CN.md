@@ -8,73 +8,104 @@
 
 ---
 
+## 这是什么
 
-### 这是什么
+**HUIJUI**（包名 `com.sukisu.hui`）是一个基于 SukiSU 的 Android root 管理器前端。它自己不提供 root，
+而是连接已经刷入设备的 **SukiSU 内核**（或加载 LKM 模块）来管理超级用户授权、模块安装与内核扩展。
 
-HUIJUI 是 root 管理器的前端应用：它不自己提供 root，而是连接已经刷入设备的 SukiSU 内核（或加载 LKM 模块）来管理系统权限、模块与内核扩展。
+从 2.5.0 起，它还把 **HCL Pro HUI 定制版**（Minecraft Java 版启动器）合进了同一个 APK：
+两套框架跑在各自的进程里，点一下就能从管理器切到启动器，返回就回到管理器。
 
-没有对应内核时，应用仍可打开并浏览界面，但涉及权限和内核的功能会明确显示不可用，不会假装成功。
+> 本项目是个人分支，不是 SukiSU 官方发行版。刷写内核与模块都有风险，动手前先备份。
 
-### 主要功能
+## 两套框架，一个应用
 
-- **超级用户管理**：按 UID 分组授权、临时 root 租约、按应用的 umount 策略
-- **模块管理**：从内置仓库或本地 zip 安装，带大小与 SHA-256 校验
-- **热刷入**：安装后按变更类型给出最小重启档位（应用 / SystemUI / Framework / 整机）
-- **SuSFS**：隐藏路径、挂载、日志与版本伪装等配置
+| | 管理器（HUI） | 启动器（HCL Pro HUI 定制版） |
+|---|---|---|
+| 进程 | `com.sukisu.hui` | `com.sukisu.hui:hcl`（+ `:jvm` 游戏进程） |
+| 职责 | root 授权、模块、内核扩展、主题、助手 | Minecraft Java 版实例管理、JRE 与渲染后端 |
+| 依赖 root | 是（没有内核时界面可浏览，功能明确标不可用） | 否，未授权 root 也能启动游戏 |
+| 技术栈 | Kotlin + Jetpack Compose（Miuix / Material 双壳） | Java + 自带的 JRE 17/21 与 LWJGL |
+
+两个进程各自初始化：`:hcl` 进程里不跑管理器的 WebUI 预热、包变化广播与 root 探测，
+管理器进程里也不加载启动器的任何界面代码。
+
+## 核心功能
+
+### 超级用户
+- 按 UID 分组授权，同组应用共享一次授权
+- 临时 root 租约：限时、限次数，到期自动回收
+- 按应用的 umount 策略，避免检测类应用看到挂载痕迹
+
+### 模块
+- 从内置仓库或本地 zip 安装，带大小与 SHA-256 校验
+- 内置 84 个常用模块的离线目录，断网也能浏览
+- 热刷入：安装后按改动类型给出最小重启档位（应用 / SystemUI / Framework / 整机）
+
+### 内核扩展
+- **SuSFS**：隐藏路径、挂载、日志与版本伪装的配置页
 - **KPM**：内核模块加载与 boot 镜像补丁
-- **主题商店**：浏览、下载、应用主题包，支持外观 / 自适应 / 首页状态多档格式
-- **隐藏状态页**：一页看清哪些隐藏层真正生效
-- **H123 助手**：可选的对话式助手，能查设备状态、找模块、执行经确认的操作
+- 隐藏状态页：五项内核返回值的 0–5 进度，一眼看清哪一层真正生效
 
-### 安装
+### 界面
+- **Miuix** 与 **Material** 两套外壳，随时切换，记忆各自的状态
+- 主题商店：浏览、下载、导入主题包，支持外观 / 自适应 / 首页状态多档格式
+- 卡片 3D 倾斜、扫光、首页星尘粒子与连线，全部限制在卡片内绘制
+- 全局三档动效门控，低端机可以关掉
+
+### H123 助手
+- 对话式助手，能查设备状态、找模块、执行经确认的操作
+- 附件：图片最大 100 MB、文件最大 500 MB；用自备端点与密钥时不限
+- 自带中转站与模型，也可以换成自己的 OpenAI 兼容端点
+- 能力按真实探测分级：仅聊天 / Shizuku / Root，不假装有权限
+
+### 环境自检
+33 项检测（root 来源、SELinux、Zygisk、LSPosed、挂载痕迹、模拟器特征等），
+按结果给四档评级并给处置建议，不做「看起来很安全」的假绿灯。
+
+## 截图
+
+| 首页 | 首页下半 | 超级用户 | 模块 |
+|---|---|---|---|
+| ![home](docs/screenshots/home.png) | ![cards](docs/screenshots/home-cards.png) | ![superuser](docs/screenshots/superuser.png) | ![modules](docs/screenshots/modules.png) |
+
+| 设置 | H123 助手 | 启动器首页 | 启动器游戏设置 |
+|---|---|---|---|
+| ![settings](docs/screenshots/settings.png) | ![assistant](docs/screenshots/assistant.png) | ![hcl](docs/screenshots/hcl.png) | ![hcl-game](docs/screenshots/hcl-game.png) |
+
+## 安装
 
 1. 确认设备内核支持 SukiSU（或准备加载 LKM 模块）
-2. 安装 APK
+2. 安装 APK（约 200 MB，已内置启动器的 JRE 与原生库）
 3. 打开应用，按提示完成内核侧授权
 4. 需要内核模块时，在内核模块页加载对应的 `kernelsu.ko`
+5. 想玩 Minecraft：首页下滑到 Minecraft 卡片点进去，启动器自带 Java 17/21 运行时
 
-### 构建
+首次使用 Minecraft 需要联网下载游戏资源；Java 8 运行时（老版本 MC 用）要进启动器
+「设置 → 运行环境」点一次安装。
+
+## 从源码构建
 
 ```bash
+# 1) 拉取启动器的 native 与 JRE 资产（约 204 MB，不入库）
+./scripts/fetch-hcl-assets.sh
+
+# 2) 把 .so 统一到 16 KB 页对齐（Android 15+ 的要求）
+./scripts/ci-align-native.sh
+
+# 3) 构建：-Phcl 拉起支撑模块，-PhclApp 把启动器编进同一个 APK
 cd manager
-./gradlew :app:assembleDebug        # 完整构建（含 native）
-./gradlew :app:assembleRelease      # 需要签名配置
+./gradlew :app:assembleDebug -Phcl=true -PhclApp=true -Phui.skipNative=true
 ```
 
-本机（arm64 Android）可只编 JVM 半边做快速验证：
+只想要纯管理器（不带启动器）时去掉这两个 -P 参数即可。
 
-```bash
-./gradlew :app:assembleDebug -Phui.skipNative=true
-```
+## 社区
 
-跳过的只是 CMake 部分，Kotlin、资源与打包仍然真实执行；`Natives` 相关的 JNI 调用在跳过后不可用。
-
-### 目录
-
-```
-manager/          管理器应用（Kotlin + Compose）
-manager/core/     设计系统：令牌、主题、组件、动效
-manager/ai/       可选的助手模块
-docs/             设计、动效、结构与治理记录
-scripts/          结构、符号与健康度校验脚本
-bot/              社区机器人（Telegram）
-```
-
-### 隐私
-
-应用不收集使用数据。助手模块在你自行配置接口地址与密钥之前不会发出任何网络请求；密钥只保存在本机。
-
----
-
-
----
-
-## 截图 / Screenshots
-
-| 首页 Home | 导航 Navigation | 助手 Assistant |
-|---|---|---|
-| ![home](docs/screenshots/home.png) | ![nav](docs/screenshots/nav.png) | ![ai](docs/screenshots/ai.png) |
+- 频道：https://t.me/HuiJuiSU
+- 群组：https://t.me/Huijuiforge
+- 作者：https://github.com/huijui123neo
 
 ## License
 
-见 `LICENSE` / See `LICENSE`. 内核与上游组件遵循其各自许可。
+见 `LICENSE`。内核与上游组件遵循其各自许可。
