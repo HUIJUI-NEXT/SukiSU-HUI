@@ -82,7 +82,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      KEYSTORE_FILE: ${{ runner.temp }}/hui-release.jks
       KEYSTORE_PASSWORD: ${{ secrets.HUI_STORE_PASSWORD }}
       KEY_ALIAS: ${{ secrets.HUI_KEY_ALIAS }}
       KEY_PASSWORD: ${{ secrets.HUI_KEY_PASSWORD }}
@@ -115,9 +114,11 @@ jobs:
       - name: Decode keystore
         env:
           KEYSTORE_B64: ${{ secrets.HUI_KEYSTORE_B64 }}
+          KEYSTORE_FILE: ${{ runner.temp }}/hui-release.jks
         run: |
           test -n "$KEYSTORE_B64" || { echo "HUI_KEYSTORE_B64 missing" >&2; exit 1; }
           echo "$KEYSTORE_B64" | base64 -d > "$KEYSTORE_FILE"
+          echo "KEYSTORE_FILE=$KEYSTORE_FILE" >> "$GITHUB_ENV"
           chmod +x ./gradlew
 
       - name: Assemble release
