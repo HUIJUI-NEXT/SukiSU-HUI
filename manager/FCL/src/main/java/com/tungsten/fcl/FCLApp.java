@@ -13,63 +13,52 @@ import org.jetbrains.annotations.NotNull;
 
 import java.lang.ref.WeakReference;
 
-/**
- * HCL 的启动期初始化。
- *
- * 独立 APK 时代它就是 manifest 里的 android:name，onCreate 里装崩溃兜底并注册生命周期回调。
- * 合并进 HUI 之后整个 APK 只有一个 Application（{@code com.sukisu.hui.KernelSUApplication}），
- * 所以这里保留类本身，但把初始化收敛到 {@link #install(Context)}：
- * 由 KernelSUApplication 在 {@code :hcl} 进程里调用一次，HUI 进程完全不会碰这段代码。
- */
 public class FCLApp extends Application implements Application.ActivityLifecycleCallbacks {
-    /** 宿主 Context。合并后是 KernelSUApplication，独立安装时是自己。 */
     private static Context instance;
     private static WeakReference<Activity> currentActivity;
-    private static ActivityTracker tracker;
 
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(base);
-        // 独立安装时走这条路径，早于任何 Activity/ContentProvider
+        // 在 attachBaseContext 赋值，早于任何 Activity/ContentProvider，保证全局可用
         instance = this;
     }
 
     @Override
     public void onCreate() {
+        // enabledStrictMode();
         super.onCreate();
-        // 独立安装时由系统调用；合并进 HUI 时不执行（install 负责同一件事）
-        if (instance == this) {
-            bootstrap(this);
-        }
-    }
-
-    /**
-     * 合并进 HUI 后的初始化入口，由 KernelSUApplication 在 {@code :hcl} 进程调用。
-     * 幂等：重复调用不会重复注册拦截器或生命周期回调。
-     */
-    public static synchronized void install(Context context) {
-        Context app = context.getApplicationContext() != null
-                ? context.getApplicationContext()
-                : context;
-        boolean first = instance != app;
-        instance = app;
-        if (first) {
-            bootstrap(app);
-        }
-    }
-
-    private static void bootstrap(Context context) {
-        // 崩溃兜底要先于其它初始化
+        // HCL：崩溃兜底日志（先装处理器，再干别的）
         com.tungsten.fcl.ui.main.hex.HexCrashHandler.install();
-        if (tracker == null && context instanceof Application) {
-            tracker = new ActivityTracker();
-            ((Application) context).registerActivityLifecycleCallbacks(tracker);
+        this.registerActivityLifecycleCallbacks(this);
+//        PerfUtil.install();
+    }
+
+    /** 合并进 HUI 后的初始化入口：由 KernelSUApplication 在 :hcl 进程调用一次。 */
+    public static void install(Context context) {
+        Context app = context.getApplicationContext() != null
+                ? context.getApplicationContext() : context;
+        instance = app;
+        try {
+            com.tungsten.fcl.ui.main.hex.HexCrashHandler.install();
+        } catch (Throwable ignored) {
+        }
+        if (app instanceof Application) {
+            ((Application) app).registerActivityLifecycleCallbacks(new ActivityTracker());
         }
     }
 
-    /** 独立安装时为 true；合并进 HUI 时在 :hcl 进程调用 install 之后为 true。 */
-    public static boolean isInstalled() {
-        return instance != null;
+    /** 合并后 FCLApp 本身不会被系统实例化，生命周期跟踪交给这个静态内部类。 */
+    private static final class ActivityTracker implements Application.ActivityLifecycleCallbacks {
+        public void onActivityCreated(@NonNull Activity a, @Nullable Bundle b) { currentActivity = new WeakReference<>(a); }
+        public void onActivityStarted(@NonNull Activity a) { currentActivity = new WeakReference<>(a); }
+        public void onActivityResumed(@NonNull Activity a) { }
+        public void onActivityPaused(@NonNull Activity a) { }
+        public void onActivityStopped(@NonNull Activity a) { }
+        public void onActivitySaveInstanceState(@NonNull Activity a, @NonNull Bundle b) { }
+        public void onActivityDestroyed(@NonNull Activity a) {
+            if (currentActivity != null && currentActivity.get() == a) currentActivity = null;
+        }
     }
 
     @NotNull
@@ -87,7 +76,7 @@ public class FCLApp extends Application implements Application.ActivityLifecycle
         return null;
     }
 
-    private static void enabledStrictMode() {
+    private void enabledStrictMode() {
         StrictMode.setThreadPolicy(new StrictMode.ThreadPolicy.Builder().detectNetwork()
                 .detectCustomSlowCalls()
                 .detectDiskReads()
@@ -104,45 +93,6 @@ public class FCLApp extends Application implements Application.ActivityLifecycle
                 .build());
     }
 
-    /** 合并进 HUI 后真正生效的生命周期跟踪器（Application 本身不会被实例化）。 */
-    private static final class ActivityTracker implements Application.ActivityLifecycleCallbacks {
-        @Override
-        public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle bundle) {
-            currentActivity = new WeakReference<>(activity);
-        }
-
-        @Override
-        public void onActivityStarted(@NonNull Activity activity) {
-            currentActivity = new WeakReference<>(activity);
-        }
-
-        @Override
-        public void onActivityResumed(@NonNull Activity activity) {
-            currentActivity = new WeakReference<>(activity);
-        }
-
-        @Override
-        public void onActivityPaused(@NonNull Activity activity) {
-        }
-
-        @Override
-        public void onActivityStopped(@NonNull Activity activity) {
-        }
-
-        @Override
-        public void onActivitySaveInstanceState(@NonNull Activity activity, @NonNull Bundle bundle) {
-        }
-
-        @Override
-        public void onActivityDestroyed(@NonNull Activity activity) {
-            if (currentActivity != null && currentActivity.get() == activity) {
-                currentActivity = null;
-            }
-        }
-    }
-
-    // ---- 以下方法只在 FCLApp 自己作为 Application 时才会被系统调用 ----
-
     @Override
     public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle bundle) {
         currentActivity = new WeakReference<>(activity);
@@ -155,18 +105,22 @@ public class FCLApp extends Application implements Application.ActivityLifecycle
 
     @Override
     public void onActivityResumed(@NonNull Activity activity) {
+
     }
 
     @Override
     public void onActivityPaused(@NonNull Activity activity) {
+
     }
 
     @Override
     public void onActivityStopped(@NonNull Activity activity) {
+
     }
 
     @Override
     public void onActivitySaveInstanceState(@NonNull Activity activity, @NonNull Bundle bundle) {
+
     }
 
     @Override

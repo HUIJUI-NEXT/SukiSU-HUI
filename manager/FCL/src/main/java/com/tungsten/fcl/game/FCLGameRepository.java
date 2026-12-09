@@ -488,7 +488,7 @@ public class FCLGameRepository extends DefaultGameRepository {
                 .setJava(javaVersion)
                 .setVersionType(LauncherUtilKt.getLauncherName(FCLApp.getAppContext()))
                 .setVersionName(version)
-                .setProfileName(FCLApp.getAppContext().getString(R.string.hcl_app_name))
+                .setProfileName(FCLApp.getAppContext().getString(R.string.app_name))
                 .setGameArguments(StringUtils.tokenize(vs.getMinecraftArgs()))
                 .setJavaArguments(StringUtils.tokenize(vs.getJavaArgs()))
                 .setMaxMemory(maxMemory)

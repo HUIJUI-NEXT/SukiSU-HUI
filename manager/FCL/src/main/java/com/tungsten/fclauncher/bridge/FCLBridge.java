@@ -83,10 +83,6 @@ public class FCLBridge {
     private volatile Thread thread;
     private volatile SurfaceTexture surfaceTexture;
     private String modSummary;
-    // 内置的 TouchController（虚拟按键/摇杆）不依赖任何 mod，默认就该可用；
-    // 之前默认 false 且只在检测到 touchcontroller mod 时才置 true，
-    // 结果没装那个 mod 的实例进去既没有虚拟按键、全屏触摸又被 disableFullscreenInput 关着，
-    // 表现就是"点了完全没反应"。
     private boolean hasTouchController = false;
     /** 当前实例是否安装 Cleanroom，随启动设置，execute 时同步进 CallbackBridge */
     private volatile boolean cleanroomActive = false;
@@ -97,10 +93,8 @@ public class FCLBridge {
 
     static {
         System.loadLibrary("fcl");
-        // 合并进 HUI 后 APK 里同时存在 libpojavexec.so 与 libpojavexec_awt.so，
-        // 后者不再 DT_NEEDED 前者，getJavaVMPointer()/executeBinary() 这些符号就没人注册，
-        // 启动 JVM 时会报 "No implementation found ... FCLBridge.getJavaVMPointer"。
-        // 这里显式按依赖顺序加载。
+        // 合并进 HUI 后 APK 内同时存在 libpojavexec.so 与 libpojavexec_awt.so，
+        // 后者不再 DT_NEEDED 前者，getJavaVMPointer 等符号无人注册，JVM 起不来。
         System.loadLibrary("pojavexec");
         System.loadLibrary("pojavexec_awt");
     }

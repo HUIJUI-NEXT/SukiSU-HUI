@@ -100,13 +100,10 @@ public final class ForgeBMCLVersionList extends ComponentVersionList<ForgeRemote
 
                                     String classifier = lookupVersion + "-" + version.getVersion() + (branch.isEmpty() ? "" : '-' + branch);
                                     String fileName1 = "forge-" + classifier + "-" + file.getCategory() + "." + file.getFormat();
-                                    // 现代布局（1.13+）：forge/<mc>-<forge>/forge-<mc>-<forge>-installer.jar
+                                    // classifier 已经含 MC 版本时不能再追加一次，否则拼出
+                                    // 1.21.1-52.1.21-1.21.1 这种不存在的路径。
                                     urls.add("https://files.minecraftforge.net/maven/net/minecraftforge/forge/" + classifier + "/" + fileName1);
-                                    // files.minecraftforge.net 会 301 到 maven.minecraftforge.net/releases，直连少一跳，
-                                    // 某些网络下重定向会被中间层掐断
                                     urls.add("https://maven.minecraftforge.net/releases/net/minecraftforge/forge/" + classifier + "/" + fileName1);
-                                    // 旧布局：目录里再带一次 MC 版本。只有 classifier 尚未以 MC 版本结尾时才需要，
-                                    // 否则会拼出 1.21.1-52.1.21-1.21.1 这种不存在的路径。
                                     if (!classifier.endsWith("-" + lookupVersion)) {
                                         String classifier2 = classifier + "-" + lookupVersion;
                                         String fileName2 = "forge-" + classifier2 + "-" + file.getCategory() + "." + file.getFormat();
@@ -119,8 +116,6 @@ public final class ForgeBMCLVersionList extends ComponentVersionList<ForgeRemote
                                             pair("category", file.getCategory()),
                                             pair("format", file.getFormat())
                                     )));
-                                    // BMCLAPI 的 maven 前缀镜像，作为最后兜底
-                                    urls.add("https://bmclapi2.bangbang93.com/maven/net/minecraftforge/forge/" + classifier + "/" + fileName1);
                                 }
 
                             if (urls.isEmpty())

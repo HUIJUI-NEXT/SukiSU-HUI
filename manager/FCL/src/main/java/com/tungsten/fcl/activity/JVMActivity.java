@@ -11,6 +11,9 @@ import android.os.SystemClock;
 import android.view.Display;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import android.view.Surface;
 import android.view.TextureView;
 import android.view.View;
@@ -112,6 +115,15 @@ public class JVMActivity extends FCLActivity implements TextureView.SurfaceTextu
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_jvm);
+
+        // 游戏画面是全屏的：把系统状态栏/导航栏藏起来，否则顶部会压一条 Android 状态栏，
+        // 画面尺寸也和 surface 计算不一致（刘海那 152px 会被重复计入）。
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        WindowInsetsControllerCompat insets = WindowCompat.getInsetsController(
+                getWindow(), getWindow().getDecorView());
+        insets.hide(WindowInsetsCompat.Type.systemBars());
+        insets.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         if (menuType == null || fclBridge == null) {
             Logging.LOG.log(Level.WARNING, "Failed to get ControllerType or FCLBridge, task canceled.");
             return;
@@ -227,9 +239,8 @@ public class JVMActivity extends FCLActivity implements TextureView.SurfaceTextu
         double offset = ((GameMenu) menu).getMenuSetting().getCursorOffset();
         int width = (int) ((viewWidth + offset) * factor);
         int height = (int) (viewHeight * factor);
-        // SurfaceTexture 第一次回调时视图可能还没布局（宽高为 0），
-        // 再叠上负的 cursorOffset 就会算出 -19 x -19，原生层直接判定无效并放弃渲染。
-        // 这里兜底到屏幕尺寸 / 默认分辨率，避免首帧把 surface 判成已释放。
+        // SurfaceTexture 首次回调时视图还没布局（宽高为 0），再叠上负的 cursorOffset
+        // 会算出 -19 x -19，原生层判定 window 已释放并放弃渲染。
         if (width <= 0 || height <= 0) {
             int screenWidth = (int) ((AndroidUtilKt.getScreenWidth() + offset) * factor);
             int screenHeight = (int) (AndroidUtilKt.getScreenHeight() * factor);

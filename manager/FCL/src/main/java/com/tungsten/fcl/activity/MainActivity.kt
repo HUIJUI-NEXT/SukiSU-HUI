@@ -633,7 +633,7 @@ class MainActivity : FCLActivity(), OnSelectListener, View.OnClickListener {
         binding.apply {
             when (view) {
                 home -> {
-                    title.setTextWithAnim(getString(R.string.hcl_app_name) + " " + getString(R.string.app_version))
+                    title.setTextWithAnim(getString(R.string.app_name) + " " + getString(R.string.app_version))
                     uiManager.switchUI(uiManager.mainUI)
                 }
 

@@ -278,7 +278,7 @@ class LauncherSettingAdapter(
             Row.EditRow(
                 R.string.settings_launcher_custom_launcher_name,
                 {
-                    prefs.getString("custom_launcher_name", context.getString(R.string.hcl_app_name))
+                    prefs.getString("custom_launcher_name", context.getString(R.string.app_name))
                         ?: ""
                 },
                 { text -> prefs.edit { putString("custom_launcher_name", text) } },
