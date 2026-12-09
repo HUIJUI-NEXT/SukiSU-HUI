@@ -218,3 +218,27 @@ HCL 的 JRE/LWJGL/JNA 安装动作原本只在「设置 → 运行环境」里�
 
 run `48259741496`：**success**，全部步骤通过，产出 artifact
 `hui-manager-debug`（199,504,727 字节，与本地构建一致）。
+
+---
+
+## 8. 发布（2026-12-09 18:15）
+
+- 仓库：`https://github.com/HUIJUI-NEXT/SukiSU-HUI`（main，2795 文件 / 32 MB）
+- Release：`https://github.com/HUIJUI-NEXT/SukiSU-HUI/releases/tag/v2.5.0`
+- 产物：`SukiSU_HUI_2.5.0_2050001-debug.apk`（204,007,773 字节）+ `SHA256SUMS.txt`
+
+### 发布流程
+
+打 `v*` tag → `build-manager` 的 `assemble` 构建 → `publish` 把同名 artifact 挂到 Release。
+用 debug 签名，不依赖仓库 secrets；本机上传 199 MB 只有约 180 KB/s，走 CI 才实际可用。
+
+### 这一版修掉的 CI 坑
+
+| 症状 | 原因 |
+|---|---|
+| workflow 名显示成文件路径、job 数为 0 | `startsWith(github.ref, "refs/tags/v")` 用了双引号，Actions 表达式只接受单引号 |
+| `Checksums` 步骤 bash 起不来 | 顶层 `defaults.run.working-directory: manager` 对不 checkout 源码的 publish job 也生效 |
+| `Checksums` 找不到 apk | `download-artifact` 保留 upload 时的目录层级，`dist/*.apk` 匹配不到，先 `find` 收拢 |
+
+另外禁用了 `build-all`、`verify`、`deploy-site` 三个 workflow：它们分别针对 kernel/ksud 构建、
+代码健康门槛与 Pages 部署，在本仓库结构下只会持续失败。
