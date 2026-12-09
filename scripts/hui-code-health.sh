@@ -42,8 +42,9 @@ BUDGET_GOD=15           # files over 800 lines (measured 15)
 fail=0
 
 emit() {
-  if [ -n "$OUT" ]; then printf '%s\n' "$1" >> "$OUT"; fi
-  printf '%s\n' "$1"
+  if [ -n "$OUT" ]; then printf '%s\n' "$1" >> "$OUT" 2>/dev/null || true; fi
+  # 输出可能被 `| head -n` 提前关闭（SIGPIPE），不能让它把整脚本判成失败
+  printf '%s\n' "$1" 2>/dev/null || true
 }
 
 [ -n "$OUT" ] && : > "$OUT"
