@@ -102,18 +102,28 @@ jobs:
         run: |
           set -eux
           cd kernel
-          export ARCH=${{ matrix.arch }}
-          export LLVM=1
-          export LLVM_IAS=1
-          export CC=clang
-
-          make CONFIG_KSU=m CONFIG_KPM=y \
-               KSU_PACKAGE_NAME=com.sukisu.hui \
-               KSU_BUILD_REF=release
-
           mkdir -p "$DIST"
-          target="$DIST/${KMI:-${{ matrix.kmi }}}_${{ matrix.arch }}_kernelsu.ko"
-          cp kernelsu.ko "$target"
+
+          if [ "${{ matrix.arch }}" = "x86_64" ]; then
+            # x86_64 不能只换 ARCH：ddk 的 clang/rust 是按 KMI 单独放的，
+            # 上游 build-all-x64.sh 里有一张 CLANGS/RUSTS 表负责切换，直接调它。
+            ./build-all-x64.sh "${{ matrix.kmi }}"
+            src="out-x64/${{ matrix.kmi }}/kernelsu.ko"
+            target="$DIST/${{ matrix.kmi }}_x86_64_kernelsu.ko"
+          else
+            export ARCH=arm64
+            export LLVM=1
+            export LLVM_IAS=1
+            export CC=clang
+            make CONFIG_KSU=m CONFIG_KPM=y \
+                 KSU_PACKAGE_NAME=com.sukisu.hui \
+                 KSU_BUILD_REF=release
+            src="kernelsu.ko"
+            target="$DIST/${{ matrix.kmi }}_arm64_kernelsu.ko"
+          fi
+
+          test -f "$src" || { echo "missing $src" >&2; ls -lR out-x64 2>/dev/null | head -40; exit 1; }
+          cp "$src" "$target"
           llvm-strip -d "$target" || true
           ls -l "$target"
 
