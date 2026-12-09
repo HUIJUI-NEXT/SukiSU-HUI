@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/branding/hui-mascot.png" width="220" alt="HUI 形象">
+</p>
+
 # HUIJUI
 
 一个基于 SukiSU 的 Android root 管理器分支，面向内核层 root（KernelSU / SukiSU 内核或 LKM 模块）。

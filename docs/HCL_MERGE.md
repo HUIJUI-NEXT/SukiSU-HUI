@@ -176,3 +176,45 @@ HCL 的 JRE/LWJGL/JNA 安装动作原本只在「设置 → 运行环境」里�
   HCL 界面点一次安装。
 - `bin/java` 在 app 私有目录里不可 execve（SELinux `app_data_file:file execute` 拒绝），
   这是正常的：FCL 通过 `libpojavexec.so` 以 JNI 方式在进程内起 JVM，不 fork/exec。
+
+---
+
+## 7. 仓库与 CI（2026-12-09 16:30）
+
+仓库：`https://github.com/HUIJUI-NEXT/SukiSU-HUI`（本次新建）
+
+### 7.1 入库策略
+
+204 MB 的 FCL native/JRE 资产**不入库**，改为构建前拉取：
+
+| 内容 | 处理 |
+|---|---|
+| `manager/FCL/src/main/jniLibs/`（33 个 .so，65 MB） | `.gitignore` + `scripts/fetch-hcl-assets.sh` |
+| `manager/FCL/src/main/assets/app_runtime/`（139 MB） | 同上 |
+| 仓库体积 | 32 MB（2795 文件） |
+
+`scripts/fetch-hcl-assets.sh` 从 FCL 官方 1.3.4.9 arm64 包提取，并跳过由 Gradle 依赖提供的
+`libbytehook.so` / `libc++_shared.so` / `libdatastore_shared_counter.so`（这几个已升级到 16 KB 版本）。
+
+### 7.2 CI（`.github/workflows/build-manager.yml`）
+
+流程：Checkout → JDK 21 → SDK 组件 → Gradle → **Fetch HCL runtime assets** →
+**Align native libs to 16 KB**（`scripts/ci-align-native.sh`，带段级校验）→
+`./gradlew :app:assembleDebug -Phcl=true -PhclApp=true -Phui.skipNative=true` → 上传 APK。
+
+首次跑通时修掉的两处历史问题：
+
+1. **`runner.temp` 出现在 job 级 `env`**：GitHub 不允许 job env 引用 runner context，
+   导致整个 workflow 解析失败（Actions 里连 job 都建不出来，workflow 名退化成文件路径）。
+   改为在 Decode keystore 步骤设 `KEYSTORE_FILE` 并写入 `GITHUB_ENV`。
+2. **`android-actions/setup-android@v3` 报 `Failed to find package 'tools'`**：
+   该 action 会装已下线的 `tools` 包。改为直接调用 runner 预装
+   `$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager`。
+
+另外 `scripts/hui-code-health.sh` 的 `emit()` 在输出被 `head` 截断时 printf 报 I/O error，
+会让 verify 判失败，已加容错。
+
+### 7.3 结果
+
+run `48259741496`：**success**，全部步骤通过，产出 artifact
+`hui-manager-debug`（199,504,727 字节，与本地构建一致）。
