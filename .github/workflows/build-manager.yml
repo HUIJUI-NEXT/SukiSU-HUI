@@ -51,24 +51,7 @@ jobs:
       # 上游 1.3.4.9 的 .so 是 4 KB 页对齐，这里统一重排到 16 KB，
       # 否则 Android 15+ 会弹兼容性提示、16 KB 页设备上直接加载失败。
       - name: Align native libs to 16 KB
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq gcc
-          gcc -O2 -o /tmp/align16k ../tools/align16k.c
-          /tmp/align16k FCL/src/main/jniLibs/arm64-v8a/*.so
-          echo "--- 校验 ---"
-          bad=0
-          for f in FCL/src/main/jniLibs/arm64-v8a/*.so; do
-            while read -r t off va phy fs ms rest; do
-              [ "$t" = "LOAD" ] || continue
-              al=${rest##* }
-              o=$((off)); v=$((va)); a=$((al))
-              if [ $(( (v - o) % 16384 )) -ne 0 ] || [ "$a" -lt 16384 ]; then
-                echo "BAD $f off=$off va=$va align=$al"; bad=$((bad+1))
-              fi
-            done < <(readelf -lW "$f" | grep " LOAD" | tr -s ' ')
-          done
-          [ "$bad" -eq 0 ] || { echo "有 $bad 个段未对齐"; exit 1; }
-
+        run: bash ../scripts/ci-align-native.sh
       - name: Gradle wrapper permission
         run: chmod +x ./gradlew
 
@@ -128,11 +111,7 @@ jobs:
         run: bash ../scripts/fetch-hcl-assets.sh
 
       - name: Align native libs to 16 KB
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq gcc
-          gcc -O2 -o /tmp/align16k ../tools/align16k.c
-          /tmp/align16k FCL/src/main/jniLibs/arm64-v8a/*.so
-
+        run: bash ../scripts/ci-align-native.sh
       - name: Decode keystore
         env:
           KEYSTORE_B64: ${{ secrets.HUI_KEYSTORE_B64 }}
