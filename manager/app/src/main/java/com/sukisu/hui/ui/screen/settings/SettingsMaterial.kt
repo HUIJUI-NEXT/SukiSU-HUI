@@ -522,7 +522,7 @@ fun SettingPagerMaterial(
                             SegmentedSwitchItem(
                                 icon = Icons.Filled.Loop,
                                 title = stringResource(id = R.string.settings_mirror_endpoints_title),
-                                summary = stringResource(id = R.string.settings_mirror_endpoints_summary),
+                                summary = stringResource(id = R.string.settings_mirror_endpoints_summary, Mirrors.BUILT_IN.size),
                                 checked = mirrorEnabled,
                                 onCheckedChange = { enabled ->
                                     mirrorEnabled = enabled

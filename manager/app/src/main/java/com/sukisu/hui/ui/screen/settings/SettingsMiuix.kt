@@ -649,7 +649,7 @@ fun SettingPagerMiuix(
                             val mirrorEnabled = remember { mutableStateOf(Mirrors.enabled()) }
                             SwitchPreference(
                                 title = stringResource(id = R.string.settings_mirror_endpoints_title),
-                                summary = stringResource(id = R.string.settings_mirror_endpoints_summary),
+                                summary = stringResource(id = R.string.settings_mirror_endpoints_summary, Mirrors.BUILT_IN.size),
                                 startAction = {
                                     Icon(
                                         Icons.Rounded.Loop,

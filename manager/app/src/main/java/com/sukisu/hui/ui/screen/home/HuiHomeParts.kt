@@ -90,7 +90,9 @@ internal fun rememberShizukuProbe(context: Context): ShizukuProbe.Result? {
 internal fun StatusHeadline(modeLabel: String?, onContainer: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            text = if (modeLabel != null) "工作中" else "未安装",
+            text = stringResource(
+                if (modeLabel != null) R.string.home_working else R.string.home_not_installed
+            ),
             style = MaterialTheme.typography.headlineSmall,
             color = onContainer,
         )
@@ -189,7 +191,7 @@ internal fun ShizukuNoticeRow(
         )
         if (!authorized) {
             Text(
-                text = "前往",
+                text = stringResource(R.string.home_go),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -199,7 +201,7 @@ internal fun ShizukuNoticeRow(
 
 /** Install call to action, shown when no working mode is reported, or when a bundled module fits. */
 @Composable
-internal fun InstallPrompt(onInstall: () -> Unit, label: String = "安装") {
+internal fun InstallPrompt(onInstall: () -> Unit, label: String) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(HuiRadius.button))

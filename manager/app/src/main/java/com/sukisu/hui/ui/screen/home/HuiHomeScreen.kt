@@ -460,8 +460,9 @@ private fun Gauge(label: String, value: String, fraction: Float, ok: Boolean) {
     }
 }
 
+@Composable
 private fun seccompLabel(status: Int): String = when (status) {
-    2 -> "过滤模式"
-    1 -> "严格模式"
-    else -> "未启用"
+    2 -> stringResource(R.string.home_seccomp_filter)
+    1 -> stringResource(R.string.home_seccomp_strict)
+    else -> stringResource(R.string.home_seccomp_disabled)
 }

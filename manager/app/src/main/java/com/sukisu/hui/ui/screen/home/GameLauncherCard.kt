@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.sukisu.hui.R
 import com.sukisu.hui.data.game.GameLauncher
 import com.sukisu.hui.design.style.LocalHuiVisualStyle
 import com.sukisu.hui.design.style.cornerSize
@@ -129,10 +131,11 @@ internal fun GameLauncherCard(modifier: Modifier = Modifier) {
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = when {
-                            switching -> "正在切换到启动器…"
-                            !state.installed -> "未安装启动器 · 点此获取"
-                            state.launchable -> "HCL Pro HUI定制版 " + state.version + " · 点此启动"
-                            else -> "已安装但无法启动"
+                            switching -> stringResource(R.string.game_launcher_switching)
+                            !state.installed -> stringResource(R.string.game_launcher_not_installed)
+                            state.launchable ->
+                                stringResource(R.string.game_launcher_ready, state.version)
+                            else -> stringResource(R.string.game_launcher_unlaunchable)
                         },
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,

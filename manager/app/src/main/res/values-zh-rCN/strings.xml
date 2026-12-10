@@ -23,6 +23,14 @@
     <string name="home_cta_install_bundled">用内置模块安装</string>
     <string name="home_bundled_available">可装 %1$s</string>
     <string name="home_unknown">未知</string>
+    <string name="home_seccomp_filter">过滤模式</string>
+    <string name="home_seccomp_strict">严格模式</string>
+    <string name="home_seccomp_disabled">未启用</string>
+    <string name="home_go">前往</string>
+    <string name="game_launcher_switching">正在切换到启动器…</string>
+    <string name="game_launcher_not_installed">未安装启动器 · 点此获取</string>
+    <string name="game_launcher_ready">HCL Pro HUI定制版 %1$s · 点此启动</string>
+    <string name="game_launcher_unlaunchable">已安装但无法启动</string>
     <string name="home_selinux_status">SELinux 状态</string>
     <string name="selinux_status_disabled">被禁用</string>
     <string name="selinux_status_enforcing">强制执行</string>
@@ -233,7 +241,7 @@
     <string name="enable_web_debugging">WebView 调试</string>
     <string name="enable_web_debugging_summary">可用于调试 WebUI，请仅在需要时启用</string>
     <string name="settings_mirror_endpoints_title">使用镜像源（主题商店 / 模块仓库）</string>
-    <string name="settings_mirror_endpoints_summary">GitHub 下载域名无法直连时，改用公共镜像重试同一文件。只会改写已知的 GitHub 域名；主题商店与账号请求仍走原域名。</string>
+    <string name="settings_mirror_endpoints_summary">GitHub 下载域名无法直连时，改用公共镜像重试同一文件。只会改写已知的 GitHub 域名；主题商店与账号请求仍走原域名。内置 %1$d 个镜像，成功过的会自动排到前面。</string>
     <string name="direct_install">直接安装（推荐）</string>
     <string name="select_file">选择文件并修补</string>
     <string name="download_file">下载文件并修补</string>
