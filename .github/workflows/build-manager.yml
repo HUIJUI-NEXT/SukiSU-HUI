@@ -92,7 +92,9 @@ jobs:
           done
 
           echo "--- lib/arm64-v8a top 15 ---"
-          unzip -l "$APK" | grep -E 'lib/arm64-v8a/.*\.so$' | sort -k1 -rn | head -15
+          # 用 awk 收尾而不是 head：head 会提前关管道，在 set -o pipefail 下
+          # 上游 grep/sort 收到 SIGPIPE（141），整步会被误判成失败。
+          unzip -l "$APK" | grep -E 'lib/arm64-v8a/.*\.so$' | sort -k1 -rn | awk 'NR<=15'
           echo "--- lib totals ---"
           unzip -l "$APK" | grep -E 'lib/arm64-v8a/.*\.so$' | awk '{s+=$1} END {print "count="NR" bytes="s}'
           echo "--- non-arm64 ABI dirs (should be none) ---"
