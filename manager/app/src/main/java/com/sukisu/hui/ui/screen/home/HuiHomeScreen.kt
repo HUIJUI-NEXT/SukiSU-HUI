@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import com.sukisu.hui.data.kernel.BundledKernels
 import com.sukisu.hui.rootx.ShizukuProbe
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -245,10 +246,16 @@ private fun StatusBlock(
     val probe = rememberShizukuProbe(context)
     val shizukuAuthorized = probe?.state == ShizukuProbe.State.Authorized
 
+    // 没有内核、也没有 Shizuku 时，看看 APK 里有没有匹配本机的内置模块可装
+    val bundled = remember(kernelInstalled, shizukuAuthorized) {
+        if (kernelInstalled || shizukuAuthorized) null else BundledKernels.match(context)
+    }
+
     // Working mode, in the order that matters to the user.
     val modeLabel = when {
         kernelInstalled -> (state.workingModeLabel.ifBlank { "LKM" }).uppercase()
         shizukuAuthorized -> "SHIZUKU"
+        bundled != null -> "可装 " + bundled.kmi
         else -> null
     }
 
