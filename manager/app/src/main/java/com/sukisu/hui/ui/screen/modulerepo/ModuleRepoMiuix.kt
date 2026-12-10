@@ -49,6 +49,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -770,14 +771,14 @@ private fun RepoFeaturedRowMiuix(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "圈子热门",
+                text = stringResource(R.string.module_repo_popular),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = colorScheme.onSurface,
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                text = "按星标排序",
+                text = stringResource(R.string.module_repo_sorted_by_stars),
                 fontSize = 11.sp,
                 color = colorScheme.onSurfaceVariantSummary,
             )
@@ -820,7 +821,7 @@ private fun RepoFeaturedRowMiuix(
                             if (installed) {
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = "已装",
+                                    text = stringResource(R.string.module_repo_installed),
                                     fontSize = 11.sp,
                                     color = colorScheme.primary,
                                 )

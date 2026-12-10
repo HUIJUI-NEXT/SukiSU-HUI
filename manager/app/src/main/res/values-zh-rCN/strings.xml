@@ -57,6 +57,9 @@
     <string name="module_sort_manual">手动排序</string>
     <string name="module_sort_manual_drag">拖动调整顺序</string>
     <string name="module_repos">模块仓库</string>
+    <string name="module_repo_popular">圈子热门</string>
+    <string name="module_repo_sorted_by_stars">按星标排序</string>
+    <string name="module_repo_installed">已装</string>
     <string name="module_repos_sort_updated">更新时间</string>
     <string name="module_repos_sort_name">名称</string>
     <string name="module_repos_sort_stars">星标数</string>
