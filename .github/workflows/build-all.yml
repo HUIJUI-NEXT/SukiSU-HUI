@@ -6,7 +6,7 @@ name: build-all
 #
 # 为什么内核 job 用容器：
 #   内核模块必须对着目标 KMI 的头文件编译，而 `-e CONFIG_KSU=m`（外部模块）
-#   是上游 `kernel/build-all.sh` 的既定做法。`ghcr.io/ylarod/ddk-min:<kmi>-<release>`
+#   是上游 `kernel/build-all.sh` 的既定做法。`ghcr.io/ylarod/ddk:<kmi>-<release>`
 #   是上游 CI 使用的同款构建镜像，镜像名与内核目录的 KMI 一一对应。
 #   本工作流不猜测 KDID/编译器路径，全部交给镜像。
 #
@@ -93,7 +93,7 @@ jobs:
         kmi: ${{ fromJSON(needs.preflight.outputs.kmis) }}
         arch: [arm64, x86_64]
     container:
-      image: ghcr.io/ylarod/ddk-min:${{ matrix.kmi }}-${{ vars.DDK_RELEASE || '20260828' }}
+      image: ghcr.io/ylarod/ddk:${{ matrix.kmi }}-${{ vars.DDK_RELEASE || '20261202' }}
       options: --privileged
     steps:
       - uses: actions/checkout@v4
