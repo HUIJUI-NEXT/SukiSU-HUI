@@ -42,10 +42,20 @@ object Mirrors {
         "release-assets.githubusercontent.com",
     )
 
+    /**
+     * 2026-12 实测（本机直连，raw.githubusercontent.com 探活）可用的前缀排在前面：
+     * gh-proxy.com / ghproxy.net / gh-proxy.org / ghproxy.link / slink.ltd / gh-proxy.net
+     * 都返回 200；ghfast.top 与 mirror.ghproxy.com 当前连不通，保留在末尾作为地域性后备，
+     * 反正 [MirrorHttp] 只在原始地址失败后才逐个尝试，排到后面不会拖慢正常请求。
+     */
     private val DECLARED: List<MirrorEndpoint> = listOf(
-        MirrorEndpoint("ghfast", "https://ghfast.top/", COVERED_HOSTS),
         MirrorEndpoint("ghproxy-com", "https://gh-proxy.com/", COVERED_HOSTS),
         MirrorEndpoint("ghproxy-net", "https://ghproxy.net/", COVERED_HOSTS),
+        MirrorEndpoint("gh-proxy-org", "https://gh-proxy.org/", COVERED_HOSTS),
+        MirrorEndpoint("ghproxy-link", "https://ghproxy.link/", COVERED_HOSTS),
+        MirrorEndpoint("slink", "https://slink.ltd/", COVERED_HOSTS),
+        MirrorEndpoint("gh-proxy-net", "https://gh-proxy.net/", COVERED_HOSTS),
+        MirrorEndpoint("ghfast", "https://ghfast.top/", COVERED_HOSTS),
         MirrorEndpoint("ghproxy-mirror", "https://mirror.ghproxy.com/", COVERED_HOSTS),
     )
 
