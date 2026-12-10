@@ -215,13 +215,18 @@ android {
                     cppFlags += baseCppFlags + "-std=c++2b"
                 }
             }
+        }
 
-            // 只出 arm64-v8a：管理器自己的 JNI 是 arm64 编的，内置的 33 个启动器原生库
-            // 也只有 arm64；再塞 armeabi-v7a / x86 / x86_64 只会让 APK 凭空多几 MB，
-            // 而那些架构上应用本来就起不来。
-            ndk {
-                abiFilters += listOf("arm64-v8a")
-            }
+        // 只出 arm64-v8a：管理器自己的 JNI 是 arm64 编的，内置的启动器原生库
+        // 也只有 arm64；再塞 armeabi-v7a / x86 / x86_64 只会让 APK 凭空多几 MB，
+        // 而那些架构上应用本来就起不来。
+        //
+        // 这一条必须无条件生效。以前它写在 if (!skipNative) 里，结果
+        // `-Phui.skipNative=true` 的本地构建和 CI 的全量构建走的是两套打包规则：
+        // 跳过 native 的那次没有任何 ABI 过滤，反而把 jniLibs 全打进去了；
+        // 全量构建那次设了 abiFilters，却只剩 CMake 自己的产物。
+        ndk {
+            abiFilters += listOf("arm64-v8a")
         }
     }
 

@@ -98,6 +98,12 @@ jobs:
           printf '%s\n' "$LIBS" | sort -k1 -rn | awk 'NF && NR<=15'
           echo "--- lib totals ---"
           printf '%s\n' "$LIBS" | awk 'NF{s+=$1; n++} END {print "count="n+0" bytes="s+0}'
+          echo "--- every lib/ entry (first 20) ---"
+          unzip -l "$APK" | awk '$4 ~ /^lib\// {print $1, $4}' | awk 'NR<=20'
+          echo "--- lib entry count ---"
+          unzip -l "$APK" | awk '$4 ~ /^lib\//' | wc -l
+          echo "--- APK top-level dirs ---"
+          unzip -l "$APK" | awk 'NR>3 && NF>=4 {split($4,a,"/"); print a[1]}' | sort | uniq -c | sort -rn | awk 'NR<=10'
           echo "--- non-arm64 ABI dirs (should be none) ---"
           unzip -l "$APK" | grep -E 'lib/(armeabi-v7a|x86|x86_64|riscv64)/' || echo "(none)"
 
