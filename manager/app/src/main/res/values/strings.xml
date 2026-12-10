@@ -253,6 +253,10 @@
     <string name="install_next">Next</string>
     <string name="install_select_partition">Select partition</string>
     <string name="install_upload_lkm_file">Use local LKM file</string>
+    <string name="install_use_bundled_lkm">Use bundled module</string>
+    <string name="install_bundled_lkm_ready">Bundled module selected: %s</string>
+    <string name="install_bundled_lkm_failed">Failed to extract the bundled module</string>
+    <string name="install_bundled_lkm_missing">No bundled module matches this device</string>
     <string name="install_force_backup">Backup as stock image</string>
     <string name="install_force_backup_summary">Please make sure your selected boot image is a stock image</string>
     <string name="install_only_support_ko_file">Only .ko files are supported</string>

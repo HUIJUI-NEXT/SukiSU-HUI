@@ -301,6 +301,31 @@ private fun MiuixLkmSection(
                     }
                 }
             )
+            // 内置模块：只有 APK 里存在与本机 KMI 匹配的 kernelsu.ko 时才出现。
+            val bundled = state.bundledKernel
+            if (bundled != null) {
+                BasicComponent(
+                    title = stringResource(id = R.string.install_use_bundled_lkm),
+                    summary = bundled.kmi,
+                    onClick = actions.onUseBundledLkm,
+                    startAction = {
+                        Icon(
+                            MiuixIcons.MoveFile,
+                            tint = colorScheme.onSurface,
+                            modifier = Modifier.padding(end = 12.dp),
+                            contentDescription = null
+                        )
+                    },
+                    endActions = {
+                        Icon(
+                            imageVector = MiuixIcons.Basic.ArrowRight,
+                            contentDescription = null,
+                            tint = colorScheme.onSurfaceVariantActions,
+                            modifier = Modifier.size(width = 10.dp, height = 16.dp),
+                        )
+                    }
+                )
+            }
         }
     }
 }

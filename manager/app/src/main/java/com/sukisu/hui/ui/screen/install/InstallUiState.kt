@@ -1,6 +1,7 @@
 package com.sukisu.hui.ui.screen.install
 
 import androidx.compose.runtime.Immutable
+import com.sukisu.hui.data.kernel.BundledKernels
 import com.sukisu.hui.ui.kernelFlash.KpmPatchOption
 import com.sukisu.hui.ui.util.LkmSelection
 
@@ -8,6 +9,7 @@ import com.sukisu.hui.ui.util.LkmSelection
 internal data class InstallUiState(
     val installMethod: InstallMethod?,
     val lkmSelection: LkmSelection,
+    val bundledKernel: BundledKernels.Entry?,
     val partitionSelectionIndex: Int,
     val displayPartitions: List<String>,
     val remotePartitionSelectionIndex: Int,
@@ -46,6 +48,7 @@ internal data class InstallScreenActions(
     val onSelectMethod: (InstallMethod) -> Unit,
     val onSelectBootImage: (InstallMethod) -> Unit,
     val onUploadLkm: () -> Unit,
+    val onUseBundledLkm: () -> Unit,
     val onClearLkm: () -> Unit,
     val onSelectPartition: (Int) -> Unit,
     val onNext: () -> Unit,

@@ -195,9 +195,9 @@ internal fun ShizukuNoticeRow(
     }
 }
 
-/** Install call to action, shown only when no working mode is reported. */
+/** Install call to action, shown when no working mode is reported, or when a bundled module fits. */
 @Composable
-internal fun InstallPrompt(onInstall: () -> Unit) {
+internal fun InstallPrompt(onInstall: () -> Unit, label: String = "安装") {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(HuiRadius.button))
@@ -206,7 +206,7 @@ internal fun InstallPrompt(onInstall: () -> Unit) {
             .padding(horizontal = HuiSpacing.xl, vertical = HuiSpacing.s),
     ) {
         Text(
-            text = "安装",
+            text = label,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onPrimary,
         )

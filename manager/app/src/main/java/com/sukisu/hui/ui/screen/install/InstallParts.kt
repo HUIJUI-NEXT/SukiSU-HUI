@@ -27,9 +27,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.sukisu.hui.R
+import com.sukisu.hui.data.kernel.BundledKernels
 import com.sukisu.hui.getKernelVersion
 import com.sukisu.hui.ui.LocalUiMode
 import com.sukisu.hui.ui.UiMode
@@ -604,6 +607,7 @@ private fun installActions(
     launchers: InstallLaunchers,
     anyKernel3: AnyKernel3State,
     onBack: () -> Unit,
+    onUseBundledLkm: () -> Unit,
     install: () -> Unit,
 ): InstallScreenActions = InstallScreenActions(
     onBack = onBack,
@@ -621,6 +625,7 @@ private fun installActions(
         launchers.image.launch(imagePickerIntent())
     },
     onUploadLkm = { launchers.lkm.launch(lkmPickerIntent()) },
+    onUseBundledLkm = onUseBundledLkm,
     onClearLkm = { form.lkmSelection.value = LkmSelection.KmiNone },
     onSelectPartition = { index ->
         form.hasCustomSelected.value = true
@@ -678,9 +683,11 @@ private fun installUiState(
     displayPartitions: List<String>,
     remoteDisplayPartitions: List<String>,
     installMethodOptions: List<InstallMethod>,
+    bundledKernel: BundledKernels.Entry?,
 ): InstallUiState = InstallUiState(
     installMethod = form.installMethodState.value,
     lkmSelection = form.lkmSelection.value,
+    bundledKernel = bundledKernel,
     partitionSelectionIndex = form.partitionSelectionIndex.value,
     displayPartitions = displayPartitions,
     remotePartitionSelectionIndex = form.remotePartitionSelectionIndex.value,
@@ -745,6 +752,26 @@ internal fun rememberInstallScreenBinding(preselectedKernelUri: Uri?): InstallSc
     InstallSlotDialog(anyKernel3, profile.isAb)
     InstallDownloadDialog(form, profile, strings, scope, resources, showMessage)
 
+    // 内置内核模块：APK 的 assets/kernel 下按 KMI 编好的 kernelsu.ko。
+    // 匹配到本机时给一个直接取用的入口，省掉“先去别处找 .ko 再手动选文件”那一步。
+    val bundledKernel = remember(context) { BundledKernels.match(context) }
+    val useBundledLkm: () -> Unit = {
+        val entry = bundledKernel
+        if (entry == null) {
+            showMessage(resources.getString(R.string.install_bundled_lkm_missing))
+        } else {
+            scope.launch {
+                val file = withContext(Dispatchers.IO) { BundledKernels.extract(context, entry) }
+                if (file == null) {
+                    showMessage(resources.getString(R.string.install_bundled_lkm_failed))
+                } else {
+                    form.lkmSelection.value = LkmSelection.LkmUri(Uri.fromFile(file))
+                    showMessage(resources.getString(R.string.install_bundled_lkm_ready, entry.kmi))
+                }
+            }
+        }
+    }
+
     val install = { performInstall(form, profile, spoof, strings, resources, showMessage, navigator) }
     InstallChooseKmiDialog(form, install)
 
@@ -755,6 +782,7 @@ internal fun rememberInstallScreenBinding(preselectedKernelUri: Uri?): InstallSc
         displayPartitions = displayPartitions,
         remoteDisplayPartitions = remoteDisplayPartitions,
         installMethodOptions = methodOptions,
+        bundledKernel = bundledKernel,
     )
     val actions = installActions(
         form = form,
@@ -763,6 +791,7 @@ internal fun rememberInstallScreenBinding(preselectedKernelUri: Uri?): InstallSc
         launchers = launchers,
         anyKernel3 = anyKernel3,
         onBack = dropUnlessResumed { navigator.pop() },
+        onUseBundledLkm = useBundledLkm,
         install = install,
     )
 

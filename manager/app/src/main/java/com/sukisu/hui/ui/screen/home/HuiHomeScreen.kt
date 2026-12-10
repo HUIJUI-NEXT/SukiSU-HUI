@@ -320,9 +320,14 @@ private fun StatusBlock(
                         )
                     }
 
-                    if (modeLabel == null) {
+                    if (modeLabel == null || bundled != null) {
                         Spacer(Modifier.height(HuiSpacing.m))
-                        InstallPrompt(onInstall = { actions.onInstallClick() })
+                        // 内置模块匹配上时 modeLabel 是“可装 xxx”，原来这里不显示按钮，
+                        // 用户看得见模块却点不进去；这时把 CTA 的文案也换掉。
+                        InstallPrompt(
+                            onInstall = { actions.onInstallClick() },
+                            label = if (bundled != null) "用内置模块安装" else "安装",
+                        )
                     }
                 }
             }

@@ -194,6 +194,23 @@ private fun materialSetupItems(
             onClick = actions.onUploadLkm
         )
     }
+    // 内置模块：只有 APK 里存在与本机 KMI 匹配的 kernelsu.ko 时才出现。
+    if (isGki && state.installMethod !is InstallMethod.HorizonKernel) add {
+        val bundled = state.bundledKernel
+        if (bundled != null) {
+            SegmentedListItem(
+                leadingContent = {
+                    IconTile(Icons.Filled.SdStorage, null)
+                },
+                headlineContent = { Text(stringResource(R.string.install_use_bundled_lkm)) },
+                supportingContent = { Text(bundled.kmi) },
+                trailingContent = {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+                },
+                onClick = actions.onUseBundledLkm
+            )
+        }
+    }
 }
 
 @Composable
