@@ -65,6 +65,9 @@ jobs:
         run: |
           set -euo pipefail
           APK=$(ls -1 app/build/outputs/apk/debug/*.apk | head -1)
+          # 后面会 cd 进 assets 目录做逐字节比对，相对路径到那时就失效了
+          # （unzip 对不存在的 zip 返回 9，会让整步假失败、清单也变成 0）。
+          APK=$(realpath "$APK")
           echo "APK=$APK"
           echo "SIZE_BYTES=$(stat -c%s "$APK")"
           echo "SHA256=$(sha256sum "$APK" | cut -d' ' -f1)"
