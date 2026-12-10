@@ -58,6 +58,46 @@ jobs:
           # libkernelsu.so / libadbroot.so 必须由 NDK 现编，而不是用仓库里的旧二进制。
           ./gradlew :app:assembleDebug -Phcl=true -PhclApp=true -Phui.skipNative=false --no-daemon --stacktrace
 
+      # 构建产物自检：每次 CI 都把内置内核模块和 native 库清单打进日志。
+      # 这样“ko 到底有没有进包”由构建本身给出证据，不用下 200 MB 回来验。
+      # 任何一个 .ko 缺失或与源码字节不一致，这一步直接红。
+      - name: Verify bundled kernel modules
+        run: |
+          set -euo pipefail
+          APK=$(ls -1 app/build/outputs/apk/debug/*.apk | head -1)
+          echo "APK=$APK"
+          echo "SIZE_BYTES=$(stat -c%s "$APK")"
+          echo "SHA256=$(sha256sum "$APK" | cut -d' ' -f1)"
+
+          echo "--- assets/kernel entries ---"
+          unzip -l "$APK" | grep -E 'assets/kernel/.*\.ko$' || { echo "FAIL: no .ko under assets/kernel"; exit 1; }
+
+          COUNT=$(unzip -l "$APK" | grep -cE 'assets/kernel/.*\.ko$')
+          echo "KO_COUNT=$COUNT"
+          [ "$COUNT" -eq 8 ] || { echo "FAIL: expected 8 ko, got $COUNT"; exit 1; }
+
+          echo "--- byte-for-byte check against sources ---"
+          rm -rf /tmp/ko-check && mkdir -p /tmp/ko-check
+          unzip -j -o "$APK" 'assets/kernel/*.ko' -d /tmp/ko-check > /dev/null
+          cd app/src/main/assets/kernel
+          for f in *.ko; do
+            a=$(sha256sum "$f" | cut -d' ' -f1)
+            b=$(sha256sum "/tmp/ko-check/$f" | cut -d' ' -f1)
+            if [ "$a" = "$b" ]; then
+              echo "MATCH $f $(stat -c%s "$f")"
+            else
+              echo "DIFF  $f src=$a apk=$b"
+              exit 1
+            fi
+          done
+
+          echo "--- lib/arm64-v8a top 15 ---"
+          unzip -l "$APK" | grep -E 'lib/arm64-v8a/.*\.so$' | sort -k1 -rn | head -15
+          echo "--- lib totals ---"
+          unzip -l "$APK" | grep -E 'lib/arm64-v8a/.*\.so$' | awk '{s+=$1} END {print "count="NR" bytes="s}'
+          echo "--- non-arm64 ABI dirs (should be none) ---"
+          unzip -l "$APK" | grep -E 'lib/(armeabi-v7a|x86|x86_64|riscv64)/' || echo "(none)"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
