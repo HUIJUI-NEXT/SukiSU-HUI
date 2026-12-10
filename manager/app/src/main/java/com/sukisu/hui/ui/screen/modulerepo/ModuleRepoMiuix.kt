@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -505,6 +507,8 @@ private fun ModuleRepoListMiuix(
     lazyListState: LazyListState,
 ) {
     val layoutDirection = LocalLayoutDirection.current
+    // 圈子热门：按星标取前 8，横向滑。只在默认排序时出现，免得和用户自己选的排序打架。
+    val featured = remember(state.modules) { RepoFeaturedBuilder.build(state.modules) }
     Box(modifier = if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier) {
         LazyColumn(
             state = lazyListState,
@@ -529,6 +533,15 @@ private fun ModuleRepoListMiuix(
                         modifier = Modifier
                             .padding(horizontal = 24.dp)
                             .padding(bottom = 8.dp),
+                    )
+                }
+            }
+            if (featured.modules.isNotEmpty() && state.sortOrder == RepoSort.UPDATED) {
+                item(key = "__featured", contentType = "featured") {
+                    RepoFeaturedRowMiuix(
+                        modules = featured.modules,
+                        installedVersions = state.installedVersions,
+                        onClick = { actions.onOpenRepoDetail(it) },
                     )
                 }
             }
@@ -732,5 +745,90 @@ private fun RepoBadgesMiuix(
         )
 
         RepoInstallState.NONE -> {}
+    }
+}
+
+
+/**
+ * 模块仓库顶部的「圈子热门」。
+ *
+ * 横向滚动的卡片，标题一行 + 星标，点击直接进模块详情。
+ * 数据来自 RepoFeaturedBuilder，只取星标前 8，离线也能看。
+ */
+@Composable
+private fun RepoFeaturedRowMiuix(
+    modules: List<RepoModule>,
+    installedVersions: Map<String, Long>,
+    onClick: (RepoModule) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = "圈子热门",
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = colorScheme.onSurface,
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = "按星标排序",
+                fontSize = 11.sp,
+                color = colorScheme.onSurfaceVariantSummary,
+            )
+        }
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            items(items = modules, key = { it.moduleId }) { module ->
+                val installed = installedVersions.containsKey(module.moduleId)
+                AppCard(
+                    modifier = Modifier
+                        .width(150.dp)
+                        .clickable { onClick(module) },
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Text(
+                            text = module.moduleName,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            color = colorScheme.onSurface,
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = module.summary,
+                            fontSize = 11.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            color = colorScheme.onSurfaceVariantSummary,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = "★ " + (module.stars ?: 0),
+                                fontSize = 11.sp,
+                                color = colorScheme.onSurfaceVariantSummary,
+                            )
+                            if (installed) {
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = "已装",
+                                    fontSize = 11.sp,
+                                    color = colorScheme.primary,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

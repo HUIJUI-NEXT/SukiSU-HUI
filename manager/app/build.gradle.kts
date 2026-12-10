@@ -139,6 +139,20 @@ android {
         prefab = true
     }
 
+    // 依赖库（bytehook / datastore / shadowhook）自带 armeabi-v7a、x86、x86_64 的 .so，
+    // 会绕过 defaultConfig.ndk.abiFilters 一路打进 APK。本项目只支持 arm64-v8a，
+    // 其余架构的产物既占体积又没有对应的 JNI，在那些设备上也起不来，直接裁掉。
+    packaging {
+        jniLibs {
+            excludes += listOf(
+                "lib/armeabi-v7a/**",
+                "lib/x86/**",
+                "lib/x86_64/**",
+                "lib/riscv64/**",
+            )
+        }
+    }
+
     packaging {
         dex {
             useLegacyPackaging = true
@@ -202,8 +216,11 @@ android {
                 }
             }
 
+            // 只出 arm64-v8a：管理器自己的 JNI 是 arm64 编的，内置的 33 个启动器原生库
+            // 也只有 arm64；再塞 armeabi-v7a / x86 / x86_64 只会让 APK 凭空多几 MB，
+            // 而那些架构上应用本来就起不来。
             ndk {
-                abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64", "riscv64")
+                abiFilters += listOf("arm64-v8a")
             }
         }
     }

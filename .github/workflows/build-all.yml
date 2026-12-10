@@ -209,7 +209,7 @@ jobs:
         run: |
           SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;37.0.0" | tail -5
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;37.0.0" "ndk;29.0.14206865" "cmake;3.22.1" | tail -5
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -224,7 +224,7 @@ jobs:
         run: |
           set -eu
           chmod +x ./gradlew
-          ./gradlew :app:assembleDebug -Phcl=true -PhclApp=true -Phui.skipNative=true --no-daemon --stacktrace
+          ./gradlew :app:assembleDebug -Phcl=true -PhclApp=true -Phui.skipNative=false --no-daemon --stacktrace
 
       - name: 收集
         run: |
