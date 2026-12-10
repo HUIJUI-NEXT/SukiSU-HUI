@@ -13,6 +13,16 @@
     <string name="home_kernel">Kernel version</string>
     <string name="home_manager_version">Manager version</string>
     <string name="home_fingerprint">Fingerprint</string>
+    <string name="home_kernel_loaded">Kernel loaded</string>
+    <string name="home_kernel_missing">Kernel not installed</string>
+    <string name="home_status_kernel_versions">Version %1$s · UAPI %2$s</string>
+    <string name="home_status_shizuku">Root comes from Shizuku and only lasts while Shizuku is running</string>
+    <string name="home_status_tap_install">Tap install to enable</string>
+    <string name="home_status_unsupported">This kernel is not supported</string>
+    <string name="home_cta_install">Install</string>
+    <string name="home_cta_install_bundled">Install bundled module</string>
+    <string name="home_bundled_available">Ready: %1$s</string>
+    <string name="home_unknown">Unknown</string>
     <string name="home_selinux_status">SELinux status</string>
     <string name="selinux_status_disabled">Disabled</string>
     <string name="selinux_status_enforcing">Enforcing</string>

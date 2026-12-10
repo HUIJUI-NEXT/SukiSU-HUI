@@ -1,6 +1,7 @@
 package com.sukisu.hui.ui.screen.home
 
 import android.content.Context
+import android.content.res.Resources
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.sukisu.hui.R
 import com.sukisu.hui.design.motion.HuiParticleStorm
 import com.sukisu.hui.design.motion.HuiSkinTexture
 import com.sukisu.hui.design.tokens.HuiRadius
@@ -220,6 +222,7 @@ internal fun InstallPrompt(onInstall: () -> Unit, label: String = "安装") {
  * cannot drift between the kernel and Shizuku paths.
  */
 internal fun statusSubtitle(
+    resources: Resources,
     kernelInstalled: Boolean,
     ksuVersion: String?,
     kernelUapi: String?,
@@ -227,12 +230,16 @@ internal fun statusSubtitle(
     shizukuAuthorized: Boolean,
     kernelSupported: Boolean,
 ): String = when {
-    kernelInstalled ->
-        "版本 ${ksuVersion ?: "—"} · UAPI ${kernelUapi ?: managerUapi}"
-    shizukuAuthorized ->
-        "root 来自 Shizuku，可在其授权期内使用，Shizuku 停止后失效"
-    else ->
-        if (kernelSupported) "点击安装以启用" else "当前内核不受支持"
+    kernelInstalled -> resources.getString(
+        R.string.home_status_kernel_versions,
+        ksuVersion ?: "—",
+        kernelUapi ?: managerUapi,
+    )
+    shizukuAuthorized -> resources.getString(R.string.home_status_shizuku)
+    else -> resources.getString(
+        if (kernelSupported) R.string.home_status_tap_install
+        else R.string.home_status_unsupported
+    )
 }
 
 /**

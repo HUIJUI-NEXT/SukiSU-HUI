@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.sukisu.hui.data.kernel.BundledKernels
 import com.sukisu.hui.rootx.ShizukuProbe
 import androidx.compose.runtime.remember
@@ -225,7 +226,10 @@ private fun HomeHeader(
                         ),
                 )
                 Text(
-                    text = if (kernelInstalled) "内核已加载" else "内核未安装",
+                    text = stringResource(
+                        if (kernelInstalled) R.string.home_kernel_loaded
+                        else R.string.home_kernel_missing
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -259,7 +263,7 @@ private fun StatusBlock(
     val modeLabel = when {
         kernelInstalled -> (state.workingModeLabel.ifBlank { "LKM" }).uppercase()
         shizukuAuthorized -> "SHIZUKU"
-        bundled != null -> "可装 " + bundled.kmi
+        bundled != null -> stringResource(R.string.home_bundled_available, bundled.kmi)
         else -> null
     }
 
@@ -301,6 +305,7 @@ private fun StatusBlock(
                     Spacer(Modifier.height(HuiSpacing.xs))
                     Text(
                         text = statusSubtitle(
+                            resources = LocalResources.current,
                             kernelInstalled = kernelInstalled,
                             ksuVersion = state.ksuVersion?.toString(),
                             kernelUapi = state.kernelUAPIVersion?.toString(),
@@ -330,7 +335,10 @@ private fun StatusBlock(
                         // 用户看得见模块却点不进去；这时把 CTA 的文案也换掉。
                         InstallPrompt(
                             onInstall = { actions.onInstallClick() },
-                            label = if (bundled != null) "用内置模块安装" else "安装",
+                            label = stringResource(
+                                if (bundled != null) R.string.home_cta_install_bundled
+                                else R.string.home_cta_install
+                            ),
                         )
                     }
                 }
@@ -386,6 +394,9 @@ private fun SecurityGauges(state: HomeUiState, progress: Float) {
     val raw = state.systemInfo.selinuxStatus
     val enforcing = raw.equals("Enforcing", ignoreCase = true)
     val filtered = state.systemInfo.seccompStatus == 2 // SECCOMP_MODE_FILTER
+    // stringResource 必须先取出来：ifBlank 的 lambda 不是 @Composable 上下文，
+    // 把 stringResource 写在里面编译不过。
+    val unknown = stringResource(R.string.home_unknown)
 
     androidx.compose.material3.Surface(
         modifier = Modifier
@@ -397,7 +408,7 @@ private fun SecurityGauges(state: HomeUiState, progress: Float) {
         Column(Modifier.padding(HuiSpacing.xl)) {
             Gauge(
                 label = "SELinux",
-                value = raw.ifBlank { "未知" },
+                value = raw.ifBlank { unknown },
                 fraction = if (enforcing) 1f else 0.35f,
                 ok = enforcing,
             )

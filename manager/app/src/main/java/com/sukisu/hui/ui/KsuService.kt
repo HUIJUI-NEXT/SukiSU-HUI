@@ -46,9 +46,10 @@ class KsuService : RootService() {
         return try {
             // getAliveUsers() 返回的列表理论上不含 null，但它是反射拿到的，
             // 真出现一个 null 时原来的 !! 会让整次枚举退化成只有 user 0。
-            users.mapNotNull { user ->
+            val ids = users.mapNotNull { user ->
                 if (user == null) null else user.javaClass.getField("id").getInt(user)
-            }.toIntArray().ifEmpty { intArrayOf(0) }
+            }.toIntArray()
+            if (ids.isEmpty()) intArrayOf(0) else ids
         } catch (e: Exception) {
             Log.e(TAG, "Error extracting ID from UserInfo", e)
             intArrayOf(0)
