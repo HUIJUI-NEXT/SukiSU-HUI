@@ -98,21 +98,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # x86_64 不产出：ghcr.io/ylarod/ddk* 两个镜像都只带 arm64 的 kdir，
+      # make 连 /opt/ddk/kdir-x64/<kmi> 都找不到。这里直接跳过并在摘要里写明，
+      # 而不是让它“绿着失败”藏住问题。
+      - name: x86_64 暂不提供
+        if: matrix.arch == 'x86_64'
+        run: |
+          echo "### x86_64 内核模块未产出" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "ddk 镜像缺少 \`/opt/ddk/kdir-x64/${{ matrix.kmi }}\`，无法交叉编译。" >> "$GITHUB_STEP_SUMMARY"
+          echo "arm64 产物不受影响。" >> "$GITHUB_STEP_SUMMARY"
+
       - name: 构建 kernelsu.ko
-        # ddk-min 只带 arm64 的 kdir，x86_64 目前编不出来（kdir-x64 缺失）。
-        # 让它失败但不阻断整条流水线，arm64 的产物照常上传。
-        continue-on-error: ${{ matrix.arch == 'x86_64' }}
+        if: matrix.arch == 'arm64'
         run: |
           set -eux
           cd kernel
           mkdir -p "$DIST"
 
-          if [ "${{ matrix.arch }}" = "x86_64" ]; then
-            # x86_64 不能只换 ARCH：ddk 的 clang/rust 是按 KMI 单独放的，
-            # 上游 build-all-x64.sh 里有一张 CLANGS/RUSTS 表负责切换，直接调它。
-            ./build-all-x64.sh "${{ matrix.kmi }}"
-            src="out-x64/${{ matrix.kmi }}/kernelsu.ko"
-            target="$DIST/${{ matrix.kmi }}_x86_64_kernelsu.ko"
+          # 走到这里的只有 arm64（x86_64 已在上一步跳过）
+          if false; then
+            :
           else
             export ARCH=arm64
             export LLVM=1
@@ -131,10 +137,11 @@ jobs:
           ls -l "$target"
 
       - uses: actions/upload-artifact@v4
+        if: matrix.arch == 'arm64'
         with:
           name: kernel-${{ matrix.kmi }}-${{ matrix.arch }}
           path: dist/*.ko
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 30
 
   # ----------------------------------------------------------------- ksud

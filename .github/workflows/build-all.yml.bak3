@@ -1,0 +1,272 @@
+name: build-all
+
+# 一条流水线打包全部产物：内核模块（每个 KMI 一个 .ko）、ksud、管理器 APK。
+#
+# 触发：打 tag v*、或手动 workflow_dispatch。
+#
+# 为什么内核 job 用容器：
+#   内核模块必须对着目标 KMI 的头文件编译，而 `-e CONFIG_KSU=m`（外部模块）
+#   是上游 `kernel/build-all.sh` 的既定做法。`ghcr.io/ylarod/ddk:<kmi>-<release>`
+#   是上游 CI 使用的同款构建镜像，镜像名与内核目录的 KMI 一一对应。
+#   本工作流不猜测 KDID/编译器路径，全部交给镜像。
+#
+# 仓库形态：manager/ 一定有；kernel/ 与 userspace/ 在完整检出里才有。
+# 缺失时对应 job **跳过** 并在 summary 写明，而不是伪装成构建失败。
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+    inputs:
+      kmi:
+        description: '只构建指定 KMI（留空=全部）'
+        required: false
+        default: ''
+        type: string
+      build_manager:
+        description: '同时构建管理器 APK'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-all-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DIST: ${{ github.workspace }}/dist
+
+jobs:
+  # ------------------------------------------------------------------ 预检
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      has_kernel: ${{ steps.check.outputs.has_kernel }}
+      has_userspace: ${{ steps.check.outputs.has_userspace }}
+      kmis: ${{ steps.check.outputs.kmis }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: check
+        name: 探测可构建的部分
+        run: |
+          set -eu
+          has_kernel=false
+          has_userspace=false
+          [ -f kernel/Makefile ] && has_kernel=true
+          [ -d userspace/ksud ] && has_userspace=true
+
+          # KMI 清单来自上游 kernel/build-all.sh；可用输入覆盖。
+          kmis='["android12-5.10","android13-5.10","android13-5.15","android14-5.15","android14-6.1","android15-6.6","android16-6.12","android17-6.18"]'
+          if [ -n "${{ inputs.kmi }}" ]; then
+            kmis="[\"${{ inputs.kmi }}\"]"
+          fi
+
+          echo "has_kernel=$has_kernel" >> "$GITHUB_OUTPUT"
+          echo "has_userspace=$has_userspace" >> "$GITHUB_OUTPUT"
+          echo "kmis=$kmis" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### 预检"
+            echo
+            echo "| 部分 | 存在 |"
+            echo "|---|---|"
+            echo "| kernel/ | $has_kernel |"
+            echo "| userspace/ksud | $has_userspace |"
+            echo "| manager/ | $([ -d manager ] && echo true || echo false) |"
+            echo
+            echo "KMI: \`$kmis\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ------------------------------------------------------- 内核模块（每 KMI）
+  kernel:
+    needs: preflight
+    if: ${{ needs.preflight.outputs.has_kernel == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        kmi: ${{ fromJSON(needs.preflight.outputs.kmis) }}
+        arch: [arm64, x86_64]
+    container:
+      image: ghcr.io/ylarod/ddk:${{ matrix.kmi }}-${{ vars.DDK_RELEASE || '20261202' }}
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 构建 kernelsu.ko
+        # ddk-min 只带 arm64 的 kdir，x86_64 目前编不出来（kdir-x64 缺失）。
+        # 让它失败但不阻断整条流水线，arm64 的产物照常上传。
+        continue-on-error: ${{ matrix.arch == 'x86_64' }}
+        run: |
+          set -eux
+          cd kernel
+          mkdir -p "$DIST"
+
+          if [ "${{ matrix.arch }}" = "x86_64" ]; then
+            # x86_64 不能只换 ARCH：ddk 的 clang/rust 是按 KMI 单独放的，
+            # 上游 build-all-x64.sh 里有一张 CLANGS/RUSTS 表负责切换，直接调它。
+            ./build-all-x64.sh "${{ matrix.kmi }}"
+            src="out-x64/${{ matrix.kmi }}/kernelsu.ko"
+            target="$DIST/${{ matrix.kmi }}_x86_64_kernelsu.ko"
+          else
+            export ARCH=arm64
+            export LLVM=1
+            export LLVM_IAS=1
+            export CC=clang
+            make CONFIG_KSU=m CONFIG_KPM=y \
+                 KSU_PACKAGE_NAME=com.sukisu.hui \
+                 KSU_BUILD_REF=release
+            src="kernelsu.ko"
+            target="$DIST/${{ matrix.kmi }}_arm64_kernelsu.ko"
+          fi
+
+          test -f "$src" || { echo "missing $src" >&2; ls -lR out-x64 2>/dev/null | head -40; exit 1; }
+          cp "$src" "$target"
+          llvm-strip -d "$target" || true
+          ls -l "$target"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kernel-${{ matrix.kmi }}-${{ matrix.arch }}
+          path: dist/*.ko
+          if-no-files-found: warn
+          retention-days: 30
+
+  # ----------------------------------------------------------------- ksud
+  ksud:
+    needs: preflight
+    if: ${{ needs.preflight.outputs.has_userspace == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Android SDK + NDK
+        uses: android-actions/setup-android@v3
+
+      # ksud 的 build.rs 只认 ANDROID_NDK_HOME / ANDROID_NDK_ROOT，
+      # 版本与 manager 保持一致，避免两处 NDK 版本漂移。
+      - name: NDK
+        run: |
+          set -eu
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "ndk;29.0.14206865"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: 交叉编译
+        run: |
+          set -eux
+          cd userspace/ksud
+          cargo build --release --target aarch64-linux-android
+          mkdir -p "$DIST"
+          cp target/aarch64-linux-android/release/ksud "$DIST/ksud-arm64"
+          file "$DIST/ksud-arm64"
+          ls -l "$DIST/ksud-arm64"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ksud
+          path: dist/ksud-arm64
+          if-no-files-found: error
+          retention-days: 30
+
+  # --------------------------------------------------------------- 管理器
+  manager:
+    needs: preflight
+    # tag 推送时 inputs 为空，必须显式与 true 比较，否则 tag 构建会被跳过
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_manager == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: manager
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # setup-android@v3 会去装早已下线的 tools 包，直接失败；用 runner 预装的 cmdline-tools
+      - name: SDK 组件
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37" "build-tools;37.0.0" | tail -5
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # 启动器的 native 与 JRE 资产不入库，构建前从上游 release 取
+      - name: Fetch HCL runtime assets
+        run: bash ../scripts/fetch-hcl-assets.sh
+
+      - name: Align native libs to 16 KB
+        run: bash ../scripts/ci-align-native.sh
+
+      - name: 组装
+        run: |
+          set -eu
+          chmod +x ./gradlew
+          ./gradlew :app:assembleDebug -Phcl=true -PhclApp=true -Phui.skipNative=true --no-daemon --stacktrace
+
+      - name: 收集
+        run: |
+          set -eu
+          mkdir -p "$DIST/apk"
+          find app/build/outputs/apk -name '*.apk' -exec cp {} "$DIST/apk/" \;
+          cd "$DIST/apk" && ls -l
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hui-manager
+          path: dist/apk/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: 失败时上传报告
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hui-build-reports
+          path: |
+            manager/app/build/reports/**
+            manager/build/reports/**
+          if-no-files-found: ignore
+
+  # --------------------------------------------------------------- 汇总发布
+  publish:
+    # kernel/ksud 被跳过时 needs 会带 skipped；用 !cancelled() 才不会被连带跳过
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') }}
+    needs: [ preflight, kernel, ksud, manager ]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: 整理并计算校验和
+        run: |
+          set -eu
+          mkdir -p out
+          find dist -type f \( -name '*.ko' -o -name '*.apk' -o -name 'ksud-*' \) -exec cp {} out/ \;
+          cd out
+          ls -l
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/*
+          generate_release_notes: true
+          fail_on_unmatched_files: false
