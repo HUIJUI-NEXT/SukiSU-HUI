@@ -205,7 +205,8 @@ private fun HomeHeader(
         }
         Column(Modifier.weight(1f)) {
             Text(
-                text = if (state.customHomeTitle.isNotBlank()) state.customHomeTitle else "SukiSU HUI",
+                text = if (state.customHomeTitle.isNotBlank()) state.customHomeTitle
+                else stringResource(R.string.app_name),
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
