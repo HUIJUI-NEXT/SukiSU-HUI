@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.sukisu.hui.R
 import com.sukisu.hui.design.component.HuiAnimatedLogo
+import com.sukisu.hui.design.component.HuiGroupCard
+import com.sukisu.hui.design.component.HuiGroupDivider
 import com.sukisu.hui.design.component.HuiMeter
 import com.sukisu.hui.design.motion.HuiBurstRipple
 import com.sukisu.hui.design.motion.HuiTilt3D
@@ -113,13 +115,15 @@ fun HuiHomeScreen(
         ),
         verticalArrangement = Arrangement.spacedBy(HuiSpacing.cardGap),
     ) {
-        item {
+        // 每个 item 都带 key：状态卡会在 RootGrantedStatusCard 与 StatusBlock 之间切换，
+        // 没有 key 时 LazyColumn 会把两者当成同一项复用，切换瞬间会闪一下并丢掉各自的动画。
+        item(key = "header") {
             HomeHeader(state = state, kernelInstalled = kernelInstalled, progress = phase(0f, 0.26f))
         }
 
         // H123 助手放在首页第一屏的最上方：它是这个管理器唯一能“听懂人话”的入口，
         // 放在下面会被状态卡和统计卡挤到折叠线以下。
-        item {
+        item(key = "h123") {
             H123HeroCard(
                 onOpen = actions.onOpenAi,
                 kernelInstalled = kernelInstalled,
@@ -127,7 +131,7 @@ fun HuiHomeScreen(
             )
         }
 
-        item {
+        item(key = "status") {
             if (state.isRootAvailable && !kernelInstalled) {
                 RootGrantedStatusCard(
                     directInstallAvailable = state.kernelVersion.isGKI(),
@@ -143,15 +147,15 @@ fun HuiHomeScreen(
             }
         }
 
-        item {
+        item(key = "dashboard") {
             HomeDashboardActions(state = state, actions = actions)
         }
 
-        item {
+        item(key = "gauges") {
             SecurityGauges(state = state, progress = phase(0.24f, 0.56f))
         }
 
-        item {
+        item(key = "info") {
             InfoBlock(
                 rows = listOf(
                     stringResource(R.string.home_manager_version) to state.systemInfo.managerVersion,
@@ -340,23 +344,13 @@ private fun StatusBlock(
 
 @Composable
 private fun InfoBlock(rows: List<Pair<String, String>>, progress: Float) {
-    androidx.compose.material3.Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .graphicsLayer { alpha = progress },
-        shape = RoundedCornerShape(HuiRadius.card),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
+    // 用 designsystem 的组卡片和分隔线，不再手写 Surface + 0.5dp 的 Box：
+    // 之前那版的分隔线颜色和左边距跟设置页的列表对不上，同一个应用里两套分割线。
+    HuiGroupCard(modifier = Modifier.graphicsLayer { alpha = progress }) {
         Column(Modifier.padding(vertical = HuiSpacing.xs)) {
             rows.forEachIndexed { index, (label, value) ->
                 if (index > 0) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = HuiSpacing.l)
-                            .height(0.5.dp)
-                            .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
-                    )
+                    HuiGroupDivider()
                 }
                 Column(
                     modifier = Modifier
