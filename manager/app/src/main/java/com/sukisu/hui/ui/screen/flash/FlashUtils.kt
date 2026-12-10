@@ -38,6 +38,7 @@ import com.sukisu.hui.ui.util.installBoot
 import com.sukisu.hui.ui.util.patchKpmBoot
 import com.sukisu.hui.ui.util.restoreBoot
 import com.sukisu.hui.ui.util.uninstallPermanently
+import com.sukisu.hui.ui.util.uninstallTemporarily
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
