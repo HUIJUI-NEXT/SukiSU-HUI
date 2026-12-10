@@ -22,7 +22,9 @@ data class AppInfo(
     val displayIdentifier: String
         get() = if (special) profileKey else packageName
     val uid: Int
-        get() = packageInfo.applicationInfo!!.uid
+        // applicationInfo 在 API 33 之后是 nullable：包被卸载、或者被包可见性挡住时
+        // 它就是 null。原来这里直接 !!，查询一个刚卸载的包会把整个列表打崩。
+        get() = packageInfo.applicationInfo?.uid ?: -1
 
     val isWebViewZygote: Boolean
         get() = special && uid == WEBVIEW_ZYGOTE_UID

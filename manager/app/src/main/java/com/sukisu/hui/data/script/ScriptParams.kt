@@ -111,7 +111,9 @@ sealed class ScriptParam {
             }
         }
 
-        override fun canonical(value: String): String = parseInteger(value)!!.toString()
+        // canonical 可能在 validate 之前被调用（例如脚本参数预览），
+        // 所以不能假设 parseInteger 一定成功：解析不了就把原样交回去。
+        override fun canonical(value: String): String = parseInteger(value)?.toString() ?: value.trim()
 
         companion object {
             private val INTEGER = Regex("^[+-]?[0-9]{1,10}$")
