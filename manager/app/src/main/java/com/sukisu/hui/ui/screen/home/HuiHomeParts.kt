@@ -103,7 +103,7 @@ internal fun StatusHeadline(modeLabel: String?, onContainer: Color) {
                 modifier = Modifier
                     .clip(RoundedCornerShape(HuiRadius.tag))
                     .background(MaterialTheme.colorScheme.primary)
-                    .padding(horizontal = 10.dp, vertical = 3.dp),
+                    .padding(horizontal = HuiSpacing.s, vertical = HuiSpacing.xxs),
             ) {
                 Text(
                     text = modeLabel,

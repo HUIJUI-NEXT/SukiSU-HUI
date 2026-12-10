@@ -71,7 +71,6 @@
     <string name="module_repos">Repos</string>
     <string name="module_repo_popular">Popular in the community</string>
     <string name="module_repo_sorted_by_stars">Sorted by stars</string>
-    <string name="module_repo_installed">Installed</string>
     <string name="module_repos_sort_updated">Updated time</string>
     <string name="module_repos_sort_name">Name</string>
     <string name="module_repos_sort_stars">Stars</string>
