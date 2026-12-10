@@ -52,6 +52,20 @@ fun uninstallPermanently(
     return FlashResult(result)
 }
 
+/**
+ * 临时卸载：只把内核模块从当前内核里卸掉，userspace 数据、模块目录、boot 镜像都不动。
+ * 下次重启时模块会按原来的方式重新加载，所以不需要刷任何分区。
+ *
+ * ksud 里对应的子命令是 `unload`（LKM Only）；非 LKM 内核上它会直接报错，
+ * 这里把错误原样交给调用方显示，不吞掉。
+ */
+fun uninstallTemporarily(
+    onStdout: (String) -> Unit, onStderr: (String) -> Unit
+): FlashResult {
+    val result = flashWithIO("${getKsuDaemonPath()} unload", onStdout, onStderr)
+    return FlashResult(result, showReboot = false)
+}
+
 @Parcelize
 sealed class LkmSelection : Parcelable {
     @Parcelize

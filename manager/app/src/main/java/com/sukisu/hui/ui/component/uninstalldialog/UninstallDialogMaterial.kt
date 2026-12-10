@@ -17,8 +17,10 @@ import com.sukisu.hui.ui.navigation3.LocalNavigator
 import com.sukisu.hui.ui.navigation3.Route
 import com.sukisu.hui.ui.screen.flash.FlashIt
 import com.sukisu.hui.ui.screen.flash.UninstallType
+import com.sukisu.hui.ui.screen.flash.UninstallType.NONE
 import com.sukisu.hui.ui.screen.flash.UninstallType.PERMANENT
 import com.sukisu.hui.ui.screen.flash.UninstallType.RESTORE_STOCK_IMAGE
+import com.sukisu.hui.ui.screen.flash.UninstallType.TEMPORARY
 
 @Composable
 fun UninstallDialogMaterial(
@@ -27,7 +29,7 @@ fun UninstallDialogMaterial(
 ) {
     val navigator = LocalNavigator.current
     val options = listOf(
-        // TEMPORARY,
+        TEMPORARY,
         PERMANENT,
         RESTORE_STOCK_IMAGE
     )
@@ -36,9 +38,10 @@ fun UninstallDialogMaterial(
 
     val run = { type: UninstallType ->
         when (type) {
-            PERMANENT -> navigator.push(Route.Flash(FlashIt.FlashUninstall))
+            TEMPORARY -> navigator.push(Route.Flash(FlashIt.FlashUninstall(temporary = true)))
+            PERMANENT -> navigator.push(Route.Flash(FlashIt.FlashUninstall()))
             RESTORE_STOCK_IMAGE -> navigator.push(Route.Flash(FlashIt.FlashRestore))
-            else -> Unit
+            NONE -> Unit
         }
     }
 

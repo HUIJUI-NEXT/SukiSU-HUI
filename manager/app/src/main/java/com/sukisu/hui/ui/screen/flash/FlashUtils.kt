@@ -114,7 +114,7 @@ sealed class FlashIt : Parcelable {
     data object FlashRestore : FlashIt()
 
     @Parcelize
-    data object FlashUninstall : FlashIt()
+    data class FlashUninstall(val temporary: Boolean = false) : FlashIt()
 }
 
 fun flashModulesSequentially(
@@ -187,7 +187,9 @@ fun flashIt(
 
         is FlashIt.PatchKpmBoot -> patchKpmBoot(flashIt.boot, onStdout, onStderr, undo = flashIt.undo)
         FlashIt.FlashRestore -> restoreBoot(onStdout, onStderr)
-        FlashIt.FlashUninstall -> uninstallPermanently(onStdout, onStderr)
+        is FlashIt.FlashUninstall ->
+            if (flashIt.temporary) uninstallTemporarily(onStdout, onStderr)
+            else uninstallPermanently(onStdout, onStderr)
     }
 }
 
