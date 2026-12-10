@@ -23,39 +23,38 @@ object SuSFSPathManager {
     @RequiresApi(Build.VERSION_CODES.Q)
     @SuppressLint("QueryPermissionsNeeded")
     suspend fun getInstalledApps(): List<AppInfo> = withContext(Dispatchers.IO) {
-        try {
-            val allApps = mutableMapOf<String, AppInfo>()
+        val allApps = mutableMapOf<String, AppInfo>()
 
-            val cachedApps = SuperUserViewModel.getAppsSafely()
-            val sourceApps = cachedApps.ifEmpty {
-                com.sukisu.hui.data.repository.SuperUserRepositoryImpl().getAppList().getOrThrow().first
-            }
-            sourceApps.forEach { superUserApp ->
-                try {
-                    val isSystemApp = superUserApp.packageInfo.applicationInfo?.let {
-                        (it.flags and ApplicationInfo.FLAG_SYSTEM) != 0
-                    } ?: false
-                    if (!isSystemApp) {
-                        allApps[superUserApp.packageName] = AppInfo(
-                            packageName = superUserApp.packageName,
-                            appName = superUserApp.label,
-                            packageInfo = superUserApp.packageInfo,
-                            isSystemApp = false
-                        )
-                    }
-                } catch (_: Exception) {}
-            }
-
-            val directories = mutableListOf<String>()
-            val result = getRootShell().newJob()
-                .add("find ${SuSFSConfig.MEDIA_DATA_PATH} -mindepth 1 -maxdepth 1 -type d")
-                .to(directories, null).exec()
-            check(result.isSuccess) { "Unable to read app data directories" }
-            val packagesWithData = directories.map { it.trimEnd('/').substringAfterLast('/') }.toSet()
-            allApps.values.filter { it.packageName in packagesWithData }.sortedBy { it.appName.lowercase() }
-        } catch (e: Exception) {
-            throw e
+        val cachedApps = SuperUserViewModel.getAppsSafely()
+        val sourceApps = cachedApps.ifEmpty {
+            com.sukisu.hui.data.repository.SuperUserRepositoryImpl().getAppList().getOrThrow().first
         }
+        sourceApps.forEach { superUserApp ->
+            try {
+                val isSystemApp = superUserApp.packageInfo.applicationInfo?.let {
+                    (it.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+                } ?: false
+                if (!isSystemApp) {
+                    allApps[superUserApp.packageName] = AppInfo(
+                        packageName = superUserApp.packageName,
+                        appName = superUserApp.label,
+                        packageInfo = superUserApp.packageInfo,
+                        isSystemApp = false
+                    )
+                }
+            } catch (e: Exception) {
+                // 单个应用读不到（已卸载、包可见性限制）不该让整个列表失败，但要留痕。
+                Log.w("SuSFSPathManager", "skip ${superUserApp.packageName}: ${e.message}")
+            }
+        }
+
+        val directories = mutableListOf<String>()
+        val result = getRootShell().newJob()
+            .add("find ${SuSFSConfig.MEDIA_DATA_PATH} -mindepth 1 -maxdepth 1 -type d")
+            .to(directories, null).exec()
+        check(result.isSuccess) { "Unable to read app data directories" }
+        val packagesWithData = directories.map { it.trimEnd('/').substringAfterLast('/') }.toSet()
+        allApps.values.filter { it.packageName in packagesWithData }.sortedBy { it.appName.lowercase() }
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
