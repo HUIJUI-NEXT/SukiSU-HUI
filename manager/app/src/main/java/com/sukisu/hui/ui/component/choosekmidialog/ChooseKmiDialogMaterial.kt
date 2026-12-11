@@ -11,10 +11,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sukisu.hui.R
+import com.sukisu.hui.data.kernel.BundledKernels
 import com.sukisu.hui.ui.component.material.SegmentedColumn
 import com.sukisu.hui.ui.component.material.SegmentedRadioItem
 import com.sukisu.hui.ui.util.getCurrentKmi
@@ -29,12 +31,23 @@ fun ChooseKmiDialogMaterial(
 ) {
     if (!show) return
 
+    val context = LocalContext.current
+
     val supportedKMIs by produceState(initialValue = emptyList()) {
-        value = getSupportedKmis()
+        // ksud 在“内核还没装”的设备上根本答不出来，列表会是空的，
+        // 对话框就成了一个点不动的空壳。这时退回到 APK 自带的 ko：
+        // 这批 KMI 就是这台机器能装的集合。
+        val fromKsud = runCatching { getSupportedKmis() }.getOrDefault(emptyList())
+        value = if (fromKsud.isNotEmpty()) {
+            fromKsud
+        } else {
+            BundledKernels.list(context).map { it.kmi }.distinct().sorted()
+        }
     }
 
     val currentKmi by produceState(initialValue = "") {
-        value = getCurrentKmi()
+        val fromKsud = runCatching { getCurrentKmi() }.getOrDefault("")
+        value = fromKsud.ifBlank { BundledKernels.match(context)?.kmi.orEmpty() }
     }
 
     val selectedKmi = remember(currentKmi) { mutableStateOf(currentKmi) }
