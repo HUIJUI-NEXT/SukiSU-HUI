@@ -22,6 +22,7 @@
     <string name="home_cta_install">Install</string>
     <string name="home_cta_install_bundled">Install bundled module</string>
     <string name="home_bundled_available">Ready: %1$s</string>
+    <string name="home_bundled_ready">Ready to install</string>
     <string name="home_unknown">Unknown</string>
     <string name="home_seccomp_filter">Filter mode</string>
     <string name="home_seccomp_strict">Strict mode</string>

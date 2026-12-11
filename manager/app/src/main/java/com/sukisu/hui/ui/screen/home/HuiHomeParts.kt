@@ -88,11 +88,17 @@ internal fun rememberShizukuProbe(context: Context): ShizukuProbe.Result? {
 
 /** Headline row: what the card calls the current mode, plus the mode chip when there is one. */
 @Composable
-internal fun StatusHeadline(modeLabel: String?, onContainer: Color) {
+internal fun StatusHeadline(modeLabel: String?, kernelInstalled: Boolean, onContainer: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
+            // modeLabel 非空不代表内核已经在跑：内置模块匹配上时它也是“可装 xxx”。
+            // 不区分这两件事，卡片就会同时显示“工作中”和“内核未安装”。
             text = stringResource(
-                if (modeLabel != null) R.string.home_working else R.string.home_not_installed
+                when {
+                    !kernelInstalled && modeLabel != null -> R.string.home_bundled_ready
+                    modeLabel != null -> R.string.home_working
+                    else -> R.string.home_not_installed
+                }
             ),
             style = MaterialTheme.typography.headlineSmall,
             color = onContainer,

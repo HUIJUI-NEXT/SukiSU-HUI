@@ -301,7 +301,11 @@ private fun StatusBlock(
                 StatusBackdrop(active = modeLabel != null, pointer = pointer)
 
                 Column(Modifier.padding(HuiSpacing.xl)) {
-                    StatusHeadline(modeLabel = modeLabel, onContainer = onContainer)
+                    StatusHeadline(
+                        modeLabel = modeLabel,
+                        kernelInstalled = kernelInstalled,
+                        onContainer = onContainer,
+                    )
 
                     Spacer(Modifier.height(HuiSpacing.xs))
                     Text(
