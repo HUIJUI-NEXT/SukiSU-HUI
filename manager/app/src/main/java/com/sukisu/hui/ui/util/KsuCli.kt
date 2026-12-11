@@ -56,9 +56,22 @@ private const val TAG = "KsuCli"
 @Volatile
 private var cachedKsudPath: String? = null
 
-/** 当前生效的 ksud 路径；探测完成前先给内置路径。 */
+/**
+ * 当前生效的 ksud 路径。
+ *
+ * 默认给 **系统 /data/adb/ksud**，而不是内置 libksud.so：
+ *  - 内置那份只有 kmi/native 全量构建才有，本机 `-Phui.skipNative=true` 的 APK 里没有；
+ *  - 系统 ksud 由 LKM 安装，路径固定，两种构建下都在；
+ *  - root 会话探测成功后会用探测结果覆盖（内置存在时优先内置，版本与内核更匹配）。
+ *
+ * 之所以把默认值反过来：探测可能因为权限、时序或 libsu 退出码问题失败，
+ * 一旦失败就落到内置路径，而内置路径在这台设备上并不存在 -> 127。
+ * 默认系统路径则不会出现这种“探测失败就必坏”的情况。
+ */
 fun getKsuDaemonPath(): String =
-    cachedKsudPath ?: (ksuApp.applicationInfo.nativeLibraryDir + File.separator + "libksud.so")
+    cachedKsudPath ?: SYSTEM_KSUD
+
+private const val SYSTEM_KSUD = "/data/adb/ksud"
 
 /**
  * 在已经建好的 root 会话里判断该用哪个 ksud。
