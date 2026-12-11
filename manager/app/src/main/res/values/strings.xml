@@ -275,6 +275,9 @@
     <string name="install_select_partition">Select partition</string>
     <string name="install_upload_lkm_file">Use local LKM file</string>
     <string name="install_use_bundled_lkm">Use bundled module</string>
+    <string name="install_select_lkm_first">Pick a kernel module first</string>
+    <string name="install_bundled_lkm_recommended">Recommended for this device</string>
+    <string name="install_bundled_lkm_all">Bundled · pick only if your kernel differs</string>
     <string name="install_bundled_lkm_ready">Bundled module selected: %s</string>
     <string name="install_bundled_lkm_failed">Failed to extract the bundled module</string>
     <string name="install_bundled_lkm_missing">No bundled module matches this device</string>

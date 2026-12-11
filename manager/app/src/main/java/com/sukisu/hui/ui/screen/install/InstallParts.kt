@@ -533,7 +533,35 @@ private fun performInstall(
         return
     }
 
-    val method = installMethod ?: return
+    // 只选了一个 .ko、没选安装方式：直接把它装进当前系统（LKM 直装）。
+    // 之前这条分支根本不存在，选完内置模块按“下一步”什么都没发生。
+    val method = installMethod
+    if (method == null) {
+        if (form.lkmSelection.value == LkmSelection.KmiNone) {
+            showMessage(resources.getString(R.string.install_select_lkm_first))
+            return
+        }
+        navigator.push(
+            Route.Flash(
+                FlashIt.FlashBoot(
+                    boot = null,
+                    kpmEnabled = false,
+                    kpmUndo = false,
+                    kpmBoot = null,
+                    lkm = form.lkmSelection.value,
+                    ota = false,
+                    partition = profile.partitions.getOrNull(form.partitionSelectionIndex.value),
+                    allowShell = form.allowShell.value,
+                    enableAdb = form.enableAdb.value,
+                    backup = false,
+                    blockModules = form.effectiveBlockModules,
+                    spoofRelease = spoof.effectiveRelease.trim(),
+                    spoofVersion = spoof.effectiveVersion.trim(),
+                )
+            )
+        )
+        return
+    }
     if (kpmEnabled && method is InstallMethod.DirectInstallToInactiveSlot) {
         showMessage(resources.getString(R.string.install_kpm_inactive_unsupported))
         return
@@ -608,6 +636,7 @@ private fun installActions(
     anyKernel3: AnyKernel3State,
     onBack: () -> Unit,
     onUseBundledLkm: () -> Unit,
+    onSelectBundledLkm: (BundledKernels.Entry) -> Unit,
     install: () -> Unit,
 ): InstallScreenActions = InstallScreenActions(
     onBack = onBack,
@@ -626,6 +655,7 @@ private fun installActions(
     },
     onUploadLkm = { launchers.lkm.launch(lkmPickerIntent()) },
     onUseBundledLkm = onUseBundledLkm,
+    onSelectBundledLkm = onSelectBundledLkm,
     onClearLkm = { form.lkmSelection.value = LkmSelection.KmiNone },
     onSelectPartition = { index ->
         form.hasCustomSelected.value = true
@@ -683,11 +713,11 @@ private fun installUiState(
     displayPartitions: List<String>,
     remoteDisplayPartitions: List<String>,
     installMethodOptions: List<InstallMethod>,
-    bundledKernel: BundledKernels.Entry?,
+    bundledKernels: List<BundledKernels.Entry>,
 ): InstallUiState = InstallUiState(
     installMethod = form.installMethodState.value,
     lkmSelection = form.lkmSelection.value,
-    bundledKernel = bundledKernel,
+    bundledKernels = bundledKernels,
     partitionSelectionIndex = form.partitionSelectionIndex.value,
     displayPartitions = displayPartitions,
     remotePartitionSelectionIndex = form.remotePartitionSelectionIndex.value,
@@ -752,23 +782,32 @@ internal fun rememberInstallScreenBinding(preselectedKernelUri: Uri?): InstallSc
     InstallSlotDialog(anyKernel3, profile.isAb)
     InstallDownloadDialog(form, profile, strings, scope, resources, showMessage)
 
-    // 内置内核模块：APK 的 assets/kernel 下按 KMI 编好的 kernelsu.ko。
-    // 匹配到本机时给一个直接取用的入口，省掉“先去别处找 .ko 再手动选文件”那一步。
-    val bundledKernel = remember(context) { BundledKernels.match(context) }
+    // 内置内核模块：APK 的 assets/kernel 下按 8 个 KMI 编好的 kernelsu.ko。
+    // 全部列出来，推荐项（与本机匹配的那份）排最前 —— 用户不必自己去找 .ko。
+    // 选错 KMI 只是装不上，不致命；只给一个反而让人以为“没得选”。
+    val bundledKernels = remember(context) {
+        val recommended = BundledKernels.match(context)
+        val all = BundledKernels.list(context)
+        listOfNotNull(recommended) + all.filter { it.assetPath != recommended?.assetPath }
+    }
+    val selectBundledLkm: (BundledKernels.Entry) -> Unit = { entry ->
+        scope.launch {
+            val file = withContext(Dispatchers.IO) { BundledKernels.extract(context, entry) }
+            if (file == null) {
+                showMessage(resources.getString(R.string.install_bundled_lkm_failed))
+            } else {
+                form.lkmSelection.value = LkmSelection.LkmUri(Uri.fromFile(file))
+                showMessage(resources.getString(R.string.install_bundled_lkm_ready, entry.kmi))
+            }
+        }
+    }
+    // 首页/默认入口：直接取推荐的那份。
     val useBundledLkm: () -> Unit = {
-        val entry = bundledKernel
+        val entry = bundledKernels.firstOrNull()
         if (entry == null) {
             showMessage(resources.getString(R.string.install_bundled_lkm_missing))
         } else {
-            scope.launch {
-                val file = withContext(Dispatchers.IO) { BundledKernels.extract(context, entry) }
-                if (file == null) {
-                    showMessage(resources.getString(R.string.install_bundled_lkm_failed))
-                } else {
-                    form.lkmSelection.value = LkmSelection.LkmUri(Uri.fromFile(file))
-                    showMessage(resources.getString(R.string.install_bundled_lkm_ready, entry.kmi))
-                }
-            }
+            selectBundledLkm(entry)
         }
     }
 
@@ -782,7 +821,7 @@ internal fun rememberInstallScreenBinding(preselectedKernelUri: Uri?): InstallSc
         displayPartitions = displayPartitions,
         remoteDisplayPartitions = remoteDisplayPartitions,
         installMethodOptions = methodOptions,
-        bundledKernel = bundledKernel,
+        bundledKernels = bundledKernels,
     )
     val actions = installActions(
         form = form,
@@ -792,6 +831,7 @@ internal fun rememberInstallScreenBinding(preselectedKernelUri: Uri?): InstallSc
         anyKernel3 = anyKernel3,
         onBack = dropUnlessResumed { navigator.pop() },
         onUseBundledLkm = useBundledLkm,
+        onSelectBundledLkm = selectBundledLkm,
         install = install,
     )
 

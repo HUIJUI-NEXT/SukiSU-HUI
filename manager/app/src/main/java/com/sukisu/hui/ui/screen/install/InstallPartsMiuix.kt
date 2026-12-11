@@ -301,13 +301,15 @@ private fun MiuixLkmSection(
                     }
                 }
             )
-            // 内置模块：只有 APK 里存在与本机 KMI 匹配的 kernelsu.ko 时才出现。
-            val bundled = state.bundledKernel
-            if (bundled != null) {
+            // 内置模块：assets/kernel 里 8 个 KMI 全部列出，推荐项排第一并标注。
+            state.bundledKernels.forEachIndexed { index, entry ->
                 BasicComponent(
-                    title = stringResource(id = R.string.install_use_bundled_lkm),
-                    summary = bundled.kmi,
-                    onClick = actions.onUseBundledLkm,
+                    title = entry.kmi,
+                    summary = stringResource(
+                        if (index == 0) R.string.install_bundled_lkm_recommended
+                        else R.string.install_bundled_lkm_all
+                    ),
+                    onClick = { actions.onSelectBundledLkm(entry) },
                     startAction = {
                         Icon(
                             MiuixIcons.MoveFile,

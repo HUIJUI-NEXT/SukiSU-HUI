@@ -9,7 +9,8 @@ import com.sukisu.hui.ui.util.LkmSelection
 internal data class InstallUiState(
     val installMethod: InstallMethod?,
     val lkmSelection: LkmSelection,
-    val bundledKernel: BundledKernels.Entry?,
+    /** APK 里内置的全部 ko（android12-5.10 … android17-6.18），推荐项排在最前。 */
+    val bundledKernels: List<BundledKernels.Entry>,
     val partitionSelectionIndex: Int,
     val displayPartitions: List<String>,
     val remotePartitionSelectionIndex: Int,
@@ -35,8 +36,18 @@ internal data class InstallUiState(
     val spoofVersion: String,
 ) {
     val kpmEnabled: Boolean get() = kpmPatchOption.enabled
+
+    /** 已经选好了一个具体的内核模块（本地文件或内置 ko）。 */
+    val hasLkm: Boolean get() = lkmSelection != LkmSelection.KmiNone
+
     val canInstall: Boolean
-        get() = if (installMethod == null) canPatchKpm && kpmEnabled else blockModulesValid
+        get() = when {
+            // 没选安装方式时，有两条独立的路能走：单独打 KPM 补丁，
+            // 或者直接装一个已经选好的 .ko（内置/本地都算）。
+            // 以前这里只认 KPM，选了内置 ko 按钮还是灰的，用户完全点不动。
+            installMethod == null -> (canPatchKpm && kpmEnabled) || hasLkm
+            else -> blockModulesValid
+        }
     val canSelectKpmBoot: Boolean
         get() = kpmEnabled && installMethod !is InstallMethod.HorizonKernel
 }
@@ -49,6 +60,7 @@ internal data class InstallScreenActions(
     val onSelectBootImage: (InstallMethod) -> Unit,
     val onUploadLkm: () -> Unit,
     val onUseBundledLkm: () -> Unit,
+    val onSelectBundledLkm: (BundledKernels.Entry) -> Unit,
     val onClearLkm: () -> Unit,
     val onSelectPartition: (Int) -> Unit,
     val onNext: () -> Unit,

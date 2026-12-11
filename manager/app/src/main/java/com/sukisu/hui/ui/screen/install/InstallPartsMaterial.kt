@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.SdStorage
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -194,21 +195,31 @@ private fun materialSetupItems(
             onClick = actions.onUploadLkm
         )
     }
-    // 内置模块：只有 APK 里存在与本机 KMI 匹配的 kernelsu.ko 时才出现。
-    if (isGki && state.installMethod !is InstallMethod.HorizonKernel) add {
-        val bundled = state.bundledKernel
-        if (bundled != null) {
-            SegmentedListItem(
-                leadingContent = {
-                    IconTile(Icons.Filled.SdStorage, null)
-                },
-                headlineContent = { Text(stringResource(R.string.install_use_bundled_lkm)) },
-                supportingContent = { Text(bundled.kmi) },
-                trailingContent = {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
-                },
-                onClick = actions.onUseBundledLkm
-            )
+    // 内置模块：assets/kernel 里 8 个 KMI 全部列出，推荐项排第一并标注。
+    // 之前只露一个“匹配本机”的，选错 KMI 时用户完全无从下手。
+    if (isGki && state.installMethod !is InstallMethod.HorizonKernel && state.bundledKernels.isNotEmpty()) {
+        state.bundledKernels.forEachIndexed { index, entry ->
+            add {
+                SegmentedListItem(
+                    leadingContent = {
+                        IconTile(
+                            if (index == 0) Icons.Filled.SdStorage else Icons.Filled.Memory,
+                            null,
+                        )
+                    },
+                    headlineContent = { Text(entry.kmi) },
+                    supportingContent = {
+                        Text(
+                            if (index == 0) stringResource(R.string.install_bundled_lkm_recommended)
+                            else stringResource(R.string.install_bundled_lkm_all)
+                        )
+                    },
+                    trailingContent = {
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+                    },
+                    onClick = { actions.onSelectBundledLkm(entry) }
+                )
+            }
         }
     }
 }
