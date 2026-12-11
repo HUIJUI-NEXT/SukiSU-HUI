@@ -25,6 +25,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # versionCode 由 git rev-list --count HEAD 推导（2050000 + commit 数）。
+          # 默认的 fetch-depth: 1 只带一个 commit，算出来永远是 2050001，
+          # 比设备上已装的版本低，装不上去。这里必须拿完整历史。
+          fetch-depth: 0
 
       - name: JDK 21
         uses: actions/setup-java@v4
