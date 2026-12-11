@@ -14,6 +14,10 @@ local.properties
 *.keystore
 signing.properties
 sign.example.properties
+# 例外：固定 debug 签名。它是公开的、只用于 debug，写死在这里是为了让
+# 本地构建和 CI 产出同样的证书 —— KSU 的 .allowlist 按证书授权，
+# 签名一变就要重新 `ksud manager add`。绝不可用于 release。
+!manager/app/keystore/hui-debug.jks
 
 # ---- 密钥与私有配置（绝不入库）----
 manager/ai.properties

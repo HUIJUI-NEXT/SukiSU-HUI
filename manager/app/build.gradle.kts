@@ -90,8 +90,32 @@ val allowMissingKpmTools =
 android {
     namespace = "com.sukisu.hui"
 
+    /**
+     * 固定 debug 签名。
+     *
+     * 默认 AGP 会用 ~/.gradle/debug.keystore，那台机器一个、CI 一个，
+     * 每次构建签名都不同。而 KSU 的 .allowlist 是按**证书**授权的：
+     * 换一次签名就要重新 `ksud manager add`，否则 app 拿不到 root，
+     * 所有 ksud 调用都会失败。
+     *
+     * 这里把 app/keystore/hui-debug.jks 提交进仓库，本地和 CI 都用它，
+     * 签名稳定后装多少次都不用重新授权。
+     *
+     * 这把 key 只给 debug 用，口令和密钥都在仓库里公开，**绝不能用于 release**。
+     * release 构建不绑定任何 signingConfig，仍然由发布流程单独签名。
+     */
+    signingConfigs {
+        create("huiDebug") {
+            storeFile = file("keystore/hui-debug.jks")
+            storePassword = "hui-debug-build"
+            keyAlias = "hui-debug"
+            keyPassword = "hui-debug-build"
+        }
+    }
+
     buildTypes {
         debug {
+            signingConfig = signingConfigs.getByName("huiDebug")
             if (!skipNative) {
                 externalNativeBuild {
                     cmake {
