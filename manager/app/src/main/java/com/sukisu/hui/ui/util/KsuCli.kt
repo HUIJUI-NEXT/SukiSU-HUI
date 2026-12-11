@@ -42,8 +42,20 @@ import java.util.zip.ZipFile
  */
 private const val TAG = "KsuCli"
 
+/**
+ * 调 ksud 时用的可执行路径。
+ *
+ * 完整 native 构建会把 ksud 作为 `libksud.so` 放进 nativeLibraryDir；本地跳过 native 的
+ * 构建里没有它（APK 里确实不存在这个文件），这时必须回落到系统里的 /data/adb/ksud。
+ * 以前这里无条件返回 libksud.so 的路径，于是所有 ksud 调用都是 `.../libksud.so xxx`，
+ * shell 直接 127 command not found —— 装模块的按钮点了只会弹“Error code: 127”。
+ */
 fun getKsuDaemonPath(): String {
-    return ksuApp.applicationInfo.nativeLibraryDir + File.separator + "libksud.so"
+    val bundled = ksuApp.applicationInfo.nativeLibraryDir + File.separator + "libksud.so"
+    if (File(bundled).let { it.isFile && it.canExecute() }) return bundled
+    // 没有内置 ksud 时用系统的那份；它由 KernelSU/LKM 自己安装，路径固定。
+    val system = "/data/adb/ksud"
+    return if (File(system).canExecute()) system else bundled
 }
 
 // Single-quote a value for safe interpolation
