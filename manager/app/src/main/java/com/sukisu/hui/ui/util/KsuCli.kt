@@ -45,17 +45,57 @@ private const val TAG = "KsuCli"
 /**
  * 调 ksud 时用的可执行路径。
  *
- * 完整 native 构建会把 ksud 作为 `libksud.so` 放进 nativeLibraryDir；本地跳过 native 的
- * 构建里没有它（APK 里确实不存在这个文件），这时必须回落到系统里的 /data/adb/ksud。
- * 以前这里无条件返回 libksud.so 的路径，于是所有 ksud 调用都是 `.../libksud.so xxx`，
- * shell 直接 127 command not found —— 装模块的按钮点了只会弹“Error code: 127”。
+ * 这里必须返回**真实可执行的路径**，而不是靠 app 自己判断：`/data/adb` 是 700 root:root，
+ * app 进程（uid 10367）连 `ls /data/adb/ksud` 都是 Permission denied，
+ * `File.canExecute()` 必然 false —— 之前加过这个判断，结果它永远走不到 system 分支，
+ * 继续用不存在的 libksud.so，所有 ksud 调用以 127 结束。
+ *
+ * 现在的做法：第一次调用前在 **root 会话里**探测一次并缓存结果。root 上下文读得到
+ * /data/adb，判断才准确。缓存为空时先返回内置路径，探测完成后自动改正。
  */
-fun getKsuDaemonPath(): String {
+@Volatile
+private var cachedKsudPath: String? = null
+
+private const val BUNDLED_MARK = "hui-ksud-bundled"
+private const val SYSTEM_MARK = "hui-ksud-system"
+
+/** 当前生效的 ksud 路径；探测完成前先给内置路径。 */
+fun getKsuDaemonPath(): String =
+    cachedKsudPath ?: (ksuApp.applicationInfo.nativeLibraryDir + File.separator + "libksud.so")
+
+/**
+ * 在已经建好的 root 会话里判断该用哪个 ksud。
+ *
+ * 关键点：判断必须发生在 su 上下文里。/data/adb 是 700 root:root，app 进程
+ * 连 `ls` 都是 Permission denied，所以 app 侧任何 File 检查都会得出错误结论。
+ */
+private fun detectKsudInRootShell(shell: Shell) {
+    if (cachedKsudPath != null) return
     val bundled = ksuApp.applicationInfo.nativeLibraryDir + File.separator + "libksud.so"
-    if (File(bundled).let { it.isFile && it.canExecute() }) return bundled
-    // 没有内置 ksud 时用系统的那份；它由 KernelSU/LKM 自己安装，路径固定。
-    val system = "/data/adb/ksud"
-    return if (File(system).canExecute()) system else bundled
+    val resolved = runCatching {
+        val out = shell.newJob()
+            .add("[ -x ${shellQuoteOf(bundled)} ] && echo $BUNDLED_MARK")
+            .add("[ -x /data/adb/ksud ] && echo $SYSTEM_MARK")
+            .exec().out
+        val marks = out.map { it.trim() }
+        when {
+            marks.contains(BUNDLED_MARK) -> bundled
+            marks.contains(SYSTEM_MARK) -> "/data/adb/ksud"
+            else -> null
+        }
+    }.getOrNull()
+    if (resolved != null) {
+        cachedKsudPath = resolved
+        Log.i(TAG, "ksud resolved in root shell: $resolved")
+    } else {
+        Log.w(TAG, "ksud not found in root shell (bundled=$bundled, system=/data/adb/ksud)")
+    }
+}
+
+private fun shellQuoteOf(value: String): String = "\"" + value.replace("\"", "\\\"") + "\""
+
+fun invalidateKsudPath() {
+    cachedKsudPath = null
 }
 
 // Single-quote a value for safe interpolation
@@ -103,20 +143,26 @@ fun createRootShell(globalMnt: Boolean = false): Shell {
     // libksud.so 只有 kmi/native 全量构建才会产出；本机构建（-Phui.skipNative=true）
     // 里没有它，直接走 su 分支。否则 libsu 会先抛一次 NoShellException 再回退，
     // 白白多起一个进程，日志里还会留一条误导性的 "ksu failed"。
-    val daemonPath = getKsuDaemonPath()
-    if (!File(daemonPath).let { it.isFile && it.canExecute() }) {
-        return try {
+    //
+    // 注意这里只判断**内置**那份（app 自己的私有目录，读得到）。系统 /data/adb/ksud
+    // 对 app 是 Permission denied，不能在这一层判断，交给 detectKsudInRootShell()。
+    val bundledPath = ksuApp.applicationInfo.nativeLibraryDir + File.separator + "libksud.so"
+    val hasBundled = File(bundledPath).let { it.isFile && it.canExecute() }
+    if (!hasBundled) {
+        val shell = try {
             if (globalMnt) builder.build("su", "-mm") else builder.build("su")
         } catch (e: Throwable) {
             Log.e(TAG, "su failed: ", e)
             builder.build("sh")
         }
+        detectKsudInRootShell(shell)
+        return shell
     }
     return try {
         if (globalMnt) {
-            builder.build(daemonPath, "debug", "su", "-g")
+            builder.build(bundledPath, "debug", "su", "-g")
         } else {
-            builder.build(daemonPath, "debug", "su")
+            builder.build(bundledPath, "debug", "su")
         }
     } catch (e: Throwable) {
         Log.w(TAG, "ksu failed: ", e)
