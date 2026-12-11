@@ -110,6 +110,8 @@ android {
             storePassword = "hui-debug-build"
             keyAlias = "hui-debug"
             keyPassword = "hui-debug-build"
+            enableV1Signing = true
+            enableV2Signing = true
         }
     }
 

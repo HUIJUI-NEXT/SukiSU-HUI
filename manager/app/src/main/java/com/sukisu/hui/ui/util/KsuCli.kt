@@ -83,15 +83,15 @@ private fun detectKsudInRootShell(shell: Shell) {
     if (cachedKsudPath != null) return
     val bundled = ksuApp.applicationInfo.nativeLibraryDir + File.separator + "libksud.so"
     val resolved = runCatching {
-        // 一条命令同时给出两个答案，输出形如 "1 0" / "0 1" / "0 0"。
+        // 一条命令同时给出两个答案，输出两行：第一行内置那份、第二行系统那份。
         // 每行都以 echo 结尾保证退出码 0 —— libsu 的 fastCmd 把非零当失败，
         // 之前用 `[ -x X ] && echo Y` 在条件不成立时整行返回 1，
-        // 探测结果永远是空，日志才一直报 "ksud not found"。
-        val script = "if [ -x ${shellQuoteOf(bundled)} ]; then echo 1; else echo 0; fi; " +
+        // 输出也就只剩一行，flags.size < 2 被判成 null。
+        val script = "if [ -x ${shellQuoteOf(bundled)} ]; then echo 1; else echo 0; fi\n" +
             "if [ -x /data/adb/ksud ]; then echo 1; else echo 0; fi"
         val out = ShellUtils.fastCmd(shell, script)
-        Log.d(TAG, "ksud probe raw='$out' isRoot=${shell.isRoot}")
         val flags = out.lineSequence().map { it.trim() }.filter { it == "0" || it == "1" }.toList()
+        Log.d(TAG, "ksud probe raw='$out' flags=$flags isRoot=${shell.isRoot}")
         when {
             flags.size < 2 -> null
             flags[0] == "1" -> bundled
