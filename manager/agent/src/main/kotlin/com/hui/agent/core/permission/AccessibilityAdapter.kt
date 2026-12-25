@@ -20,7 +20,6 @@ interface AccessibilityGateway {
     fun openApp(packageName: String): Boolean
     fun lastError(): String?
 }
-
 class NoAccessibilityGateway(private val reason: String = "无障碍服务未开启") : AccessibilityGateway {
     override fun isConnected() = false
     override fun readUiState(maxNodes: Int): String = error(reason)
@@ -105,44 +104,3 @@ class AccessibilityAdapter(private val gateway: AccessibilityGateway = NoAccessi
     }
 }
 
-/** Optional root enhancement: DISABLED by default, never a startup precondition. */
-class RootEnhancement(
-    private val probe: () -> Boolean = { defaultProbe() },
-    private val onAudit: (String, Map<String, Any?>) -> Unit = { _, _ -> },
-) {
-    @Volatile private var enabled = false
-
-    fun isAvailable(): Boolean = try { probe() } catch (e: Exception) { false }
-    fun isEnabled(): Boolean = enabled
-
-    fun setEnabled(userExplicit: Boolean): Boolean {
-        if (userExplicit && !isAvailable()) { enabled = false; return false }
-        enabled = userExplicit
-        onAudit("RootEnhancementToggled", mapOf("enabled" to enabled))
-        return true
-    }
-
-    fun registerTools(router: ToolRouter, executor: ShellExecutor) {
-        if (!enabled) return
-        router.register(
-            ToolRouter.spec(
-                name = "root_shell",
-                description = "Root 增强命令（默认关闭，仅用户显式开启后可用）",
-                sideEffect = SideEffect.IRREVERSIBLE,
-                requiresConfirmation = true,
-                schema = """{"type":"object","properties":{"command":{"type":"string","maxLength":2000},"reason":{"type":"string","maxLength":500}},"required":["command","reason"],"additionalProperties":false}""",
-            ),
-            timeoutMs = 60_000,
-        ) { args, _ ->
-            val cmd = args["command"]?.jsonPrimitive?.contentOrNull ?: return@register ToolResult("", false, "", error = "empty command")
-            val out = executor.exec("su -c ${shellQuote(cmd)}", 55_000)
-            ToolResult("", out.ok, out.text(), error = if (out.ok) null else (out.stderr.ifBlank { "root command failed (exit ${out.exitCode})" }))
-        }
-    }
-
-    private fun shellQuote(s: String) = "'" + s.replace("'", "'\\''") + "'"
-
-    companion object {
-        fun defaultProbe(): Boolean = listOf("/system/bin/su", "/system/xbin/su", "/sbin/su", "/su/bin/su").any { java.io.File(it).exists() }
-    }
-}

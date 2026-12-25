@@ -19,8 +19,6 @@ import kotlinx.coroutines.withTimeoutOrNull
 data class PermissionUiState(
     val matrix: CapabilityMatrix? = null,
     val steps: List<SetupStep> = emptyList(),
-    val rootAvailable: Boolean = false,
-    val rootEnabled: Boolean = false,
     val shizukuVersion: String = "n/a",
     val loading: Boolean = true,
     val message: String? = null,
@@ -56,8 +54,6 @@ class PermissionViewModel(private val container: AppContainer) : ViewModel() {
             } else {
                 _state.value = PermissionUiState(
                     matrix = data.first, steps = data.second,
-                    rootAvailable = container.rootEnhancement.isAvailable(),
-                    rootEnabled = container.rootEnhancement.isEnabled(),
                     shizukuVersion = data.third, loading = false,
                 )
             }
@@ -90,17 +86,6 @@ class PermissionViewModel(private val container: AppContainer) : ViewModel() {
         val intent = android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
             .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { ctx.startActivity(intent) }.onFailure { _state.update { s -> s.copy(message = "无法打开开发者选项：${it.message}") } }
-    }
-
-    fun setRootEnabled(enabled: Boolean) {
-        if (enabled && !container.rootEnhancement.isAvailable()) {
-            _state.update { it.copy(message = "未检测到 su，无法开启 Root 增强") }
-            return
-        }
-        val ok = container.rootEnhancement.setEnabled(enabled)
-        container.permissionSetup.recordRootToggle(ok && enabled)
-        if (!ok) _state.update { it.copy(message = "Root 增强开启失败：未检测到可用的 su") }
-        refresh()
     }
 
     fun automate(stepId: String, confirm: suspend (String, String) -> Boolean, onResult: (Boolean) -> Unit = {}) {

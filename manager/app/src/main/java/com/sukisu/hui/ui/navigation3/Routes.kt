@@ -177,11 +177,6 @@ sealed interface Route : NavKey, Parcelable {
     @Serializable
     data object DynamicManagers : Route
 
-    /** HUI root acquisition: capability probe, one-tap acquire, temporary-root leases. */
-    @Parcelize
-    @Serializable
-    data object RootAcquisition : Route
-
     /** HUI hot install + tiered restart. */
     @Parcelize
     @Serializable

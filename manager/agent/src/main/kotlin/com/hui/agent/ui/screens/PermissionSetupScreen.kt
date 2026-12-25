@@ -29,14 +29,13 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 fun PermissionSetupScreen(vm: PermissionViewModel, activity: android.app.Activity, onBack: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     val sem = LocalHuiSemanticColors.current
-    var rootConfirm by remember { mutableStateOf(false) }
 
     LifecycleResumeEffect(vm) { vm.refresh(); onPauseOrDispose { } }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(HuiSpacing.md), verticalArrangement = Arrangement.spacedBy(HuiSpacing.sm)) {
         HuiScreenHeader(
             title = "权限与初始化",
-            subtitle = "Shizuku 主执行 · 无障碍薄适配 · Root 可选增强",
+            subtitle = "Shizuku 主执行 · 无障碍薄适配 · 无 Root 依赖",
             onBack = onBack,
             trailing = {
                 TextButton(onClick = { vm.refresh() }, modifier = Modifier.heightIn(min = HuiSpacing.target)) { Text("检测") }
@@ -55,7 +54,6 @@ fun PermissionSetupScreen(vm: PermissionViewModel, activity: android.app.Activit
                     Row(Modifier.fillMaxWidth().horizontalScrollIfNeededP(), horizontalArrangement = Arrangement.spacedBy(HuiSpacing.xs)) {
                         HuiBadge("Shizuku: ${matrix.shizukuStatus}", if (matrix.shizukuStatus == "AUTHORIZED") sem.success else sem.blocked)
                         HuiBadge(if (matrix.accessibilityConnected) "无障碍已连接" else "无障碍未开启", if (matrix.accessibilityConnected) sem.success else sem.readOnly)
-                        HuiBadge(if (matrix.rootAvailable) "检测到 su（可选）" else "无 Root（主路径）", sem.readOnly)
                     }
                     for (c in matrix.available) HuiBadge(c.name, sem.success)
                     for (d in matrix.degradations) Text("• $d", style = MaterialTheme.typography.bodySmall, color = sem.blocked.content)
@@ -105,29 +103,9 @@ fun PermissionSetupScreen(vm: PermissionViewModel, activity: android.app.Activit
             }
         }
 
-        HuiNeuCard(Modifier.fillMaxWidth(), shape = HuiShapes.card) {
-            Column(Modifier.padding(HuiSpacing.sm).huiCardCurveWash(), verticalArrangement = Arrangement.spacedBy(HuiSpacing.xs)) {
-                Text("Root 增强（可选，默认关闭）", style = MaterialTheme.typography.titleSmall)
-                Text("开启后额外注册 root_shell 工具（irreversible，需二次滑动确认）。Root 不是启动前提，关闭状态下所有编码任务照常由 Shizuku 主路径完成。", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (state.rootAvailable) "检测到 su" else "未检测到 su", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                    NeumorphicSwitch(checked = state.rootEnabled, onCheckedChange = { if (it) rootConfirm = true else vm.setRootEnabled(false) }, modifier = Modifier.heightIn(min = HuiSpacing.target))
-                }
-            }
-        }
         Spacer(Modifier.height(HuiSpacing.lg))
     }
 
-    if (rootConfirm) {
-        AlertDialog(
-            onDismissRequest = { rootConfirm = false },
-            shape = HuiShapes.dialog,
-            title = { Text("开启 Root 增强？") },
-            text = { Text("这会注册一个不可逆的 root_shell 工具。每次调用都需要二次滑动确认并记录审计日志。") },
-            confirmButton = { Button(onClick = { vm.setRootEnabled(true); rootConfirm = false }, modifier = Modifier.heightIn(min = HuiSpacing.target)) { Text("确认开启") } },
-            dismissButton = { TextButton(onClick = { rootConfirm = false }, modifier = Modifier.heightIn(min = HuiSpacing.target)) { Text("取消") } },
-        )
-    }
 }
 
 @Composable

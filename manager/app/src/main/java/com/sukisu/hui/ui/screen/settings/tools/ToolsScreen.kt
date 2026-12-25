@@ -103,9 +103,6 @@ fun ToolsScreen() {
         onOpenKernelModules = {
             navigator.push(Route.KernelModules)
         },
-        onOpenRootAcquisition = {
-            navigator.push(Route.RootAcquisition)
-        },
         onOpenHotOps = {
             navigator.push(Route.HotOps)
         },

@@ -30,7 +30,6 @@ import com.sukisu.hui.design.tokens.HuiRadius
  */
 @Composable
 fun HuiHotToolsSection(
-    onOpenRootAcquisition: () -> Unit,
     onOpenHotOps: () -> Unit,
     onOpenOperationTasks: () -> Unit = {},
     onOpenThemeGallery: () -> Unit = {},
@@ -43,12 +42,6 @@ fun HuiHotToolsSection(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column {
-            ToolRow(
-                title = stringResource(R.string.hui_tools_root_title),
-                subtitle = stringResource(R.string.hui_tools_root_sub),
-                onClick = onOpenRootAcquisition,
-            )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             ToolRow(
                 title = stringResource(R.string.hui_tools_hotops_title),
                 subtitle = stringResource(R.string.hui_tools_hotops_sub),

@@ -38,25 +38,26 @@ class MainPagerState(
     private var navJob: Job? = null
 
     fun animateToPage(targetIndex: Int) {
-        if (targetIndex == selectedPage) return
+        val safeTarget = targetIndex.coerceIn(0, pagerState.pageCount - 1)
+        if (safeTarget == selectedPage) return
 
         navJob?.cancel()
 
-        selectedPage = targetIndex
+        selectedPage = safeTarget
         isNavigating = true
 
         navJob = coroutineScope.launch {
             val myJob = coroutineContext.job
             try {
                 if (animatePageChanges) {
-                    pagerState.springAnimateToPage(targetIndex)
+                    pagerState.springAnimateToPage(safeTarget)
                 } else {
-                    pagerState.scrollToPage(targetIndex)
+                    pagerState.scrollToPage(safeTarget)
                 }
             } finally {
                 if (navJob == myJob) {
                     isNavigating = false
-                    if (pagerState.currentPage != targetIndex) {
+                    if (pagerState.currentPage != safeTarget) {
                         selectedPage = pagerState.currentPage
                     }
                 }

@@ -128,7 +128,6 @@ import com.sukisu.hui.ui.screen.module.ModulePager
 import com.sukisu.hui.ui.screen.modulerepo.ModuleRepoDetailScreen
 import com.sukisu.hui.ui.screen.modulerepo.ModuleRepoScreen
 import com.sukisu.hui.ui.screen.scriptrun.ScriptRunScreen
-import com.sukisu.hui.ui.screen.rootx.RootAcquisitionScreen
 import com.sukisu.hui.ui.screen.hotops.HotOpsScreen
 import com.sukisu.hui.ui.screen.harden.HiddenSurfaceScreen
 import com.sukisu.hui.ui.screen.lsposed.LsposedScreen
@@ -524,12 +523,9 @@ private fun ActivityNavHost(
         entry<Route.UmountManager>(swipeDismiss = swipeDismiss) { UmountManagerScreen() }
         entry<Route.KernelModules>(swipeDismiss = swipeDismiss) { KernelModulesScreen() }
         entry<Route.DynamicManagers>(swipeDismiss = swipeDismiss) { DynamicManagersScreen() }
-        entry<Route.RootAcquisition>(swipeDismiss = swipeDismiss) { RootAcquisitionScreen() }
         entry<Route.HotOps>(swipeDismiss = swipeDismiss) { HotOpsScreen() }
         entry<Route.OperationTasks>(swipeDismiss = swipeDismiss) { OperationTasksScreen() }
         entry<Route.HiddenSurface>(swipeDismiss = swipeDismiss) { HiddenSurfaceScreen() }
-        entry<Route.Lsposed>(swipeDismiss = swipeDismiss) { LsposedScreen() }
-        entry<Route.EnvironmentDetect>(swipeDismiss = swipeDismiss) { EnvironmentDetectScreen() }
         entry<Route.Lsposed>(swipeDismiss = swipeDismiss) { LsposedScreen() }
         entry<Route.EnvironmentDetect>(swipeDismiss = swipeDismiss) { EnvironmentDetectScreen() }
         entry<Route.ThemeGallery>(swipeDismiss = swipeDismiss) { ThemeGalleryScreen() }

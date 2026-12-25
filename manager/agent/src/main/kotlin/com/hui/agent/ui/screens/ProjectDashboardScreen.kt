@@ -296,12 +296,8 @@ private fun HuiManagerBridgeCard(
     onOpen: (HuiManagerDestination) -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
-    val status = if (snapshot.rootAvailable) "Root 已就绪" else "Root 未就绪"
     val detail = buildList {
-        add(status)
-        snapshot.kernelVersion?.takeIf { it.isNotBlank() }?.let { add("内核 $it") }
-        add("模块 ${snapshot.moduleCount}")
-        add("超级用户 ${snapshot.superuserCount}")
+        snapshot.platformVersion?.takeIf { it.isNotBlank() }?.let { add("系统 $it") }
     }.joinToString("  ·  ")
     Surface(
         color = c.primaryContainer.copy(alpha = .52f),
@@ -318,7 +314,6 @@ private fun HuiManagerBridgeCard(
                 TextButton(onClick = { onOpen(HuiManagerDestination.ENVIRONMENT_DETECT) }) { Text("诊断") }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                ManagerBridgeAction("Root", HuiManagerDestination.ROOT_ACQUISITION, onOpen, Modifier.weight(1f))
                 ManagerBridgeAction("模块", HuiManagerDestination.MODULES, onOpen, Modifier.weight(1f))
                 ManagerBridgeAction("扩展", HuiManagerDestination.SUSFS, onOpen, Modifier.weight(1f))
             }

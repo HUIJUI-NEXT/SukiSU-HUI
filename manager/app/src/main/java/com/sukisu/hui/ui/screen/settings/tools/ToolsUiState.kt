@@ -15,7 +15,6 @@ data class ToolsActions(
     val onBackupAllowlist: () -> Unit = {},
     val onRestoreAllowlist: () -> Unit = {},
     val onOpenKernelModules: () -> Unit = {},
-    val onOpenRootAcquisition: () -> Unit = {},
     val onOpenHotOps: () -> Unit = {},
     val onOpenOperationTasks: () -> Unit = {},
     val onOpenThemeGallery: () -> Unit = {},

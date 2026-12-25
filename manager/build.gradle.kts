@@ -53,12 +53,12 @@ fun getGitDescribe(): String {
 }
 
 fun getVersionCode(): Int {
-    // major*1000000 + minor*10000 + patch*100 + commitCount(0..99)
+    // Keep builds installable over the first 3.0.0rel package produced with the no-git fallback.
     val commitCount = getGitCommitCount().coerceIn(0, 99)
     val major = 3
     val minor = 0
     val patch = 0
-    return major * 1_000_000 + minor * 10_000 + patch * 100 + commitCount
+    return major * 1_000_000 + minor * 10_000 + patch * 100 + commitCount + 1
 }
 
 fun getVersionName(): String {

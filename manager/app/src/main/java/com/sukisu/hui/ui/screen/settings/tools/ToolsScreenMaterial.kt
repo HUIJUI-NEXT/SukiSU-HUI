@@ -76,7 +76,6 @@ fun ToolsMaterial(
                     )
 
                     HuiHotToolsSection(
-                        onOpenRootAcquisition = actions.onOpenRootAcquisition,
                         onOpenHotOps = actions.onOpenHotOps,
                         onOpenOperationTasks = actions.onOpenOperationTasks,
                         onOpenThemeGallery = actions.onOpenThemeGallery,

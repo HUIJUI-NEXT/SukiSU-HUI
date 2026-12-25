@@ -37,7 +37,7 @@ val MoreCatalog: List<MoreSection> = listOf(
     MoreSection(
         "设置与权限", listOf(
             MoreEntry("settings", "设置", HuiGlyphKey.Settings, "外观、权限与运行环境", isTopLevel = true),
-            MoreEntry("permissions", "权限与初始化", HuiGlyphKey.Shield, "Shizuku · 无障碍 · Root 增强"),
+            MoreEntry("permissions", "权限与初始化", HuiGlyphKey.Shield, "Shizuku · 无障碍 · 无 Root 依赖"),
             MoreEntry("appperms", "权限管理", HuiGlyphKey.Shield, "哪些权限还没开 · 一键申请"),
             MoreEntry("audit", "审计日志", HuiGlyphKey.Details, "模型路由、工具调用与确认记录"),
             MoreEntry("about", "关于", HuiGlyphKey.Details, "HUI Agent 简介 · 赞助入口"),

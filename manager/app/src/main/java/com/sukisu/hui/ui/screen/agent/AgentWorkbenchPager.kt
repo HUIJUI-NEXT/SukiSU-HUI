@@ -1,5 +1,6 @@
 package com.sukisu.hui.ui.screen.agent
 
+import android.os.Build
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -25,9 +26,6 @@ import com.hui.agent.HuiManagerSnapshot
 import com.hui.agent.HuiAgentEmbedded
 import com.hui.agent.core.agent.ConfirmationDecision
 import com.hui.agent.core.model.protocol.SideEffect
-import com.sukisu.hui.Natives
-import com.sukisu.hui.core.capability.CapabilityState
-import com.sukisu.hui.core.capability.DeviceCapabilityCenter
 import com.sukisu.hui.hotops.TaskCenterRegistry
 import com.sukisu.hui.hotops.TaskKind
 import com.sukisu.hui.hotops.TaskRisk
@@ -35,12 +33,10 @@ import com.sukisu.hui.ui.component.bottombar.BottomBarDestination
 import com.sukisu.hui.ui.LocalMainPagerState
 import com.sukisu.hui.ui.navigation3.LocalNavigator
 import com.sukisu.hui.ui.navigation3.Route
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -63,7 +59,6 @@ fun AgentWorkbenchPager(bottomInnerPadding: Dp, isCurrentPage: Boolean) {
                     HuiManagerDestination.SETTINGS -> pager.animateToPage(BottomBarDestination.Setting.ordinal)
                     HuiManagerDestination.AI -> pager.animateToPage(BottomBarDestination.Assistant.ordinal)
                     HuiManagerDestination.AGENT -> pager.animateToPage(BottomBarDestination.Agent.ordinal)
-                    HuiManagerDestination.ROOT_ACQUISITION -> navigator.push(Route.RootAcquisition)
                     HuiManagerDestination.HOT_OPS -> navigator.push(Route.HotOps)
                     HuiManagerDestination.KPM -> navigator.push(Route.Kpm)
                     HuiManagerDestination.SUSFS -> navigator.push(Route.SuSFS())
@@ -176,25 +171,12 @@ private class HuiManagerBridgeImpl(
     }
 
     suspend fun refresh() {
-        val next = withContext(Dispatchers.IO) {
-            val capabilities = DeviceCapabilityCenter.collect(context)
-            fun ready(id: String): Boolean = capabilities.item(id)?.state.let {
-                it == CapabilityState.AVAILABLE || it == CapabilityState.DEGRADED
-            }
-            val moduleValue = capabilities.item(DeviceCapabilityCenter.MODULES)?.value.orEmpty()
-            val moduleCount = Regex("\\d+").find(moduleValue)?.value?.toIntOrNull() ?: 0
-            HuiManagerSnapshot(
-                rootAvailable = capabilities.item(DeviceCapabilityCenter.ROOT)?.state == CapabilityState.AVAILABLE,
-                kernelVersion = capabilities.item(DeviceCapabilityCenter.KMI)?.value,
-                moduleCount = moduleCount,
-                superuserCount = runCatching { Natives.getSuperuserCount() }.getOrDefault(0),
-                susfsAvailable = ready(DeviceCapabilityCenter.SUSFS),
-                kpmAvailable = ready(DeviceCapabilityCenter.KPM),
-                refreshedAtMs = System.currentTimeMillis(),
-            )
-        }
+        val next = HuiManagerSnapshot(
+            platformVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+            refreshedAtMs = System.currentTimeMillis(),
+        )
         state.value = next
-        audit("AgentManagerSnapshotRefreshed", mapOf("root" to next.rootAvailable.toString()))
+        audit("AgentManagerSnapshotRefreshed", mapOf("connected" to "true"))
     }
 
     override fun open(destination: HuiManagerDestination) {

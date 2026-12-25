@@ -92,10 +92,7 @@ class AppContainer(
 
     val shizukuService: ShizukuService by lazy { AndroidShizukuService(app) }
     val accessibilityAdapter by lazy { AccessibilityAdapter(HuiAccessibilityGateway) }
-    val rootEnhancement by lazy {
-        RootEnhancement(onAudit = { type, fields -> auditStore.audit(type, fields) })
-    }
-    val permissionCapability by lazy { PermissionCapability(shizukuService, accessibilityAdapter, rootEnhancement) }
+    val permissionCapability by lazy { PermissionCapability(shizukuService, accessibilityAdapter) }
     val permissionSetup by lazy {
         PermissionSetupController(
             shizuku = shizukuService,

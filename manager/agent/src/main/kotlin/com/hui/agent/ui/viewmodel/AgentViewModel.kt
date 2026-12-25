@@ -1190,7 +1190,6 @@ class AgentViewModel(private val container: AppContainer) : ViewModel(), Confirm
         val workspaceTools = WorkspaceTools(files, git, terminal, container.testRunner, preview, memory)
         workspaceTools.register(router)
         if (container.accessibilityAdapter.isConnected()) container.accessibilityAdapter.register(router)
-        if (container.rootEnhancement.isEnabled()) container.rootEnhancement.registerTools(router, container.shizukuService.executor)
         MediaTools(container.mediaManager(root), container.mediaStore, root).register(router)
         EnvTools(container.envForge) { profile -> container.envManifest(profile) }.register(router)
         HindsightTools(hindsight).register(router)

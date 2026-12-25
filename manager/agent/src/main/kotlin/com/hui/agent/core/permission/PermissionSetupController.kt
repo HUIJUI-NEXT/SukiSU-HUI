@@ -112,10 +112,5 @@ class PermissionSetupController(
         return true
     }
 
-    /** Record that the user explicitly enabled or disabled root enhancement. */
-    fun recordRootToggle(enabled: Boolean) {
-        audit?.audit("RootEnhancementToggle", mapOf("enabled" to enabled))
-    }
-
     fun capabilityMatrix(): CapabilityMatrix = capability.matrix()
 }

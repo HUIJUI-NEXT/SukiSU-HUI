@@ -6,19 +6,14 @@ import kotlinx.coroutines.flow.StateFlow
 
 /** Narrow, read-mostly bridge exposed by HUI when Agent is embedded. */
 data class HuiManagerSnapshot(
-    val rootAvailable: Boolean = false,
-    val kernelVersion: String? = null,
-    val moduleCount: Int = 0,
-    val superuserCount: Int = 0,
-    val susfsAvailable: Boolean = false,
-    val kpmAvailable: Boolean = false,
+    val platformVersion: String? = null,
     val agentEmbedded: Boolean = true,
     val refreshedAtMs: Long = 0L,
 )
 
 enum class HuiManagerDestination {
     HOME, SUPERUSER, MODULES, SETTINGS, AI, AGENT,
-    ROOT_ACQUISITION, HOT_OPS, KPM, SUSFS, ENVIRONMENT_DETECT, HIDDEN_SURFACE,
+    HOT_OPS, KPM, SUSFS, ENVIRONMENT_DETECT, HIDDEN_SURFACE,
 }
 
 /** Deliberately excludes raw tool arguments; only a bounded summary reaches the host UI. */

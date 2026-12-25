@@ -51,13 +51,11 @@ class LocalShellExecutor(private val enabled: Boolean = true) : ShellExecutor {
 }
 
 /** Unified capability probe used by ToolRouter registration and the PermissionSetupScreen. */
-enum class Capability { SHELL_EXEC, PTY, WORKSPACE_FS, UI_AUTOMATION, ROOT_SHELL }
+enum class Capability { SHELL_EXEC, PTY, WORKSPACE_FS, UI_AUTOMATION }
 
 data class CapabilityMatrix(
     val shizukuStatus: String,
     val accessibilityConnected: Boolean,
-    val rootAvailable: Boolean,
-    val rootEnabled: Boolean,
     val available: Set<Capability>,
     val degradations: List<String>,
 ) {
@@ -67,7 +65,6 @@ data class CapabilityMatrix(
 class PermissionCapability(
     private val shizuku: ShizukuService,
     private val accessibility: AccessibilityAdapter,
-    private val root: RootEnhancement,
 ) {
     fun matrix(): CapabilityMatrix {
         val status = shizuku.refresh()
@@ -76,7 +73,6 @@ class PermissionCapability(
         val available = buildSet {
             if (sh) { add(Capability.SHELL_EXEC); add(Capability.PTY); add(Capability.WORKSPACE_FS) }
             if (acc) add(Capability.UI_AUTOMATION)
-            if (root.isEnabled() && root.isAvailable()) add(Capability.ROOT_SHELL)
         }
         val deg = ArrayList<String>()
         when (status) {
@@ -87,14 +83,12 @@ class PermissionCapability(
             ShizukuStatus.AUTHORIZED -> Unit
         }
         if (!acc) deg += "无障碍服务未开启，Android UI 自动化不可用（编码任务不受影响）"
-        if (!root.isEnabled()) deg += "Root 增强未开启（可选，不影响无 Root 主路径）"
-        return CapabilityMatrix(status.name, acc, root.isAvailable(), root.isEnabled(), available, deg)
+        return CapabilityMatrix(status.name, acc, available, deg)
     }
 
     /** Register the unified tool surface that the current capability level actually allows. */
     fun registerAvailableTools(router: ToolRouter, shared: (ToolRouter) -> Unit) {
         shared(router)
         if (accessibility.isConnected()) accessibility.register(router)
-        if (root.isEnabled() && root.isAvailable()) root.registerTools(router, shizuku.executor)
     }
 }
