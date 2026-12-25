@@ -54,20 +54,18 @@ fun getGitDescribe(): String {
 
 fun getVersionCode(): Int {
     // major*1000000 + minor*10000 + patch*100 + commitCount(0..99)
-    // 之前的 major*10000 + commitCount 在没有 git 时恒为 20000，
-    // 导致任何要求更高管理器版本的主题包都被判定为“需要更新管理器”。
     val commitCount = getGitCommitCount().coerceIn(0, 99)
-    val major = 2
-    val minor = 5
+    val major = 3
+    val minor = 0
     val patch = 0
     return major * 1_000_000 + minor * 10_000 + patch * 100 + commitCount
 }
 
 fun getVersionName(): String {
     // HUI 的主版本独立于上游 Nova 的编号：同一版本号不能对应两种不同代码。
-    // 没有 git 时（源码包/本机构建）落到固定值，而不是 "dev"。
+    // 没有 git 时（源码包/本机构建）落到当前 HUI 版本，而不是 "dev"。
     val described = getGitDescribe()
-    return if (described == "dev" || described.isBlank()) "2.5.0" else described.removePrefix("v")
+    return if (described == "dev" || described.isBlank()) "3.0.0rel" else described.removePrefix("v")
 }
 /**
  * 移植模块（ZipFileSystem / Terracotta / FCL）在各自 build 脚本里声明 buildToolsVersion，

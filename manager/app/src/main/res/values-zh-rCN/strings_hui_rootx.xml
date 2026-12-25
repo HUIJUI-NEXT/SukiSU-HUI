@@ -190,6 +190,7 @@
     <string name="hui_link_source">源码仓库</string>
     <string name="hui_link_source_summary">问题反馈与拉取请求</string>
     <string name="hui_h123_title">H123</string>
+    <string name="hui_agent_title">HUI Agent</string>
     <string name="hui_h123_ready">Root 已就绪</string>
     <string name="hui_h123_limited">受限模式</string>
     <string name="hui_h123_summary">可以问设备状态、找模块、装模块、改隐藏配置。改动系统的操作都会先等你确认。</string>

@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,9 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sukisu.hui.R
 import com.sukisu.hui.data.game.GameLauncher
-import com.sukisu.hui.design.style.LocalHuiVisualStyle
-import com.sukisu.hui.design.style.cornerSize
-import com.sukisu.hui.design.style.tokens
 import com.sukisu.hui.design.tokens.HuiRadius
 import com.sukisu.hui.design.tokens.HuiSpacing
 
@@ -72,26 +68,20 @@ internal fun GameLauncherCard(modifier: Modifier = Modifier) {
 
     val accent = Color(0xFF7BE495)
     val accentAlt = Color(0xFF4C8DFF)
-    val shape = RoundedCornerShape(
-        LocalHuiVisualStyle.current.tokens().cornerSize(HuiRadius.card),
-    )
-
-    Surface(
+    HomeCardSurface(
         onClick = {
-            if (switching) return@Surface
-            if (state.installed) {
+            if (!switching && state.installed) {
                 // 两套框架各自独立进程：HUI 是启动方，HCL 以自己的任务栈打开，
                 // 从 HCL 按返回会直接回到这里，不需要额外做“返回”逻辑。
                 switching = true
                 val ok = GameLauncher.launch(context)
                 if (!ok) switching = false
-            } else {
+            } else if (!switching) {
                 GameLauncher.openDownload(context)
             }
         },
         modifier = modifier.fillMaxWidth(),
-        shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        contentDescription = "Minecraft",
     ) {
         Box(
             Modifier

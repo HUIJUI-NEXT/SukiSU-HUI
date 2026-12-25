@@ -85,6 +85,7 @@ enum class CustomTextKey(
     PAGE_MODULES("page.modules", R.string.module, R.string.module, CustomTextGroup.PAGE_MAIN),
     PAGE_SETTINGS("page.settings", R.string.settings, R.string.settings, CustomTextGroup.PAGE_MAIN),
     PAGE_ASSISTANT("page.h123", R.string.hui_h123_title, R.string.hui_h123_title, CustomTextGroup.PAGE_MAIN),
+    PAGE_AGENT("page.agent", R.string.hui_agent_title, R.string.hui_agent_title, CustomTextGroup.PAGE_MAIN),
 
     // 功能與設定頁面抬頭 (排除偽裝與隱藏)
     PAGE_APPEARANCE("page.appearance", R.string.settings_theme, R.string.settings_theme, CustomTextGroup.PAGE_FEATURE),

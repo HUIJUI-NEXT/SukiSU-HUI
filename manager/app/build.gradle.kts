@@ -77,6 +77,31 @@ val baseCppFlags = baseCFlags + "-fno-rtti"
  * so this is a development-only switch, never a release one.
  */
 val skipNative = providers.gradleProperty("hui.skipNative").orNull?.toBoolean() ?: false
+val releaseTaskRequested = gradle.startParameter.taskNames.any { taskName ->
+    taskName.substringAfterLast(':').contains("release", ignoreCase = true)
+}
+if (skipNative && releaseTaskRequested) {
+    throw GradleException("Release variants must include native libraries; remove -Phui.skipNative=true")
+}
+if (releaseTaskRequested) {
+    val requiredReleaseSigningProperties = listOf(
+        "KEYSTORE_FILE",
+        "KEYSTORE_PASSWORD",
+        "KEY_ALIAS",
+        "KEY_PASSWORD",
+    )
+    val missingReleaseSigningProperties = requiredReleaseSigningProperties.filterNot { project.hasProperty(it) }
+    if (missingReleaseSigningProperties.isNotEmpty()) {
+        throw GradleException(
+            "Formal Release requires signing properties: ${missingReleaseSigningProperties.joinToString()}. " +
+                "Configure the HUI_RELEASE_* GitHub secrets or pass the corresponding ORG_GRADLE_PROJECT_* values.",
+        )
+    }
+    val releaseKeystore = project.property("KEYSTORE_FILE").toString()
+    if (!file(releaseKeystore).isFile) {
+        throw GradleException("Formal Release keystore does not exist: $releaseKeystore")
+    }
+}
 
 /**
  * KPM tools come from GitHub and a self-hosted mirror. Both are unreachable from some networks,
@@ -359,6 +384,7 @@ dependencies {
     implementation(libs.shizuku.provider)
 
     implementation(project(":core:designsystem"))
+    implementation(project(":agent"))
 
     implementation(libs.miuix.ui)
     implementation(libs.miuix.icons)

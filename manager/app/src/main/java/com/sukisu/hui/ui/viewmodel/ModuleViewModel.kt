@@ -39,6 +39,9 @@ import com.sukisu.hui.data.repository.ModuleRepositoryImpl
 import com.sukisu.hui.data.repository.SettingsRepository
 import com.sukisu.hui.data.repository.SettingsRepositoryImpl
 import com.sukisu.hui.ksuApp
+import com.sukisu.hui.hotops.TaskCenterRegistry
+import com.sukisu.hui.hotops.TaskKind
+import com.sukisu.hui.hotops.TaskRisk
 import com.sukisu.hui.ui.component.SearchStatus
 import com.sukisu.hui.ui.screen.module.ModuleConfirmDialogState
 import com.sukisu.hui.ui.screen.module.ModuleConfirmRequest
@@ -51,6 +54,7 @@ import com.sukisu.hui.ui.util.PinyinUtil
 import com.sukisu.hui.ui.util.hasMagisk
 import okhttp3.Request
 import org.json.JSONArray
+import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import com.sukisu.hui.ui.util.toggleModule as toggleModuleUtil
 import com.sukisu.hui.ui.util.undoUninstallModule as undoUninstallModuleUtil
@@ -63,6 +67,10 @@ class ModuleViewModel(
     private val registryRepo: ModuleRepoRepository = ModuleRepoRepositoryImpl(),
     scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
 ) : ViewModel(scope) {
+
+    private val taskCenter by lazy {
+        TaskCenterRegistry.forFile(File(ksuApp.filesDir, "tasks/operations.json"))
+    }
     
     companion object {
         private const val TAG = "ModuleViewModel"
@@ -557,8 +565,31 @@ class ModuleViewModel(
     fun uninstallModule(module: Module) {
         viewModelScope.launch {
             val res = ksuApp.resources
-            val success = withContext(Dispatchers.IO) {
-                uninstallModuleUtil(module.id)
+            val task = runCatching {
+                taskCenter.start(
+                    kind = TaskKind.UNINSTALL_MODULE,
+                    title = "卸载模块 ${module.name}",
+                    risk = TaskRisk.HIGH,
+                ).also { taskCenter.update(it.id, stage = "卸载中", detail = "已通过页面确认") }
+            }.getOrNull()
+            val success = try {
+                withContext(Dispatchers.IO) { uninstallModuleUtil(module.id) }
+            } catch (cancelled: CancellationException) {
+                task?.let { task ->
+                    withContext(NonCancellable) {
+                        runCatching { taskCenter.fail(task.id, "操作被中断，实际执行结果未知") }
+                    }
+                }
+                throw cancelled
+            } catch (error: Exception) {
+                task?.let { runCatching { taskCenter.fail(it.id, "模块卸载异常：${error.message ?: error.javaClass.simpleName}") } }
+                false
+            }
+            task?.let {
+                runCatching {
+                    if (success) taskCenter.succeed(it.id, "模块已移除；通常需要重启后生效")
+                    else taskCenter.fail(it.id, "模块卸载失败")
+                }
             }
             if (success) {
                 fetchModuleList(checkUpdate = true, resort = false)
@@ -577,8 +608,31 @@ class ModuleViewModel(
     fun undoUninstallModule(module: Module) {
         viewModelScope.launch {
             val res = ksuApp.resources
-            val success = withContext(Dispatchers.IO) {
-                undoUninstallModuleUtil(module.id)
+            val task = runCatching {
+                taskCenter.start(
+                    kind = TaskKind.INSTALL_MODULE,
+                    title = "撤销模块卸载 ${module.name}",
+                    risk = TaskRisk.HIGH,
+                ).also { taskCenter.update(it.id, stage = "恢复中", detail = "已由用户请求撤销卸载") }
+            }.getOrNull()
+            val success = try {
+                withContext(Dispatchers.IO) { undoUninstallModuleUtil(module.id) }
+            } catch (cancelled: CancellationException) {
+                task?.let { task ->
+                    withContext(NonCancellable) {
+                        runCatching { taskCenter.fail(task.id, "操作被中断，实际执行结果未知") }
+                    }
+                }
+                throw cancelled
+            } catch (error: Exception) {
+                task?.let { runCatching { taskCenter.fail(it.id, "撤销卸载异常：${error.message ?: error.javaClass.simpleName}") } }
+                false
+            }
+            task?.let {
+                runCatching {
+                    if (success) taskCenter.succeed(it.id, "模块已恢复；通常需要重启后生效")
+                    else taskCenter.fail(it.id, "撤销模块卸载失败")
+                }
             }
             if (success) {
                 fetchModuleList(checkUpdate = true, resort = false)

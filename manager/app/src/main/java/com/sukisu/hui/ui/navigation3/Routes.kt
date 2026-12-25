@@ -187,6 +187,11 @@ sealed interface Route : NavKey, Parcelable {
     @Serializable
     data object HotOps : Route
 
+    /** Durable task history for installs, reboots, diagnostics and Agent actions. */
+    @Parcelize
+    @Serializable
+    data object OperationTasks : Route
+
     /** HUI hiding surface: what the kernel hides right now, in one place. */
     @Parcelize
     @Serializable

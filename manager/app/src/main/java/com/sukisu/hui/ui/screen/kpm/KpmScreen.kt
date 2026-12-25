@@ -20,6 +20,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sukisu.hui.R
+import com.sukisu.hui.hotops.TaskCenter
+import com.sukisu.hui.hotops.TaskCenterRegistry
+import com.sukisu.hui.hotops.TaskKind
+import com.sukisu.hui.hotops.TaskRisk
 import com.sukisu.hui.ui.LocalUiMode
 import com.sukisu.hui.ui.UiMode
 import com.sukisu.hui.ui.component.ConfigResult
@@ -47,6 +51,9 @@ fun KpmScreen(bottomInnerPadding: Dp = 0.dp) {
     val context = LocalContext.current
     val appContext = context.applicationContext
     val scope = rememberCoroutineScope()
+    val taskCenter = remember(appContext) {
+        TaskCenterRegistry.forFile(File(appContext.filesDir, "tasks/operations.json"))
+    }
     val viewModel = viewModel<KpmViewModel>()
     val lifecycleOwner = LocalLifecycleOwner.current
     val confirmDialog = rememberConfirmDialog()
@@ -120,7 +127,7 @@ fun KpmScreen(bottomInnerPadding: Dp = 0.dp) {
             val moduleId = viewModel.uiState.value.tempModuleName
             if (file != null && moduleId != null) viewModel.runOperation {
                 try {
-                    handleModuleInstall(appContext, file, moduleId, isEmbed, viewModel, showToast)
+                    handleModuleInstall(appContext, file, moduleId, isEmbed, viewModel, showToast, taskCenter)
                 } finally {
                     viewModel.dismissInstallDialog()
                     viewModel.clearTempFile()
@@ -145,7 +152,7 @@ fun KpmScreen(bottomInnerPadding: Dp = 0.dp) {
                             dismiss = context.getString(R.string.cancel)
                         )
                         if (result == ConfirmResult.Confirmed) viewModel.runOperation {
-                            handleModuleUninstall(appContext, moduleId, showToast, viewModel)
+                            handleModuleUninstall(appContext, moduleId, showToast, viewModel, taskCenter)
                         }
                     } finally {
                         confirmingUninstall = false
@@ -176,9 +183,14 @@ private suspend fun handleModuleInstall(
     moduleId: String,
     isEmbed: Boolean,
     viewModel: KpmViewModel,
-    showToast: suspend (String) -> Unit
+    showToast: suspend (String) -> Unit,
+    taskCenter: TaskCenter,
 ) {
     var saved = false
+    val task = runCatching {
+        taskCenter.start(TaskKind.INSTALL_KPM, "安装 KPM 模块 $moduleId", TaskRisk.HIGH)
+            .also { taskCenter.update(it.id, stage = "安装中", detail = "用户已确认 KPM 安装") }
+    }.getOrNull()
     try {
         val result = withContext(Dispatchers.IO) {
             require(isSafeKpmModuleId(moduleId))
@@ -197,13 +209,24 @@ private suspend fun handleModuleInstall(
             ConfigResult(moduleId, saved, runtime)
         }
         viewModel.setOperationResult(result)
+        task?.let {
+            runCatching {
+                if (result.runtime == ConfigRuntimeStatus.APPLIED || result.runtime == ConfigRuntimeStatus.REBOOT_REQUIRED) {
+                    taskCenter.succeed(it.id, "KPM 已安装${if (result.saved == true) "并写入持久目录" else "；持久状态需复核"}")
+                } else {
+                    taskCenter.fail(it.id, "KPM 安装结果：${result.runtime.name}${result.reason?.let { reason -> "；$reason" }.orEmpty()}")
+                }
+            }
+        }
         showToast(result.description(context))
     } catch (e: CancellationException) {
+        task?.let { runCatching { taskCenter.fail(it.id, "KPM 操作被中断，实际执行结果未知") } }
         throw e
     } catch (e: Exception) {
         val result = ConfigResult(moduleId, saved, ConfigRuntimeStatus.FAILED,
             e.localizedMessage ?: context.getString(R.string.config_command_rejected))
         viewModel.setOperationResult(result)
+        task?.let { runCatching { taskCenter.fail(it.id, "KPM 安装失败：${(e.localizedMessage ?: e.javaClass.simpleName).take(400)}") } }
         showToast(result.description(context))
     }
 }
@@ -212,8 +235,13 @@ private suspend fun handleModuleUninstall(
     context: Context,
     moduleId: String,
     showToast: suspend (String) -> Unit,
-    viewModel: KpmViewModel
+    viewModel: KpmViewModel,
+    taskCenter: TaskCenter,
 ) {
+    val task = runCatching {
+        taskCenter.start(TaskKind.UNINSTALL_KPM, "卸载 KPM 模块 $moduleId", TaskRisk.HIGH)
+            .also { taskCenter.update(it.id, stage = "卸载中", detail = "用户已确认 KPM 卸载") }
+    }.getOrNull()
     try {
         val result = withContext(Dispatchers.IO) {
             require(isSafeKpmModuleId(moduleId))
@@ -232,13 +260,24 @@ private suspend fun handleModuleUninstall(
                 })
         }
         viewModel.setOperationResult(result)
+        task?.let {
+            runCatching {
+                if (result.runtime == ConfigRuntimeStatus.APPLIED && result.saved == false) {
+                    taskCenter.succeed(it.id, "KPM 已卸载并移除持久副本")
+                } else {
+                    taskCenter.fail(it.id, "KPM 已尝试卸载，但持久状态未确认${result.reason?.let { reason -> "；$reason" }.orEmpty()}")
+                }
+            }
+        }
         showToast(result.description(context))
     } catch (e: CancellationException) {
+        task?.let { runCatching { taskCenter.fail(it.id, "KPM 操作被中断，实际执行结果未知") } }
         throw e
     } catch (e: Exception) {
         val result = ConfigResult(moduleId, null, ConfigRuntimeStatus.FAILED,
             e.localizedMessage ?: context.getString(R.string.config_command_rejected))
         viewModel.setOperationResult(result)
+        task?.let { runCatching { taskCenter.fail(it.id, "KPM 卸载失败：${(e.localizedMessage ?: e.javaClass.simpleName).take(400)}") } }
         showToast(result.description(context))
     }
 }

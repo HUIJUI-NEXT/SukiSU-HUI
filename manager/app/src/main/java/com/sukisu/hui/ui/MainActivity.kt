@@ -133,7 +133,9 @@ import com.sukisu.hui.ui.screen.hotops.HotOpsScreen
 import com.sukisu.hui.ui.screen.harden.HiddenSurfaceScreen
 import com.sukisu.hui.ui.screen.lsposed.LsposedScreen
 import com.sukisu.hui.ui.screen.detect.EnvironmentDetectScreen
+import com.sukisu.hui.ui.screen.tasks.OperationTasksScreen
 import com.sukisu.hui.ui.screen.ai.AiAssistantPager
+import com.sukisu.hui.ui.screen.agent.AgentWorkbenchPager
 import com.sukisu.hui.ui.screen.themegallery.ThemeGalleryScreen
 import com.sukisu.hui.ui.screen.settings.SettingPager
 import com.sukisu.hui.ui.screen.settings.tools.ToolsScreen
@@ -524,6 +526,7 @@ private fun ActivityNavHost(
         entry<Route.DynamicManagers>(swipeDismiss = swipeDismiss) { DynamicManagersScreen() }
         entry<Route.RootAcquisition>(swipeDismiss = swipeDismiss) { RootAcquisitionScreen() }
         entry<Route.HotOps>(swipeDismiss = swipeDismiss) { HotOpsScreen() }
+        entry<Route.OperationTasks>(swipeDismiss = swipeDismiss) { OperationTasksScreen() }
         entry<Route.HiddenSurface>(swipeDismiss = swipeDismiss) { HiddenSurfaceScreen() }
         entry<Route.Lsposed>(swipeDismiss = swipeDismiss) { LsposedScreen() }
         entry<Route.EnvironmentDetect>(swipeDismiss = swipeDismiss) { EnvironmentDetectScreen() }
@@ -936,14 +939,14 @@ fun MainScreen(
                 ) { page ->
                     val isCurrentPage = page == settledPage
                     // 索引与 BottomBarDestination 的顺序严格对应：
-                    // 0 首页、1 超级用户、2 模块、3 设置、4 H123 助手。
-                    // AI 追加在末尾，既有页面的索引一律不变。
+                    // 0 首页、1 超级用户、2 模块、3 设置、4 H123 助手、5 HUI Agent。
                     when (page) {
                         0 -> if (contentReady || isCurrentPage) HomePager(navController, bottomInnerPadding, isCurrentPage)
                         1 -> if (contentReady || isCurrentPage) SuperUserPager(navController, bottomInnerPadding, isCurrentPage)
                         2 -> if (contentReady || isCurrentPage) ModulePager(bottomInnerPadding, isCurrentPage)
                         3 -> if (contentReady || isCurrentPage) SettingPager(navController, bottomInnerPadding, isCurrentPage)
                         4 -> if (contentReady || isCurrentPage) AiAssistantPager(bottomInnerPadding, isCurrentPage)
+                        5 -> if (contentReady || isCurrentPage) AgentWorkbenchPager(bottomInnerPadding, isCurrentPage)
                     }
                 }
             }

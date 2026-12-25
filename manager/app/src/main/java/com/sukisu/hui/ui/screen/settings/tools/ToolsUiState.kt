@@ -17,6 +17,7 @@ data class ToolsActions(
     val onOpenKernelModules: () -> Unit = {},
     val onOpenRootAcquisition: () -> Unit = {},
     val onOpenHotOps: () -> Unit = {},
+    val onOpenOperationTasks: () -> Unit = {},
     val onOpenThemeGallery: () -> Unit = {},
 )
 

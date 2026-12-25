@@ -97,7 +97,8 @@ fun BottomBarMaterial(
         MaterialNavItem(CustomTextKey.PAGE_SUPERUSER, Icons.Filled.Shield, Icons.Outlined.Shield, bottomBarIcons["superuser"]),
         MaterialNavItem(CustomTextKey.PAGE_MODULES, Icons.Filled.Extension, Icons.Outlined.Extension, bottomBarIcons["module"]),
         MaterialNavItem(CustomTextKey.PAGE_SETTINGS, Icons.Filled.Settings, Icons.Outlined.Settings, bottomBarIcons["setting"]),
-        MaterialNavItem(CustomTextKey.PAGE_ASSISTANT, Icons.Filled.AutoAwesome, Icons.Outlined.Star, bottomBarIcons["assistant"])
+        MaterialNavItem(CustomTextKey.PAGE_ASSISTANT, Icons.Filled.AutoAwesome, Icons.Outlined.Star, bottomBarIcons["assistant"]),
+        MaterialNavItem(CustomTextKey.PAGE_AGENT, Icons.Filled.AutoAwesome, Icons.Outlined.Star, bottomBarIcons["agent"])
     )
 
     if (LocalEnableFloatingBottomBarBlur.current && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

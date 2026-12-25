@@ -190,6 +190,7 @@
     <string name="hui_link_source">Source code</string>
     <string name="hui_link_source_summary">Issues and pull requests</string>
     <string name="hui_h123_title">H123</string>
+    <string name="hui_agent_title">HUI Agent</string>
     <string name="hui_h123_ready">Root ready</string>
     <string name="hui_h123_limited">Limited mode</string>
     <string name="hui_h123_summary">Ask about this device, find and install modules, or change hiding settings. Anything that modifies the system waits for your confirmation.</string>

@@ -39,7 +39,7 @@ fun SettingPager(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val pageRequest by mainViewModel.pageRequest.collectAsStateWithLifecycle()
     val sectionRequest = pageRequest?.takeIf {
-        it.page == MainPagerConfig.LAST_PAGE_INDEX && isCurrentPage
+        it.page == com.sukisu.hui.ui.component.bottombar.BottomBarDestination.Setting.ordinal && isCurrentPage
     }
     val latestIsCurrentPage by rememberUpdatedState(isCurrentPage)
     val initialResumeHandled = rememberSaveable { mutableStateOf(false) }

@@ -17,7 +17,6 @@ import androidx.compose.material.icons.rounded.Security
 import com.sukisu.hui.ui.component.Storefront
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,15 +27,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sukisu.hui.design.motion.huiStaggeredEntrance
-import com.sukisu.hui.design.style.LocalHuiVisualStyle
-import com.sukisu.hui.design.style.borderStroke
-import com.sukisu.hui.design.style.cornerSize
-import com.sukisu.hui.design.style.tokens
 import com.sukisu.hui.design.tokens.HuiRadius
 import com.sukisu.hui.design.tokens.HuiSpacing
 import com.sukisu.hui.ui.LocalUiMode
 import com.sukisu.hui.ui.UiMode
-import com.sukisu.hui.ui.theme.backgroundAwareColor
 import com.sukisu.hui.ui.util.CustomTextKey
 import com.sukisu.hui.ui.util.customText
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -86,26 +80,16 @@ private fun DashboardActionCard(
     alternate: Boolean = false,
     compact: Boolean = false,
 ) {
-    val material = MaterialTheme.colorScheme
-    val miuix = MiuixTheme.colorScheme
-    val isMiuix = LocalUiMode.current == UiMode.Miuix
-    val accent = if (isMiuix) miuix.primary else material.primary
-    val foreground = if (isMiuix) miuix.onSurface else material.onSurface
-    val neutral = if (isMiuix) miuix.onSurfaceVariantSummary else material.outlineVariant
-    val base = when {
-        isMiuix && alternate -> miuix.secondaryContainer
-        isMiuix -> miuix.surfaceContainer
-        alternate -> material.secondaryContainer
-        else -> material.surfaceContainerHigh
+    val accent = if (LocalUiMode.current == UiMode.Miuix) {
+        MiuixTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.primary
     }
-    val style = LocalHuiVisualStyle.current
-    Surface(
+    HomeCardSurface(
         onClick = onClick,
         modifier = modifier,
-        shape = RoundedCornerShape(style.tokens().cornerSize(HuiRadius.card)),
-        color = backgroundAwareColor(base),
-        contentColor = foreground,
-        border = style.borderStroke(neutral, accent),
+        tone = if (alternate) HomeCardTone.Secondary else HomeCardTone.Neutral,
+        contentDescription = title,
     ) {
         if (compact) {
             Row(

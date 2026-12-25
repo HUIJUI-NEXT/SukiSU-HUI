@@ -102,8 +102,7 @@ class KernelSUApplication : Application(), ViewModelStoreOwner {
         // 合并进来的 HCL 启动器跑在独立 :hcl 进程里：这里只初始化 FCL，
         // 不注册 HUI 的 WebUI 预热、包变化广播、root 探测与图标还原。
         if (isHclProcess()) {
-            runCatching { com.tungsten.fcl.FCLApp.install(this) }
-                .onFailure { Log.e(TAG, "FCL 初始化失败（:hcl 进程）", it) }
+            installOptionalHcl()
             return
         }
 
@@ -212,6 +211,19 @@ class KernelSUApplication : Application(), ViewModelStoreOwner {
         // HUI_KERNEL, so a SukiSU device never draws read-only UI while this is in flight; a device
         // whose root comes from another manager flips to the read-only surface plus the banner.
         RootSourceState.refreshAsync(this)
+    }
+
+    /**
+     * HCL is an optional build-time integration. Reflection keeps the default HUI APK free of
+     * a hard dependency while still initializing FCL when the opt-in module is packaged.
+     */
+    private fun installOptionalHcl() {
+        runCatching {
+            val type = Class.forName("com.tungsten.fcl.FCLApp")
+            type.getMethod("install", Context::class.java).invoke(null, this)
+        }.onFailure { error ->
+            Log.e(TAG, "FCL 初始化失败（:hcl 进程）", error)
+        }
     }
 
     override val viewModelStore: ViewModelStore

@@ -32,6 +32,7 @@ import com.sukisu.hui.design.tokens.HuiRadius
 fun HuiHotToolsSection(
     onOpenRootAcquisition: () -> Unit,
     onOpenHotOps: () -> Unit,
+    onOpenOperationTasks: () -> Unit = {},
     onOpenThemeGallery: () -> Unit = {},
 ) {
     Surface(
@@ -52,6 +53,12 @@ fun HuiHotToolsSection(
                 title = stringResource(R.string.hui_tools_hotops_title),
                 subtitle = stringResource(R.string.hui_tools_hotops_sub),
                 onClick = onOpenHotOps,
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            ToolRow(
+                title = "任务中心",
+                subtitle = "查看安装、重启、诊断和 Agent 操作记录",
+                onClick = onOpenOperationTasks,
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             ToolRow(

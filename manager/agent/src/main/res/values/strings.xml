@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HUI Agent</string>
+    <string name="accessibility_description">仅用于初始化引导、读取 Android 界面上下文与 SAF 授权辅助（不承担 shell 与文件读写）</string>
+</resources>

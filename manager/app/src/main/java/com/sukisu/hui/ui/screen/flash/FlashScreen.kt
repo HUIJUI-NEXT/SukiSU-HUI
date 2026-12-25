@@ -24,10 +24,14 @@ import kotlinx.coroutines.withContext
 import com.sukisu.hui.Natives
 import com.sukisu.hui.R
 import com.sukisu.hui.data.repository.isSoftRebootPreferred
+import com.sukisu.hui.hotops.TaskCenterRegistry
+import com.sukisu.hui.hotops.TaskKind
+import com.sukisu.hui.hotops.TaskRisk
 import com.sukisu.hui.ui.LocalUiMode
 import com.sukisu.hui.ui.UiMode
 import com.sukisu.hui.ui.navigation3.LocalNavigator
 import com.sukisu.hui.ui.util.reboot
+import java.io.File
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -37,6 +41,9 @@ fun FlashScreen(flashIt: FlashIt, onBackEnabledChange: (Boolean) -> Unit) {
     val context = LocalContext.current
     val activity = LocalActivity.current
     val scope = rememberCoroutineScope()
+    val taskCenter = remember(context) {
+        TaskCenterRegistry.forFile(File(context.filesDir, "tasks/operations.json"))
+    }
     var text by rememberSaveable { mutableStateOf("") }
     val logContent = remember { StringBuilder() }
     var showRebootAction by rememberSaveable { mutableStateOf(false) }
@@ -45,7 +52,9 @@ fun FlashScreen(flashIt: FlashIt, onBackEnabledChange: (Boolean) -> Unit) {
     val needJailbreakWarning = flashIt is FlashIt.FlashBoot && Natives.isLateLoadMode
     // Soft reboot keeps the jailbreak and still applies modules
     val softReboot = flashIt is FlashIt.FlashModules && isSoftRebootPreferred()
-    var flashingEnabled by rememberSaveable { mutableStateOf(!needJailbreakWarning) }
+    var flashingEnabled by rememberSaveable {
+        mutableStateOf(!needJailbreakWarning && flashIt !is FlashIt.FlashModules)
+    }
     val uiMode = LocalUiMode.current
     val snackbarHost = remember { SnackbarHostState() }
     val backEnabled = flashingStatus != FlashingStatus.FLASHING
@@ -67,8 +76,33 @@ fun FlashScreen(flashIt: FlashIt, onBackEnabledChange: (Boolean) -> Unit) {
         }
     }
 
+    LaunchedEffect(flashIt) {
+        if (flashIt is FlashIt.FlashModules) {
+            val result = preflightModules(context, flashIt.uris)
+            result.fold(
+                onSuccess = { notices ->
+                    notices.forEach { logContent.append("Preflight: ").append(it).append('\n') }
+                    flashingEnabled = true
+                },
+                onFailure = { error ->
+                    text = "Module preflight failed.\n${error.message ?: error.javaClass.simpleName}\n"
+                    flashingStatus = FlashingStatus.FAILED
+                    runCatching {
+                        val task = taskCenter.start(
+                            kind = TaskKind.INSTALL_MODULE,
+                            title = "模块刷入安全预检",
+                            risk = TaskRisk.HIGH,
+                        )
+                        taskCenter.fail(task.id, "安全预检未通过：${error.message ?: error.javaClass.simpleName}")
+                    }
+                },
+            )
+        }
+    }
+
     FlashEffect(
         flashIt = flashIt,
+        taskCenter = taskCenter,
         text = text,
         logContent = logContent,
         onTextUpdate = { text = it },

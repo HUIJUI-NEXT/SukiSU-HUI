@@ -24,6 +24,10 @@ import com.sukisu.hui.design.tokens.HuiSpacing
 import com.sukisu.hui.hotops.HotModuleInstaller
 import com.sukisu.hui.hotops.HotReboot
 import com.sukisu.hui.hotops.ModuleLevelDetector
+import com.sukisu.hui.hotops.TaskCenter
+import com.sukisu.hui.hotops.TaskCenterRegistry
+import com.sukisu.hui.hotops.TaskKind
+import com.sukisu.hui.hotops.TaskRisk
 import com.sukisu.hui.hotops.RebootLevel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -42,6 +46,9 @@ fun HotOpsScreen(modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val installer = remember { HotModuleInstaller() }
     val reboot = remember { HotReboot() }
+    val taskCenter = remember(context) {
+        TaskCenterRegistry.forFile(File(context.filesDir, "tasks/operations.json"))
+    }
 
     var busy by remember { mutableStateOf(false) }
     var analysis by remember { mutableStateOf<ModuleLevelDetector.Analysis?>(null) }
@@ -60,7 +67,28 @@ fun HotOpsScreen(modifier: Modifier = Modifier) {
                 return@launch
             }
             analysis = ModuleLevelDetector.analyze(zip).getOrNull()
+            val task = taskCenter.start(
+                kind = TaskKind.INSTALL_MODULE,
+                title = "安装模块 ${analysis?.id ?: zip.name}",
+                risk = TaskRisk.HIGH,
+            )
+            taskCenter.update(task.id, stage = "安全预检", detail = "正在扫描模块归档和兼容性")
             outcome = installer.install(zip)
+            val result = outcome
+            if (result?.installed == true) {
+                taskCenter.update(
+                    task.id,
+                    stage = "已安装",
+                    detail = result.steps.lastOrNull()?.detail,
+                    rollbackAvailable = result.snapshotPath != null,
+                    rollbackReference = result.snapshotPath,
+                )
+                taskCenter.succeed(task.id, "模块已安装，${result.needsLevel.name} 生效")
+            } else {
+                val error = result?.steps?.lastOrNull { it.status == HotModuleInstaller.Step.Status.Failed }?.detail
+                    ?: "安装未完成"
+                taskCenter.fail(task.id, error, rollbackAvailable = result?.snapshotPath != null)
+            }
             busy = false
         }
     }
@@ -104,7 +132,19 @@ fun HotOpsScreen(modifier: Modifier = Modifier) {
                     onRestart = { level ->
                         busy = true
                         scope.launch {
-                            dispatch = describe(reboot.restart(level, reason = "manual from hot-ops"), level)
+                            val task = taskCenter.start(
+                                kind = TaskKind.REBOOT,
+                                title = "执行 ${level.name} 重启",
+                                risk = if (level == RebootLevel.Full) TaskRisk.CRITICAL else TaskRisk.HIGH,
+                            )
+                            taskCenter.update(task.id, stage = "准备重启", detail = "正在写入重启看门狗标记")
+                            val rebootOutcome = reboot.restart(level, reason = "manual from hot-ops")
+                            dispatch = describe(rebootOutcome, level)
+                            when (rebootOutcome) {
+                                is HotReboot.Outcome.Ok -> taskCenter.succeed(task.id, "重启已派发")
+                                is HotReboot.Outcome.Rejected -> taskCenter.fail(task.id, rebootOutcome.reason)
+                                is HotReboot.Outcome.Failed -> taskCenter.fail(task.id, rebootOutcome.message)
+                            }
                             busy = false
                         }
                     },

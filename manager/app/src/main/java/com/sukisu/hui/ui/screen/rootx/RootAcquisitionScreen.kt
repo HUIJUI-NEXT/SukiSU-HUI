@@ -74,6 +74,10 @@ fun RootAcquisitionScreen(modifier: Modifier = Modifier) {
             }
 
             item {
+                CapabilityCenterSection(Modifier.huiGridEntrance(0))
+            }
+
+            item {
                 RootActionRow(
                     busy = busy,
                     hasResult = result != null,

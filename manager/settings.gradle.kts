@@ -23,6 +23,7 @@ include(":app")
 include(":ai-api")
 include(":core:designsystem")
 include(":xposed-stub")
+include(":agent")
 
 // The full assistant is optional: drop the module (or build the AAR into
 // app/libs) and the host keeps compiling with every AI entry hidden.

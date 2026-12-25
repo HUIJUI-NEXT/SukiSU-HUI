@@ -226,8 +226,8 @@ private class MainPageState(
 }
 
 object MainPagerConfig {
-    /** 首页、超级用户、模块、H123 助手、设置。 */
-    const val PAGE_COUNT = 5
+    /** 首页、超级用户、模块、设置、H123 助手、HUI Agent。 */
+    const val PAGE_COUNT = 6
     const val LAST_PAGE_INDEX = PAGE_COUNT - 1
 
     fun coercePage(page: Int): Int = page.coerceIn(0, LAST_PAGE_INDEX)

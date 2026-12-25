@@ -40,6 +40,7 @@ class HotModuleInstaller(
          * second time. Null therefore means "not checked", never "clean".
          */
         val compatibility: CompatibilityReport? = null,
+        val security: ModuleZipSafety.Report? = null,
     )
 
     private fun sh(command: String): Pair<Int, String> {
@@ -67,6 +68,40 @@ class HotModuleInstaller(
             "${analysis.id} ${analysis.version} · ${analysis.entryCount} entries",
             Step.Status.Ok,
         )
+
+        val security = ModuleZipSafety.scan(zip).getOrElse { error ->
+            steps += Step("Safety scan", error.message ?: "archive safety scan failed", Step.Status.Failed)
+            return@withContext Outcome(
+                analysis = analysis,
+                installed = false,
+                appliedNow = false,
+                needsLevel = RebootLevel.Full,
+                steps = steps,
+                snapshotPath = null,
+            )
+        }
+        if (security.findings.isEmpty()) {
+            steps += Step("Safety scan", "no unsafe archive findings", Step.Status.Ok)
+        } else {
+            security.findings.forEach { finding ->
+                steps += Step(
+                    "Safety scan",
+                    "${finding.code}: ${finding.detail}",
+                    if (finding.severity == ModuleZipSafety.Severity.Blocked) Step.Status.Failed else Step.Status.Skipped,
+                )
+            }
+        }
+        if (security.blocked) {
+            return@withContext Outcome(
+                analysis = analysis,
+                installed = false,
+                appliedNow = false,
+                needsLevel = analysis.rebootLevel,
+                steps = steps,
+                snapshotPath = null,
+                security = security,
+            )
+        }
 
         // ---------------------------------------------------------- compatibility
         // Before the first device write: a blocked candidate costs nothing at all.
@@ -161,6 +196,7 @@ class HotModuleInstaller(
             steps = steps,
             snapshotPath = snapshot,
             compatibility = compatibility,
+            security = security,
         )
     }
 

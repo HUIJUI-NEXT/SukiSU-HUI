@@ -10,7 +10,7 @@ name: build-all
 #   是上游 CI 使用的同款构建镜像，镜像名与内核目录的 KMI 一一对应。
 #   本工作流不猜测 KDID/编译器路径，全部交给镜像。
 #
-# 仓库形态：manager/ 一定有；kernel/ 与 userspace/ 在完整检出里才有。
+# 仓库形态：manager/ 一定有；kernel/ 与 ksud/ 在完整检出里才有。
 # 缺失时对应 job **跳过** 并在 summary 写明，而不是伪装成构建失败。
 
 on:
@@ -57,7 +57,7 @@ jobs:
           has_kernel=false
           has_userspace=false
           [ -f kernel/Makefile ] && has_kernel=true
-          [ -d userspace/ksud ] && has_userspace=true
+          [ -f ksud/Cargo.toml ] && has_userspace=true
 
           # KMI 清单来自上游 kernel/build-all.sh；可用输入覆盖。
           kmis='["android12-5.10","android13-5.10","android13-5.15","android14-5.15","android14-6.1","android15-6.6","android16-6.12","android17-6.18"]'
@@ -75,7 +75,7 @@ jobs:
             echo "| 部分 | 存在 |"
             echo "|---|---|"
             echo "| kernel/ | $has_kernel |"
-            echo "| userspace/ksud | $has_userspace |"
+            echo "| ksud/ | $has_userspace |"
             echo "| manager/ | $([ -d manager ] && echo true || echo false) |"
             echo
             echo "KMI: \`$kmis\`"
@@ -113,25 +113,12 @@ jobs:
         if: matrix.arch == 'arm64'
         run: |
           set -eux
-          cd kernel
           mkdir -p "$DIST"
-
-          # 走到这里的只有 arm64（x86_64 已在上一步跳过）
-          if false; then
-            :
-          else
-            export ARCH=arm64
-            export LLVM=1
-            export LLVM_IAS=1
-            export CC=clang
-            make CONFIG_KSU=m CONFIG_KPM=y \
-                 KSU_PACKAGE_NAME=com.sukisu.hui \
-                 KSU_BUILD_REF=release
-            src="kernelsu.ko"
-            target="$DIST/${{ matrix.kmi }}_arm64_kernelsu.ko"
-          fi
-
-          test -f "$src" || { echo "missing $src" >&2; ls -lR out-x64 2>/dev/null | head -40; exit 1; }
+          output_dir="$DIST/${{ matrix.kmi }}"
+          ddk build "${{ matrix.kmi }}" "ODIR=$output_dir" -e CONFIG_KSU=m
+          src="$output_dir/kernelsu.ko"
+          target="$DIST/${{ matrix.kmi }}_arm64_kernelsu.ko"
+          test -f "$src" || { echo "missing $src" >&2; find "$DIST" -maxdepth 4 -type f -print; exit 1; }
           cp "$src" "$target"
           llvm-strip -d "$target" || true
           ls -l "$target"
@@ -172,8 +159,7 @@ jobs:
       - name: 交叉编译
         run: |
           set -eux
-          cd userspace/ksud
-          cargo build --release --target aarch64-linux-android
+          cargo build --manifest-path Cargo.toml -p ksud --release --target aarch64-linux-android
           mkdir -p "$DIST"
           cp target/aarch64-linux-android/release/ksud "$DIST/ksud-arm64"
           file "$DIST/ksud-arm64"
@@ -188,7 +174,7 @@ jobs:
 
   # --------------------------------------------------------------- 管理器
   manager:
-    needs: preflight
+    needs: [ preflight, kernel ]
     # tag 推送时 inputs 为空，必须显式与 true 比较，否则 tag 构建会被跳过
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.build_manager == true }}
     runs-on: ubuntu-latest
@@ -198,6 +184,39 @@ jobs:
         working-directory: manager
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 选择构建类型
+        id: variant
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "build_type=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "build_type=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 下载本次构建的内核模块
+        uses: actions/download-artifact@v4
+        with:
+          pattern: kernel-*-arm64
+          path: dist/kernel
+          merge-multiple: true
+
+      - name: 将内核模块放入 APK 资源
+        run: |
+          set -euo pipefail
+          mkdir -p app/src/main/assets/kernel
+          rm -f app/src/main/assets/kernel/*.ko
+          mapfile -t modules < <(find "$DIST/kernel" -maxdepth 1 -type f -name '*.ko' | sort)
+          [ "${#modules[@]}" -gt 0 ] || { echo "FAIL: no kernel module artifacts downloaded"; exit 1; }
+          if [[ "$GITHUB_REF" == refs/tags/v* && "${#modules[@]}" -ne 8 ]]; then
+            echo "FAIL: release requires all 8 KMI modules; got ${#modules[@]}"
+            exit 1
+          fi
+          cp "${modules[@]}" app/src/main/assets/kernel/
+          printf 'Bundled %s freshly built .ko files into APK assets.\n' "${#modules[@]}"
+          ls -lh app/src/main/assets/kernel/*.ko
 
       - uses: actions/setup-java@v4
         with:
@@ -220,22 +239,84 @@ jobs:
       - name: Align native libs to 16 KB
         run: bash ../scripts/ci-align-native.sh
 
-      - name: 组装
+      - name: 配置正式版签名
+        if: steps.variant.outputs.build_type == 'release'
+        env:
+          HUI_RELEASE_KEYSTORE_BASE64: ${{ secrets.HUI_RELEASE_KEYSTORE_BASE64 }}
+          HUI_RELEASE_KEYSTORE_PASSWORD: ${{ secrets.HUI_RELEASE_KEYSTORE_PASSWORD }}
+          HUI_RELEASE_KEY_ALIAS: ${{ secrets.HUI_RELEASE_KEY_ALIAS }}
+          HUI_RELEASE_KEY_PASSWORD: ${{ secrets.HUI_RELEASE_KEY_PASSWORD }}
         run: |
-          set -eu
+          set -euo pipefail
+          [ -n "$HUI_RELEASE_KEYSTORE_BASE64" ] || { echo "::error::Missing HUI_RELEASE_KEYSTORE_BASE64 repository secret"; exit 1; }
+          [ -n "$HUI_RELEASE_KEYSTORE_PASSWORD" ] || { echo "::error::Missing HUI_RELEASE_KEYSTORE_PASSWORD repository secret"; exit 1; }
+          [ -n "$HUI_RELEASE_KEY_ALIAS" ] || { echo "::error::Missing HUI_RELEASE_KEY_ALIAS repository secret"; exit 1; }
+          [ -n "$HUI_RELEASE_KEY_PASSWORD" ] || { echo "::error::Missing HUI_RELEASE_KEY_PASSWORD repository secret"; exit 1; }
+          printf '%s' "$HUI_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/hui-release.jks"
+          test -s "$RUNNER_TEMP/hui-release.jks"
+          chmod 600 "$RUNNER_TEMP/hui-release.jks"
+
+      - name: 构建 APK
+        env:
+          ORG_GRADLE_PROJECT_KEYSTORE_FILE: ${{ runner.temp }}/hui-release.jks
+          ORG_GRADLE_PROJECT_KEYSTORE_PASSWORD: ${{ secrets.HUI_RELEASE_KEYSTORE_PASSWORD }}
+          ORG_GRADLE_PROJECT_KEY_ALIAS: ${{ secrets.HUI_RELEASE_KEY_ALIAS }}
+          ORG_GRADLE_PROJECT_KEY_PASSWORD: ${{ secrets.HUI_RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
           chmod +x ./gradlew
-          ./gradlew :app:assembleDebug -Phcl=true -PhclApp=true -Phui.skipNative=false --no-daemon --stacktrace
+          ./gradlew ":app:assemble${{ steps.variant.outputs.build_type == 'release' && 'Release' || 'Debug' }}" \
+            -Phcl=true -PhclApp=true -Phui.skipNative=false --no-daemon --stacktrace
+
+      - name: 验证 APK 原生库与内置 KMI 模块
+        run: |
+          set -euo pipefail
+          BUILD_TYPE='${{ steps.variant.outputs.build_type }}'
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          APK=$(find "app/build/outputs/apk/$BUILD_TYPE" -maxdepth 1 -type f -name '*.apk' | head -1)
+          test -n "$APK" && test -f "$APK"
+          APK=$(realpath "$APK")
+          echo "APK=$APK"
+          echo "SHA256=$(sha256sum "$APK" | cut -d' ' -f1)"
+          "$SDK/build-tools/37.0.0/apksigner" verify --verbose "$APK"
+
+          for library in libkernelsu.so libadbroot.so libkptools.so; do
+            unzip -Z1 "$APK" | grep -Fx "lib/arm64-v8a/$library" \
+              || { echo "FAIL: missing required native library $library"; exit 1; }
+          done
+          unzip -Z1 "$APK" | grep -Fx 'assets/kpm/kpimg' || { echo "FAIL: missing KPM payload"; exit 1; }
+
+          EXPECTED=$(find "$DIST/kernel" -maxdepth 1 -type f -name '*.ko' | wc -l)
+          ACTUAL=$(unzip -Z1 "$APK" | grep -cE '^assets/kernel/[^/]+\.ko$')
+          echo "KO_COUNT=$ACTUAL"
+          [ "$ACTUAL" -eq "$EXPECTED" ] || { echo "FAIL: expected $EXPECTED .ko files, found $ACTUAL"; exit 1; }
+          rm -rf "$RUNNER_TEMP/ko-check" && mkdir -p "$RUNNER_TEMP/ko-check"
+          unzip -j -o "$APK" 'assets/kernel/*.ko' -d "$RUNNER_TEMP/ko-check" > /dev/null
+          for source in "$DIST"/kernel/*.ko; do
+            name=$(basename "$source")
+            expected=$(sha256sum "$source" | cut -d' ' -f1)
+            actual=$(sha256sum "$RUNNER_TEMP/ko-check/$name" | cut -d' ' -f1)
+            [ "$expected" = "$actual" ] || { echo "FAIL: APK .ko differs from this workflow build: $name"; exit 1; }
+            echo "MATCH $name $expected"
+          done
+
+          if [ "$BUILD_TYPE" = release ]; then
+            VERSION=$("$SDK/build-tools/37.0.0/aapt" dump badging "$APK" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
+            EXPECTED_VERSION="${GITHUB_REF_NAME#v}"
+            [ "$VERSION" = "$EXPECTED_VERSION" ] || { echo "FAIL: expected version $EXPECTED_VERSION, got $VERSION"; exit 1; }
+            echo "VERSION_NAME=$VERSION"
+          fi
 
       - name: 收集
         run: |
           set -eu
           mkdir -p "$DIST/apk"
-          find app/build/outputs/apk -name '*.apk' -exec cp {} "$DIST/apk/" \;
+          find "app/build/outputs/apk/${{ steps.variant.outputs.build_type }}" -maxdepth 1 -name '*.apk' -exec cp {} "$DIST/apk/" \;
           cd "$DIST/apk" && ls -l
 
       - uses: actions/upload-artifact@v4
         with:
-          name: hui-manager
+          name: hui-manager-${{ steps.variant.outputs.build_type }}
           path: dist/apk/*.apk
           if-no-files-found: error
           retention-days: 30
@@ -252,8 +333,7 @@ jobs:
 
   # --------------------------------------------------------------- 汇总发布
   publish:
-    # kernel/ksud 被跳过时 needs 会带 skipped；用 !cancelled() 才不会被连带跳过
-    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') }}
+    if: ${{ always() && startsWith(github.ref, 'refs/tags/v') && needs.preflight.result == 'success' && needs.kernel.result == 'success' && needs.manager.result == 'success' && (needs.preflight.outputs.has_userspace != 'true' || needs.ksud.result == 'success') }}
     needs: [ preflight, kernel, ksud, manager ]
     runs-on: ubuntu-latest
     steps:

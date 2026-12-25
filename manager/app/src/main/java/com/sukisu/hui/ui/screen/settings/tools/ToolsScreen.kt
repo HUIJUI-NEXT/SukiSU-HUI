@@ -109,6 +109,9 @@ fun ToolsScreen() {
         onOpenHotOps = {
             navigator.push(Route.HotOps)
         },
+        onOpenOperationTasks = {
+            navigator.push(Route.OperationTasks)
+        },
         onOpenThemeGallery = {
             navigator.push(Route.ThemeGallery)
         },

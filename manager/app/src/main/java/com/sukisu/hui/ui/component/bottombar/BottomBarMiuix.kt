@@ -242,7 +242,8 @@ enum class BottomBarDestination(
     // ManagerAiTarget.Tab(BottomBarDestination.Setting) 的形式引用，插入 AI 会
     // 让“设置”指向 AI 页。AI 追加在末尾，既有索引全部不变。
     Setting(CustomTextKey.PAGE_SETTINGS, Icons.Rounded.Settings, "setting"),
-    Assistant(CustomTextKey.PAGE_ASSISTANT, Icons.Rounded.AutoAwesome, "assistant")
+    Assistant(CustomTextKey.PAGE_ASSISTANT, Icons.Rounded.AutoAwesome, "assistant"),
+    Agent(CustomTextKey.PAGE_AGENT, Icons.Rounded.AutoAwesome, "agent")
 }
 
 internal fun navigationBadgeFor(

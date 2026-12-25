@@ -3,7 +3,6 @@ name: build-manager
 on:
   push:
     branches: [ main, dev ]
-    tags: [ 'v*' ]
   pull_request:
   workflow_dispatch:
 
@@ -12,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 defaults:
   run:
@@ -84,6 +83,13 @@ jobs:
           echo "KO_COUNT=$COUNT"
           [ "$COUNT" -eq 8 ] || { echo "FAIL: expected 8 ko, got $COUNT"; exit 1; }
 
+          echo "--- required native libraries ---"
+          for library in libkernelsu.so libadbroot.so; do
+            unzip -Z1 "$APK" | grep -Fx "lib/arm64-v8a/$library" \
+              || { echo "FAIL: missing lib/arm64-v8a/$library; this APK will fail during app startup"; exit 1; }
+            echo "FOUND lib/arm64-v8a/$library"
+          done
+
           echo "--- byte-for-byte check against sources ---"
           rm -rf /tmp/ko-check && mkdir -p /tmp/ko-check
           unzip -j -o "$APK" 'assets/kernel/*.ko' -d /tmp/ko-check > /dev/null
@@ -118,7 +124,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: hui-manager-debug
+          name: hui-manager-debug-full-native
           path: manager/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
@@ -132,42 +138,3 @@ jobs:
             manager/app/build/reports/**
             manager/build/reports/**
           if-no-files-found: ignore
-
-
-  # 打 tag 时把同一次构建的 APK 直接挂到 Release 上。
-  # 用 debug 签名，不依赖仓库 secrets；CI 的上传速度也比本机稳得多。
-  publish:
-    if: startsWith(github.ref, 'refs/tags/v')
-    # 顶层 defaults.run.working-directory 指向 manager，而发布 job 不 checkout 源码，
-    # 那个目录不存在会让 shell 起不来（bash: No such file or directory），这里覆盖回仓库根。
-    defaults:
-      run:
-        working-directory: .
-    needs: assemble
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Download APK artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: hui-manager-debug
-          path: dist
-
-      # download-artifact 会保留 upload 时的目录层级（manager/app/build/...），
-      # 这里先把 apk 收拢到 dist 根目录，后面的 files 才能用通配符匹配到。
-      - name: Checksums
-        run: |
-          find dist -name "*.apk" -type f -exec cp -f {} dist/ \;
-          cd dist
-          ls -lh *.apk
-          sha256sum ./*.apk > SHA256SUMS.txt
-          cat SHA256SUMS.txt
-
-      - name: Publish to release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            dist/*.apk
-            dist/SHA256SUMS.txt
-          fail_on_unmatched_files: true
