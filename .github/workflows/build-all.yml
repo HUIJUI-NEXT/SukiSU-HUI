@@ -29,7 +29,7 @@ on:
         default: true
         type: boolean
       release_build:
-        description: '构建签名正式 APK（只上传 Actions 产物，不发布 Release）'
+        description: '使用正式证书身份（有 APK：CI 签名；无 APK：只构建正式原生组件）'
         required: false
         default: false
         type: boolean
@@ -80,8 +80,8 @@ jobs:
             build_type=release
             release_version="${GITHUB_REF_NAME#v}"
           elif [[ "$REQUESTED_RELEASE" == true ]]; then
-            if [[ "$GITHUB_REF" != refs/heads/main || "$REQUESTED_MANAGER" != true ]]; then
-              echo "::error::Manual Release requires the main branch and build_manager enabled"
+            if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+              echo "::error::Manual Release requires the main branch"
               exit 1
             fi
             build_type=release
@@ -129,6 +129,9 @@ jobs:
             echo "KMI: \`$kmis\`"
             echo "Architecture: arm64 (x86_64 kernel headers are not in the DDK images)"
             echo "Manager build: $build_type $release_version"
+            if [[ "$REQUESTED_MANAGER" == false ]]; then
+              echo "Native inputs only; no APK will be built or signed in Actions."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
   # ------------------------------------------------------- 内核模块（每 KMI）

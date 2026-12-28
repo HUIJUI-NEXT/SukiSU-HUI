@@ -110,6 +110,8 @@ x86_64 的 `.ko` 目前编不出来：CI 用的 `ghcr.io/ylarod/ddk*` 镜像只�
 
 仓库所有者需先在 Actions Secrets 配置 `HUI_RELEASE_KEYSTORE_BASE64`、`HUI_RELEASE_KEYSTORE_PASSWORD`、`HUI_RELEASE_KEY_ALIAS` 和 `HUI_RELEASE_KEY_PASSWORD`。签名证书不匹配时会停止构建，不会退回调试签名。
 
+不上传私钥时，打开 `release_build`、关闭 `build_manager` 并将 `kmi` 留空。GitHub 只生成采用正式公开证书身份的八个 `.ko` 和 `ksud`。将它们放入同提交的构建目录，在本机用对应长期密钥运行 `:app:assembleRelease -PHUI_VERSION_NAME=3.0.0rel`。签名校验仍然必需；组件压缩包不是正式 APK。
+
 ## 从源码构建
 
 ```bash
