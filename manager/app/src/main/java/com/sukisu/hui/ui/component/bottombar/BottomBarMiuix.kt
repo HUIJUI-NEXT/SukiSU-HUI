@@ -77,14 +77,6 @@ fun BottomBarMiuix(
             bottomBarIcons[destination.key],
         )
     }
-    // 诊断：导航项数量必须等于 MainPagerConfig.PAGE_COUNT，否则会出现
-    // “页面能切到、但底栏没有对应入口”的错位。日志只在数量不符时打出。
-    if (items.size != com.sukisu.hui.ui.viewmodel.MainPagerConfig.PAGE_COUNT) {
-        android.util.Log.w(
-            "BottomBar",
-            "destination=${items.size} pages=${com.sukisu.hui.ui.viewmodel.MainPagerConfig.PAGE_COUNT}",
-        )
-    }
     if (!enableFloatingBottomBar) {
         BlurredBar(blurBackdrop, progressiveGradient = ProgressiveBlur.Bottom) {
             NavigationBar(
@@ -238,11 +230,7 @@ enum class BottomBarDestination(
     Home(CustomTextKey.PAGE_HOME, Icons.Rounded.Cottage, "home"),
     SuperUser(CustomTextKey.PAGE_SUPERUSER, Icons.Rounded.Security, "superuser"),
     Module(CustomTextKey.PAGE_MODULES, Icons.Rounded.Extension, "module"),
-    // 设置必须留在 Assistant 之前：它的 ordinal 被 AiFeatureCatalog 等处以
-    // ManagerAiTarget.Tab(BottomBarDestination.Setting) 的形式引用，插入 AI 会
-    // 让“设置”指向 AI 页。AI 追加在末尾，既有索引全部不变。
     Setting(CustomTextKey.PAGE_SETTINGS, Icons.Rounded.Settings, "setting"),
-    Assistant(CustomTextKey.PAGE_ASSISTANT, Icons.Rounded.AutoAwesome, "assistant"),
     Agent(CustomTextKey.PAGE_AGENT, Icons.Rounded.AutoAwesome, "agent")
 }
 

@@ -229,7 +229,6 @@ class SettingsViewModel(
             autoDeleteUpdateApk = repo.autoDeleteUpdateApk,
             showFullStatus = repo.showFullStatus,
             hideHomeWarnings = repo.hideHomeWarnings,
-            showAiHomeCard = repo.showAiHomeCard,
         )
     }
 
@@ -2776,11 +2775,6 @@ homePillScale = repo.homePillScale,
         _uiState.update { it.copy(hideHomeWarnings = enabled) }
     }
 
-    fun setShowAiHomeCard(enabled: Boolean) {
-        repo.showAiHomeCard = enabled
-        _uiState.update { it.copy(showAiHomeCard = enabled) }
-    }
-
     fun setSuCompatMode(mode: Int) {
         viewModelScope.launch(Dispatchers.IO) {
             when (mode) {
@@ -3019,7 +3013,6 @@ homePillScale = homePillScale,
             detailsSectionExpanded = detailsSectionExpanded,
             showFullStatus = showFullStatus,
             hideHomeWarnings = hideHomeWarnings,
-            showAiHomeCard = showAiHomeCard,
             moduleDescriptionMaxLines = moduleDescriptionMaxLines,
             appearance = appearance,
             customAppearanceJson = customAppearanceJson,

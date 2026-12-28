@@ -33,8 +33,7 @@ class Navigator(
 
     /**
      * Navigate without silently ignoring an existing destination: if the key
-     * is already on the stack, pop back to it; otherwise push it. Used by the
-     * AI assistant's precise deep links.
+     * is already on the stack, pop back to it; otherwise push it.
      */
     fun navigateTo(key: NavKey) {
         if (backStack.lastOrNull() == key) return

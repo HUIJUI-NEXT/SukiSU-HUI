@@ -65,7 +65,6 @@ fun NavigationRailMaterial(
         Triple(CustomTextKey.PAGE_SUPERUSER, Icons.Filled.Shield, Icons.Outlined.Shield),
         Triple(CustomTextKey.PAGE_MODULES, Icons.Filled.Extension, Icons.Outlined.Extension),
         Triple(CustomTextKey.PAGE_SETTINGS, Icons.Filled.Settings, Icons.Outlined.Settings),
-        Triple(CustomTextKey.PAGE_ASSISTANT, Icons.Filled.AutoAwesome, Icons.Outlined.Star),
         Triple(CustomTextKey.PAGE_AGENT, Icons.Filled.AutoAwesome, Icons.Outlined.Star)
     )
 

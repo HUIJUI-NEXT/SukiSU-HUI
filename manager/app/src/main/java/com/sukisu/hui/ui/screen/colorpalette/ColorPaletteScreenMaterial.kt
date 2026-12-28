@@ -3,8 +3,6 @@ package com.sukisu.hui.ui.screen.colorpalette
 import com.sukisu.hui.design.tokens.HuiSpacing
 import com.sukisu.hui.design.tokens.HuiRadius
 import android.annotation.SuppressLint
-import com.sukisu.hui.ai.api.R as AiR
-import com.sukisu.hui.ai.api.AiFeatureBridge
 import android.net.Uri
 import java.io.File
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -988,17 +986,6 @@ fun ColorPaletteScreenMaterial(
                             checked = state.hideHomeWarnings,
                             onCheckedChange = actions.onSetHideHomeWarnings
                         )
-                    }
-                    if (AiFeatureBridge.isAvailable) {
-                        item(visible = true) {
-                            SegmentedSwitchItem(
-                                icon = Icons.Rounded.AutoAwesome,
-                                title = stringResource(id = AiR.string.ai_show_home_card),
-                                summary = stringResource(id = AiR.string.ai_show_home_card_summary),
-                                checked = state.showAiHomeCard,
-                                onCheckedChange = actions.onSetShowAiHomeCard
-                            )
-                        }
                     }
                 }
             }

@@ -44,9 +44,7 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation("androidx.compose.foundation:foundation")
     implementation(libs.androidx.compose.material3)
-    // The HUI host bundles its generated icon collection; this is compile-only to avoid
-    // packaging a second copy of the same androidx Compose icon classes into the APK.
-    compileOnly(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.core.ktx)

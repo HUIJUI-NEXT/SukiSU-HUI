@@ -3,7 +3,10 @@ package com.sukisu.hui.ui.screen.flash
 import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.LocalActivity
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -14,6 +17,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -21,7 +25,6 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.sukisu.hui.Natives
 import com.sukisu.hui.R
 import com.sukisu.hui.data.repository.isSoftRebootPreferred
 import com.sukisu.hui.hotops.TaskCenterRegistry
@@ -30,6 +33,7 @@ import com.sukisu.hui.hotops.TaskRisk
 import com.sukisu.hui.ui.LocalUiMode
 import com.sukisu.hui.ui.UiMode
 import com.sukisu.hui.ui.navigation3.LocalNavigator
+import com.sukisu.hui.ui.theme.MaterialExpressivePalette
 import com.sukisu.hui.ui.util.reboot
 import java.io.File
 import kotlinx.coroutines.delay
@@ -37,6 +41,11 @@ import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun FlashScreen(flashIt: FlashIt, onBackEnabledChange: (Boolean) -> Unit) {
+    if (flashIt is FlashIt.PatchLocalImage) {
+        MaterialExpressivePalette { OfflineImagePatchScreen(flashIt, onBackEnabledChange) }
+        return
+    }
+
     val navigator = LocalNavigator.current
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -49,15 +58,26 @@ fun FlashScreen(flashIt: FlashIt, onBackEnabledChange: (Boolean) -> Unit) {
     var showRebootAction by rememberSaveable { mutableStateOf(false) }
     var flashingStatus by rememberSaveable { mutableStateOf(FlashingStatus.FLASHING) }
     var actionInProgress by rememberSaveable { mutableStateOf(false) }
-    val needJailbreakWarning = flashIt is FlashIt.FlashBoot && Natives.isLateLoadMode
+    val directInstall = flashIt as? FlashIt.FlashBoot
+    var directConfirmed by remember(flashIt) { mutableStateOf(false) }
     // Soft reboot keeps the jailbreak and still applies modules
     val softReboot = flashIt is FlashIt.FlashModules && isSoftRebootPreferred()
     var flashingEnabled by rememberSaveable {
-        mutableStateOf(!needJailbreakWarning && flashIt !is FlashIt.FlashModules)
+        mutableStateOf(directInstall == null && flashIt !is FlashIt.FlashModules)
     }
     val uiMode = LocalUiMode.current
     val snackbarHost = remember { SnackbarHostState() }
-    val backEnabled = flashingStatus != FlashingStatus.FLASHING
+    val awaitingDirectConfirmation = directInstall != null && !directConfirmed &&
+        flashingStatus == FlashingStatus.FLASHING && text.isEmpty()
+    val backEnabled = awaitingDirectConfirmation || flashingStatus != FlashingStatus.FLASHING
+
+    LaunchedEffect(directInstall) {
+        if (directInstall != null && !directConfirmed && text.isNotEmpty() && flashingStatus == FlashingStatus.FLASHING) {
+            text += "\n" + context.getString(R.string.install_direct_result_unknown)
+            showRebootAction = false
+            flashingStatus = FlashingStatus.FAILED
+        }
+    }
 
     SideEffect { onBackEnabledChange(backEnabled) }
     NavigationBackHandler(
@@ -108,7 +128,7 @@ fun FlashScreen(flashIt: FlashIt, onBackEnabledChange: (Boolean) -> Unit) {
         onTextUpdate = { text = it },
         onShowRebootChange = { showRebootAction = it },
         onFlashingStatusChange = { flashingStatus = it },
-        enabled = flashingEnabled,
+        enabled = if (directInstall != null) directConfirmed else flashingEnabled,
     )
 
     LaunchedEffect(flashingStatus, flashIt) {
@@ -131,7 +151,7 @@ fun FlashScreen(flashIt: FlashIt, onBackEnabledChange: (Boolean) -> Unit) {
         text = text,
         showRebootAction = showRebootAction,
         flashingStatus = flashingStatus,
-        showJailbreakWarning = needJailbreakWarning && !flashingEnabled,
+        showJailbreakWarning = false,
         rebootLabelRes = if (softReboot) R.string.reboot_soft else R.string.reboot,
         actionInProgress = actionInProgress,
     )
@@ -154,5 +174,20 @@ fun FlashScreen(flashIt: FlashIt, onBackEnabledChange: (Boolean) -> Unit) {
     when (LocalUiMode.current) {
         UiMode.Miuix -> FlashScreenMiuix(state, actions)
         UiMode.Material -> FlashScreenMaterial(state, actions, snackbarHost)
+    }
+    if (awaitingDirectConfirmation) {
+        MaterialExpressivePalette {
+            AlertDialog(
+                onDismissRequest = { navigator.pop() },
+                title = { Text(stringResource(R.string.install_direct_title)) },
+                text = { Text(stringResource(R.string.install_direct_confirm, directInstall.partition.orEmpty())) },
+                confirmButton = {
+                    TextButton(onClick = { directConfirmed = true }) { Text(stringResource(R.string.install)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { navigator.pop() }) { Text(stringResource(android.R.string.cancel)) }
+                },
+            )
+        }
     }
 }

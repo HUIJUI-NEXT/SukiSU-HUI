@@ -140,7 +140,6 @@ fun HomePager(
         onCiUpdateClick = { startUpdate(true) },
         onReleaseUpdateClick = { startUpdate(false) },
         onOpenVersionSpoof = { navigator.push(Route.VersionSpoof) },
-        onOpenAi = { navigator.push(Route.AiAssistant) },
         onOpenThemeStore = {
             themeStoreConfirmDialog.showConfirm(
                 title = themeStoreTitle,

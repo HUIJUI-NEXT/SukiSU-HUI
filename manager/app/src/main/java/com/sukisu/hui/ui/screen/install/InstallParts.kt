@@ -36,8 +36,10 @@ import com.sukisu.hui.data.kernel.BundledKernels
 import com.sukisu.hui.getKernelVersion
 import com.sukisu.hui.ui.LocalUiMode
 import com.sukisu.hui.ui.UiMode
-import com.sukisu.hui.ui.component.choosekmidialog.ChooseKmiDialog
+import com.sukisu.hui.ui.component.dialog.ConfirmDialogHandle
+import com.sukisu.hui.ui.component.dialog.ConfirmResult
 import com.sukisu.hui.ui.component.dialog.DownloadDialog
+import com.sukisu.hui.ui.component.dialog.rememberConfirmDialog
 import com.sukisu.hui.ui.component.dialog.rememberLoadingDialog
 import com.sukisu.hui.ui.kernelFlash.AnyKernel3State
 import com.sukisu.hui.ui.kernelFlash.KpmPatchOption
@@ -47,20 +49,15 @@ import com.sukisu.hui.ui.navigation3.LocalNavigator
 import com.sukisu.hui.ui.navigation3.Navigator
 import com.sukisu.hui.ui.navigation3.Route
 import com.sukisu.hui.ui.screen.flash.FlashIt
-import com.sukisu.hui.ui.screen.susfs.util.SuSFSManager
-import com.sukisu.hui.ui.util.BootConfig
 import com.sukisu.hui.ui.util.LkmSelection
 import com.sukisu.hui.ui.util.getAvailablePartitions
-import com.sukisu.hui.ui.util.getBootConfig
-import com.sukisu.hui.ui.util.getCurrentKmi
 import com.sukisu.hui.ui.util.getDefaultPartition
-import com.sukisu.hui.ui.util.getLoadedBlockableModules
 import com.sukisu.hui.ui.util.getSlotSuffix
+import com.sukisu.hui.ui.util.huiInstallHelper
 import com.sukisu.hui.ui.util.isAbDevice
-import com.sukisu.hui.ui.util.isBlockModulesValid
 
 import com.sukisu.hui.ui.util.probeRemoteBootPartitions
-import com.sukisu.hui.ui.util.rootAvailable
+import com.topjohnwu.superuser.Shell
 import top.yukonga.miuix.kmp.basic.SnackbarHostState as MiuixSnackbarHostState
 
 /**
@@ -89,29 +86,14 @@ private class InstallFormState(
     val lkmSelection: MutableState<LkmSelection>,
     val partitionSelectionIndex: MutableState<Int>,
     val hasCustomSelected: MutableState<Boolean>,
-    val showChooseKmiDialog: MutableState<Boolean>,
-    val advancedOptionsShown: MutableState<Boolean>,
-    val allowShell: MutableState<Boolean>,
-    val enableAdb: MutableState<Boolean>,
-    val forceBackup: MutableState<Boolean>,
     val kpmPatchOption: MutableState<KpmPatchOption>,
     val kpmBootExpanded: MutableState<Boolean>,
     val kpmBootUri: MutableState<Uri?>,
-    val blockModulesEnabled: MutableState<Boolean>,
-    val blockModules: MutableState<String>,
-    val blockModulesPrefilled: MutableState<Boolean>,
-) {
-    /**
-     * Blocking a module the device needs can bootloop it, so nothing is blocked unless the user
-     * explicitly opts in.
-     */
-    val effectiveBlockModules: String
-        get() = if (blockModulesEnabled.value) blockModules.value else ""
-}
+)
 
 @Composable
 private fun rememberInstallFormState(): InstallFormState {
-    val form = InstallFormState(
+    return InstallFormState(
         installMethodState = rememberSaveable { mutableStateOf<InstallMethod?>(null) },
         downloadDialogShown = rememberSaveable { mutableStateOf(false) },
         remotePartitions = rememberSaveable { mutableStateOf(emptyList<String>()) },
@@ -119,32 +101,10 @@ private fun rememberInstallFormState(): InstallFormState {
         lkmSelection = rememberSaveable { mutableStateOf<LkmSelection>(LkmSelection.KmiNone) },
         partitionSelectionIndex = rememberSaveable { mutableIntStateOf(0) },
         hasCustomSelected = rememberSaveable { mutableStateOf(false) },
-        showChooseKmiDialog = rememberSaveable { mutableStateOf(false) },
-        advancedOptionsShown = rememberSaveable { mutableStateOf(false) },
-        allowShell = rememberSaveable { mutableStateOf(false) },
-        enableAdb = rememberSaveable { mutableStateOf(false) },
-        forceBackup = rememberSaveable { mutableStateOf(false) },
         kpmPatchOption = rememberSaveable { mutableStateOf(KpmPatchOption.FOLLOW_KERNEL) },
         kpmBootExpanded = rememberSaveable { mutableStateOf(false) },
         kpmBootUri = rememberSaveable { mutableStateOf<Uri?>(null) },
-        blockModulesEnabled = rememberSaveable { mutableStateOf(false) },
-        blockModules = rememberSaveable { mutableStateOf("") },
-        blockModulesPrefilled = rememberSaveable { mutableStateOf(false) },
     )
-
-    // Pre-fill the block list with the known anti-root modules actually loaded on this device,
-    // once. It only takes effect once the user opts in.
-    LaunchedEffect(Unit) {
-        if (!form.blockModulesPrefilled.value) {
-            form.blockModulesPrefilled.value = true
-            val detected = getLoadedBlockableModules()
-            if (detected.isNotEmpty() && form.blockModules.value.isBlank()) {
-                form.blockModules.value = detected.joinToString(",")
-            }
-        }
-    }
-
-    return form
 }
 
 /** Device facts the screen cannot change, plus the partition list they derive from. */
@@ -153,25 +113,33 @@ private class InstallProfile(
     val partitions: List<String>,
     val defaultPartition: String,
     val rootAvailable: Boolean,
+    val rootProbeFailed: Boolean,
     val isAb: Boolean,
     val isGki: Boolean,
     val slotSuffix: String,
-    val isOta: Boolean,
     val defaultIndex: Int,
     val canPatchKpm: Boolean,
 )
 
 @Composable
-private fun rememberInstallProfile(installMethod: InstallMethod?): InstallProfile {
-    val currentKmi by produceState(initialValue = "") { value = getCurrentKmi() }
-    val partitions by produceState(initialValue = emptyList<String>()) { value = getAvailablePartitions() }
-    val defaultPartition by produceState(initialValue = "") { value = getDefaultPartition() }
-    val hasRoot by produceState(initialValue = false) { value = rootAvailable() }
-    val isAb by produceState(initialValue = false) { value = isAbDevice() }
+private fun rememberInstallProfile(installMethod: InstallMethod?, helperAvailable: Boolean): InstallProfile {
+    val deviceMode = (installMethod is InstallMethod.DirectInstall && helperAvailable) ||
+        installMethod is InstallMethod.HorizonKernel
+    val rootGranted by produceState<Boolean?>(initialValue = null, deviceMode) {
+        value = if (deviceMode) hasFreshRoot() else null
+    }
+    val hasRoot = deviceMode && rootGranted == true
+    val currentKmi = remember { BundledKernels.runningKmi() }
+    val partitions by produceState(initialValue = emptyList<String>(), hasRoot) {
+        value = if (hasRoot) getAvailablePartitions().filter(::isDirectInstallPartition) else emptyList()
+    }
+    val defaultPartition by produceState(initialValue = "", hasRoot) { value = if (hasRoot) getDefaultPartition() else "" }
+    val isAb by produceState(initialValue = false, hasRoot) { value = hasRoot && isAbDevice() }
     val isGki by produceState(initialValue = false) { value = getKernelVersion().isGKI() }
 
-    val isOta = installMethod is InstallMethod.DirectInstallToInactiveSlot
-    val slotSuffix by produceState(initialValue = "", isOta) { value = getSlotSuffix(isOta) }
+    val slotSuffix by produceState(initialValue = "", hasRoot) {
+        value = if (hasRoot) getSlotSuffix(false) else ""
+    }
     val defaultIndex = remember(partitions, defaultPartition) {
         partitions.indexOf(defaultPartition).coerceAtLeast(0)
     }
@@ -181,13 +149,17 @@ private fun rememberInstallProfile(installMethod: InstallMethod?): InstallProfil
         partitions = partitions,
         defaultPartition = defaultPartition,
         rootAvailable = hasRoot,
+        rootProbeFailed = deviceMode && rootGranted == false,
         isAb = isAb,
         isGki = isGki,
         slotSuffix = slotSuffix,
-        isOta = isOta,
         defaultIndex = defaultIndex,
         canPatchKpm = Build.SUPPORTED_ABIS.contains("arm64-v8a"),
     )
+}
+
+private suspend fun hasFreshRoot(): Boolean = withContext(Dispatchers.IO) {
+    runCatching { Shell.Builder.create().build("su").use { it.isRoot } }.getOrDefault(false)
 }
 
 @Composable
@@ -212,97 +184,18 @@ private fun SyncPartitionSelectionEffect(form: InstallFormState, profile: Instal
     }
 }
 
-/** Kernel spoof fields; the kernel config stored in the boot image seeds them once. */
-private class SpoofConfig(
-    val enabled: Boolean,
-    val release: String,
-    val version: String,
-    val onEnabledChange: (Boolean) -> Unit,
-    val onReleaseChange: (String) -> Unit,
-    val onVersionChange: (String) -> Unit,
-) {
-    val effectiveRelease: String get() = if (enabled) release else ""
-    val effectiveVersion: String get() = if (enabled) version else ""
-}
-
-@Composable
-private fun rememberSpoofConfig(rootAvailable: Boolean, scope: CoroutineScope): SpoofConfig {
-    // Read the configuration from the boot image ksu_config
-    val bootConfig by produceState(initialValue = BootConfig()) { value = getBootConfig() }
-    var spoofEnabled by rememberSaveable { mutableStateOf(false) }
-    var spoofRelease by rememberSaveable { mutableStateOf("") }
-    var spoofVersion by rememberSaveable { mutableStateOf("") }
-
-    LaunchedEffect(bootConfig) {
-        // Reading ksu_config is a shell round-trip. Do it here instead of in the
-        // state initialiser so the first frame is not blocked on ksud.
-        if (spoofRelease.isBlank()) spoofRelease = SuSFSManager.getKernelSpoofRelease()
-        if (spoofVersion.isBlank()) spoofVersion = SuSFSManager.getKernelSpoofVersion()
-        // boot 镜像里已有伪装配置时，默认打开开关，避免静默覆盖
-        if (bootConfig.spoofRelease.isNotEmpty() || bootConfig.spoofVersion.isNotEmpty()) {
-            spoofEnabled = true
-        }
-        spoofRelease = bootConfig.spoofRelease.ifEmpty { spoofRelease }
-        spoofVersion = bootConfig.spoofVersion.ifEmpty { spoofVersion }
-    }
-
-    return SpoofConfig(
-        enabled = spoofEnabled,
-        release = spoofRelease,
-        version = spoofVersion,
-        onEnabledChange = { enabled ->
-            spoofEnabled = enabled
-            if (!enabled) {
-                // 关闭开关时清空已填写的值
-                spoofRelease = ""
-                spoofVersion = ""
-                if (rootAvailable) {
-                    scope.launch {
-                        runCatching {
-                            SuSFSManager.saveUnameValue("default")
-                            SuSFSManager.saveBuildTimeValue("default")
-                        }
-                    }
-                }
-            }
-        },
-        onReleaseChange = { release ->
-            spoofRelease = release
-            if (rootAvailable) {
-                scope.launch {
-                    runCatching {
-                        SuSFSManager.saveUnameValue(release.trim().ifBlank { "default" })
-                    }
-                }
-            }
-        },
-        onVersionChange = { version ->
-            spoofVersion = version
-            if (rootAvailable) {
-                scope.launch {
-                    runCatching {
-                        SuSFSManager.saveBuildTimeValue(version.trim().ifBlank { "default" })
-                    }
-                }
-            }
-        },
-    )
-}
-
 /** The three user-facing strings that also key the install-method list. */
 private class InstallStrings(
     val selectFileTip: String,
     val downloadFileMsg: String,
     val horizonKernelSummary: String,
-    val blockModulesInvalid: String,
 )
 
 @Composable
-private fun rememberInstallStrings(defaultPartition: String): InstallStrings = InstallStrings(
-    selectFileTip = stringResource(id = R.string.select_file_tip, defaultPartition),
+private fun rememberInstallStrings(): InstallStrings = InstallStrings(
+    selectFileTip = stringResource(R.string.install_offline_summary),
     downloadFileMsg = stringResource(id = R.string.download_dialog_msg),
     horizonKernelSummary = stringResource(R.string.horizon_kernel_summary),
-    blockModulesInvalid = stringResource(R.string.install_block_modules_invalid),
 )
 
 @Composable
@@ -310,27 +203,18 @@ private fun rememberInstallMethodOptions(
     profile: InstallProfile,
     strings: InstallStrings,
 ): List<InstallMethod> = remember(
-    profile.rootAvailable,
-    profile.isAb,
     profile.isGki,
     strings.selectFileTip,
     strings.downloadFileMsg,
     strings.horizonKernelSummary,
 ) {
     buildList<InstallMethod> {
-        // LKM boot-image patching needs a GKI 5.10+ kernel. Pre-5.10 kernels cannot load the
-        // bundled module, so only AnyKernel3 (kernel image replacement) is offered there.
+        add(InstallMethod.SelectFile(summary = strings.selectFileTip))
         if (profile.isGki) {
-            add(InstallMethod.SelectFile(summary = strings.selectFileTip))
             add(InstallMethod.DownloadFile(summary = strings.downloadFileMsg))
-            if (profile.rootAvailable) {
-                add(InstallMethod.DirectInstall)
-                if (profile.isAb) add(InstallMethod.DirectInstallToInactiveSlot)
-            }
+            add(InstallMethod.DirectInstall)
         }
-        if (profile.rootAvailable) {
-            add(InstallMethod.HorizonKernel(summary = strings.horizonKernelSummary))
-        }
+        add(InstallMethod.HorizonKernel(summary = strings.horizonKernelSummary))
     }
 }
 
@@ -415,20 +299,6 @@ private fun kpmBootPickerIntent(): Intent = Intent(Intent.ACTION_GET_CONTENT).ap
 }
 
 @Composable
-private fun InstallChooseKmiDialog(form: InstallFormState, onInstall: () -> Unit) {
-    ChooseKmiDialog(
-        show = form.showChooseKmiDialog.value,
-        onDismissRequest = { form.showChooseKmiDialog.value = false },
-        onSelected = { kmi ->
-            kmi?.let {
-                form.lkmSelection.value = LkmSelection.KmiString(it)
-                onInstall()
-            }
-        }
-    )
-}
-
-@Composable
 private fun InstallDownloadDialog(
     form: InstallFormState,
     profile: InstallProfile,
@@ -504,123 +374,144 @@ private fun installMessageSender(
     }
 }
 
-/**
- * Runs the install decision: standalone KPM patch, block-list validation, then the matching
- * flash route. Kept out of the composable because every branch ends in navigation.
- */
-private fun performInstall(
+private suspend fun performInstall(
     form: InstallFormState,
     profile: InstallProfile,
-    spoof: SpoofConfig,
-    strings: InstallStrings,
+    context: Context,
     resources: Resources,
     showMessage: (String) -> Unit,
     navigator: Navigator,
+    confirmDialog: ConfirmDialogHandle,
 ) {
-    val installMethod = form.installMethodState.value
+    val method = form.installMethodState.value
     val kpmPatchOption = form.kpmPatchOption.value
-    val kpmEnabled = kpmPatchOption.enabled
-    val kpmUndo = kpmPatchOption.undo
     val kpmBootUri = form.kpmBootUri.value
-    val isStandaloneKpm = installMethod == null && profile.canPatchKpm && kpmEnabled
-
-    if (isStandaloneKpm) {
-        navigator.push(Route.Flash(FlashIt.PatchKpmBoot(boot = kpmBootUri, undo = kpmUndo)))
-        return
-    }
-    if (!isBlockModulesValid(form.effectiveBlockModules)) {
-        showMessage(strings.blockModulesInvalid)
-        return
-    }
-
-    // 只选了一个 .ko、没选安装方式：直接把它装进当前系统（LKM 直装）。
-    // 之前这条分支根本不存在，选完内置模块按“下一步”什么都没发生。
-    val method = installMethod
-    if (method == null) {
-        if (form.lkmSelection.value == LkmSelection.KmiNone) {
-            showMessage(resources.getString(R.string.install_select_lkm_first))
-            return
-        }
-        navigator.push(
-            Route.Flash(
-                FlashIt.FlashBoot(
-                    boot = null,
-                    kpmEnabled = false,
-                    kpmUndo = false,
-                    kpmBoot = null,
-                    lkm = form.lkmSelection.value,
-                    ota = false,
-                    partition = profile.partitions.getOrNull(form.partitionSelectionIndex.value),
-                    allowShell = form.allowShell.value,
-                    enableAdb = form.enableAdb.value,
-                    backup = false,
-                    blockModules = form.effectiveBlockModules,
-                    spoofRelease = spoof.effectiveRelease.trim(),
-                    spoofVersion = spoof.effectiveVersion.trim(),
-                )
-            )
-        )
-        return
-    }
-    if (kpmEnabled && method is InstallMethod.DirectInstallToInactiveSlot) {
-        showMessage(resources.getString(R.string.install_kpm_inactive_unsupported))
-        return
-    }
 
     when (method) {
-        is InstallMethod.HorizonKernel -> method.uri?.let { uri ->
+        null -> {
+            val image = kpmBootUri ?: return
+            if (!profile.canPatchKpm || !kpmPatchOption.enabled) return
+            if (!withContext(Dispatchers.IO) { isReadableBootImage(context, image) }) {
+                showMessage(resources.getString(R.string.kpm_image_file_not_found))
+                return
+            }
+            if (!hasFreshRoot()) {
+                showMessage(resources.getString(R.string.root_required))
+                return
+            }
+            navigator.push(Route.Flash(FlashIt.PatchKpmBoot(boot = image, undo = kpmPatchOption.undo)))
+        }
+        is InstallMethod.SelectFile -> {
+            val image = method.uri ?: return
+            if (huiInstallHelper(context) == null) {
+                showMessage(resources.getString(R.string.install_offline_helper_unavailable))
+                return
+            }
+            val module = form.lkmSelection.value as? LkmSelection.LkmUri
+            if (module == null || !withContext(Dispatchers.IO) {
+                    BundledKernels.isTrustedExtractedModule(context, module.uri)
+                }
+            ) {
+                showMessage(resources.getString(R.string.install_trusted_module_required))
+                return
+            }
+            if (!withContext(Dispatchers.IO) { isReadableBootImage(context, image) }) {
+                showMessage(resources.getString(R.string.install_image_unreadable))
+                return
+            }
+            if (form.installMethodState.value == method) {
+                navigator.push(Route.Flash(FlashIt.PatchLocalImage(boot = image, lkm = module)))
+            }
+        }
+        InstallMethod.DirectInstallToInactiveSlot -> return
+        InstallMethod.DirectInstall -> {
+            if (huiInstallHelper(context) == null) {
+                showMessage(resources.getString(R.string.install_offline_helper_unavailable))
+                return
+            }
+            if (!profile.rootAvailable) {
+                showMessage(resources.getString(R.string.root_required))
+                return
+            }
+            val partition = profile.partitions.getOrNull(form.partitionSelectionIndex.value)
+                ?.takeIf(::isDirectInstallPartition) ?: return
+            val module = withContext(Dispatchers.IO) {
+                val entry = BundledKernels.matchExact(context, profile.currentKmi)
+                entry?.let { BundledKernels.extract(context, it) }?.let(Uri::fromFile)
+                    ?.takeIf { BundledKernels.isCompatibleExtractedModule(context, it, profile.currentKmi) }
+            }
+            if (module == null) {
+                showMessage(resources.getString(R.string.install_trusted_module_required))
+                return
+            }
+            if (form.installMethodState.value != method) return
+            navigator.push(
+                Route.Flash(
+                    FlashIt.FlashBoot(
+                        boot = null,
+                        kpmEnabled = false,
+                        kpmUndo = false,
+                        kpmBoot = null,
+                        lkm = LkmSelection.LkmUri(module),
+                        ota = false,
+                        partition = partition,
+                        allowShell = false,
+                        enableAdb = false,
+                        backup = true,
+                        blockModules = "",
+                        spoofRelease = "",
+                        spoofVersion = "",
+                    )
+                )
+            )
+        }
+        is InstallMethod.HorizonKernel -> {
+            val uri = method.uri ?: return
+            val result = confirmDialog.awaitConfirm(
+                title = resources.getString(method.label),
+                content = resources.getString(R.string.horizon_kernel_summary),
+            )
+            if (result != ConfirmResult.Confirmed || form.installMethodState.value != method) return
+            if (!hasFreshRoot()) {
+                showMessage(resources.getString(R.string.root_required))
+                return
+            }
             navigator.push(
                 Route.KernelFlash(
                     kernelUri = uri,
                     selectedSlot = method.slot,
-                    kpmPatchEnabled = kpmPatchOption == KpmPatchOption.PATCH_KPM,
-                    kpmUndoPatch = kpmPatchOption == KpmPatchOption.UNDO_PATCH_KPM,
+                    kpmPatchEnabled = false,
+                    kpmUndoPatch = false,
                 )
             )
         }
 
         is InstallMethod.DownloadFile -> {
             val url = method.url ?: return
-            val partition = method.partition ?: return
+            val partition = method.partition?.takeIf(::isSafeInstallPartition) ?: return
+            if (url.isBlank() || !hasFreshRoot()) {
+                showMessage(resources.getString(R.string.root_required))
+                return
+            }
             navigator.push(
                 Route.Flash(
                     FlashIt.DownloadBoot(
                         url = url,
                         partition = partition,
-                        kpmEnabled = kpmEnabled,
-                        kpmUndo = kpmUndo,
-                        kpmBoot = kpmBootUri,
+                        kpmEnabled = false,
+                        kpmUndo = false,
+                        kpmBoot = null,
                         lkm = form.lkmSelection.value,
-                        allowShell = form.allowShell.value,
-                        enableAdb = form.enableAdb.value,
-                        backup = form.forceBackup.value,
-                        blockModules = form.effectiveBlockModules,
-                        spoofRelease = spoof.effectiveRelease.trim(),
-                        spoofVersion = spoof.effectiveVersion.trim(),
+                        allowShell = false,
+                        enableAdb = false,
+                        backup = false,
+                        blockModules = "",
+                        spoofRelease = "",
+                        spoofVersion = "",
                     )
                 )
             )
         }
-
-        else -> navigator.push(
-            Route.Flash(
-                FlashIt.FlashBoot(
-                    boot = if (method is InstallMethod.SelectFile) method.uri else null,
-                    kpmEnabled = kpmEnabled,
-                    kpmUndo = kpmUndo,
-                    kpmBoot = kpmBootUri,
-                    lkm = form.lkmSelection.value,
-                    ota = method is InstallMethod.DirectInstallToInactiveSlot,
-                    partition = profile.partitions.getOrNull(form.partitionSelectionIndex.value),
-                    allowShell = form.allowShell.value,
-                    enableAdb = form.enableAdb.value,
-                    backup = method is InstallMethod.SelectFile && form.forceBackup.value,
-                    blockModules = form.effectiveBlockModules,
-                    spoofRelease = spoof.effectiveRelease.trim(),
-                    spoofVersion = spoof.effectiveVersion.trim(),
-                )
-            )
-        )
     }
 }
 
@@ -630,28 +521,32 @@ private fun performInstall(
  */
 private fun installActions(
     form: InstallFormState,
-    profile: InstallProfile,
-    spoof: SpoofConfig,
     launchers: InstallLaunchers,
     anyKernel3: AnyKernel3State,
     onBack: () -> Unit,
     onUseBundledLkm: () -> Unit,
     onSelectBundledLkm: (BundledKernels.Entry) -> Unit,
+    onPatchHelperUnavailable: () -> Unit,
+    offlinePatchAvailable: Boolean,
     install: () -> Unit,
 ): InstallScreenActions = InstallScreenActions(
     onBack = onBack,
     onDownloadFile = { form.downloadDialogShown.value = true },
     onSelectMethod = { method ->
-        if (method is InstallMethod.HorizonKernel && method.uri != null) {
-            anyKernel3.onHorizonKernelSelected(method)
-        } else {
-            form.installMethodState.value = method
+        when {
+            method is InstallMethod.DirectInstall && !offlinePatchAvailable -> onPatchHelperUnavailable()
+            method is InstallMethod.DirectInstallToInactiveSlot -> Unit
+            method is InstallMethod.HorizonKernel && method.uri != null -> anyKernel3.onHorizonKernelSelected(method)
+            else -> form.installMethodState.value = method
         }
     },
     onSelectBootImage = { method ->
-        // 在打开文件选择器之前，先设置 installMethod
-        form.installMethodState.value = method
-        launchers.image.launch(imagePickerIntent())
+        if (method is InstallMethod.SelectFile && !offlinePatchAvailable) {
+            onPatchHelperUnavailable()
+        } else {
+            form.installMethodState.value = method
+            launchers.image.launch(imagePickerIntent())
+        }
     },
     onUploadLkm = { launchers.lkm.launch(lkmPickerIntent()) },
     onUseBundledLkm = onUseBundledLkm,
@@ -668,81 +563,47 @@ private fun installActions(
             form.partitionSelectionIndex.value = index
         }
     },
-    onNext = {
-        val isLkmSelected = form.lkmSelection.value != LkmSelection.KmiNone
-        val isKmiUnknown = profile.currentKmi.isBlank()
-        val isKmiUnresolved = when (form.installMethodState.value) {
-            // The download flow extracts the KMI itself; no manual selection needed.
-            is InstallMethod.DownloadFile -> false
-            is InstallMethod.SelectFile -> true
-            else -> isKmiUnknown
-        }
-        val isStandaloneKpm = form.installMethodState.value == null &&
-            profile.canPatchKpm && form.kpmPatchOption.value.enabled
-        if (!isStandaloneKpm && profile.isGki && !isLkmSelected && isKmiUnresolved &&
-            form.installMethodState.value !is InstallMethod.HorizonKernel
-        ) {
-            form.showChooseKmiDialog.value = true
-        } else {
-            install()
-        }
-    },
-    onAdvancedOptionsClicked = {
-        form.advancedOptionsShown.value = !form.advancedOptionsShown.value
-    },
+    onNext = install,
     onPatchKpmFile = { launchers.kpmBoot.launch(kpmBootPickerIntent()) },
     onKpmOptionChange = { form.kpmPatchOption.value = it },
     onToggleKpmBoot = { form.kpmBootExpanded.value = !form.kpmBootExpanded.value },
     onClearKpmBoot = { form.kpmBootUri.value = null },
-    onSelectAllowShell = { form.allowShell.value = it },
-    onSelectEnableAdb = { form.enableAdb.value = it },
-    onSelectForceBackup = { form.forceBackup.value = it },
     onHorizonKernelSelected = { method -> anyKernel3.onHorizonKernelSelected(method) },
     onReopenSlotDialog = { method -> anyKernel3.onReopenSlotDialog(method) },
-    onSelectBlockModules = { form.blockModulesEnabled.value = it },
-    onBlockModulesChange = { form.blockModules.value = it },
-    onSpoofEnabledChange = spoof.onEnabledChange,
-    onSpoofReleaseChange = spoof.onReleaseChange,
-    onSpoofVersionChange = spoof.onVersionChange,
 )
 
 private fun installUiState(
     form: InstallFormState,
     profile: InstallProfile,
-    spoof: SpoofConfig,
     displayPartitions: List<String>,
     remoteDisplayPartitions: List<String>,
     installMethodOptions: List<InstallMethod>,
     bundledKernels: List<BundledKernels.Entry>,
+    recommendedBundledKernelPath: String?,
+    offlinePatchAvailable: Boolean,
 ): InstallUiState = InstallUiState(
     installMethod = form.installMethodState.value,
     lkmSelection = form.lkmSelection.value,
     bundledKernels = bundledKernels,
+    recommendedBundledKernelPath = recommendedBundledKernelPath,
     partitionSelectionIndex = form.partitionSelectionIndex.value,
     displayPartitions = displayPartitions,
     remotePartitionSelectionIndex = form.remotePartitionSelectionIndex.value,
     remoteDisplayPartitions = remoteDisplayPartitions,
     currentKmi = profile.currentKmi,
+    isAb = profile.isAb,
+    isGki = profile.isGki,
     slotSuffix = profile.slotSuffix,
     installMethodOptions = installMethodOptions,
     canSelectPartition = form.installMethodState.value is InstallMethod.DirectInstall ||
-        form.installMethodState.value is InstallMethod.DirectInstallToInactiveSlot ||
         form.installMethodState.value is InstallMethod.DownloadFile,
-    advancedOptionsShown = form.advancedOptionsShown.value,
-    allowShell = form.allowShell.value,
-    enableAdb = form.enableAdb.value,
-    forceBackup = form.forceBackup.value,
-    canForceBackup = form.installMethodState.value is InstallMethod.SelectFile,
     kpmPatchOption = form.kpmPatchOption.value,
     kpmBootExpanded = form.kpmBootExpanded.value,
     kpmBootUri = form.kpmBootUri.value,
-    canPatchKpm = profile.canPatchKpm,
-    blockModulesEnabled = form.blockModulesEnabled.value,
-    blockModules = form.blockModules.value,
-    blockModulesValid = isBlockModulesValid(form.effectiveBlockModules),
-    spoofEnabled = spoof.enabled,
-    spoofRelease = spoof.release,
-    spoofVersion = spoof.version,
+    canPatchKpm = profile.canPatchKpm && form.installMethodState.value == null,
+    deviceInstallReady = offlinePatchAvailable && profile.rootAvailable && profile.currentKmi.isNotBlank() &&
+        isDirectInstallPartition(profile.partitions.getOrNull(form.partitionSelectionIndex.value)),
+    offlinePatchAvailable = offlinePatchAvailable,
 )
 
 @Composable
@@ -751,14 +612,18 @@ internal fun rememberInstallScreenBinding(preselectedKernelUri: Uri?): InstallSc
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
+    val confirmDialog = rememberConfirmDialog()
     val snackbarHost = remember { SnackbarHostState() }
     val miuixSnackbarHost = remember { MiuixSnackbarHostState() }
     val showMessage = installMessageSender(LocalUiMode.current, scope, snackbarHost, miuixSnackbarHost)
 
     val form = rememberInstallFormState()
-    val profile = rememberInstallProfile(form.installMethodState.value)
-    val spoof = rememberSpoofConfig(profile.rootAvailable, scope)
-    val strings = rememberInstallStrings(profile.defaultPartition)
+    val offlinePatchAvailable = remember(context) { huiInstallHelper(context) != null }
+    val profile = rememberInstallProfile(form.installMethodState.value, offlinePatchAvailable)
+    LaunchedEffect(profile.rootProbeFailed) {
+        if (profile.rootProbeFailed) showMessage(resources.getString(R.string.root_required))
+    }
+    val strings = rememberInstallStrings()
     val displayPartitions = rememberPartitionLabels(profile.partitions, profile.defaultPartition)
     val remoteDisplayPartitions =
         rememberPartitionLabels(form.remotePartitions.value, profile.defaultPartition)
@@ -782,17 +647,20 @@ internal fun rememberInstallScreenBinding(preselectedKernelUri: Uri?): InstallSc
     InstallSlotDialog(anyKernel3, profile.isAb)
     InstallDownloadDialog(form, profile, strings, scope, resources, showMessage)
 
-    // 内置内核模块：APK 的 assets/kernel 下按 8 个 KMI 编好的 kernelsu.ko。
-    // 全部列出来，推荐项（与本机匹配的那份）排最前 —— 用户不必自己去找 .ko。
-    // 选错 KMI 只是装不上，不致命；只给一个反而让人以为“没得选”。
-    val bundledKernels = remember(context) {
-        val recommended = BundledKernels.match(context)
-        val all = BundledKernels.list(context)
-        listOfNotNull(recommended) + all.filter { it.assetPath != recommended?.assetPath }
+    val trustedKernels by produceState(emptyList<BundledKernels.Entry>(), context, offlinePatchAvailable) {
+        value = if (offlinePatchAvailable) withContext(Dispatchers.IO) {
+            BundledKernels.list(context).filter { BundledKernels.matchExact(context, it.kmi) == it }
+        } else emptyList()
     }
+    val recommended = trustedKernels.firstOrNull { it.kmi == profile.currentKmi }
+    val bundledKernels = trustedKernels.sortedByDescending { it.assetPath == recommended?.assetPath }
     val selectBundledLkm: (BundledKernels.Entry) -> Unit = { entry ->
         scope.launch {
-            val file = withContext(Dispatchers.IO) { BundledKernels.extract(context, entry) }
+            val file = withContext(Dispatchers.IO) {
+                BundledKernels.extract(context, entry)?.takeIf {
+                    BundledKernels.isTrustedExtractedModule(context, Uri.fromFile(it))
+                }
+            }
             if (file == null) {
                 showMessage(resources.getString(R.string.install_bundled_lkm_failed))
             } else {
@@ -801,9 +669,8 @@ internal fun rememberInstallScreenBinding(preselectedKernelUri: Uri?): InstallSc
             }
         }
     }
-    // 首页/默认入口：直接取推荐的那份。
     val useBundledLkm: () -> Unit = {
-        val entry = bundledKernels.firstOrNull()
+        val entry = recommended
         if (entry == null) {
             showMessage(resources.getString(R.string.install_bundled_lkm_missing))
         } else {
@@ -811,27 +678,34 @@ internal fun rememberInstallScreenBinding(preselectedKernelUri: Uri?): InstallSc
         }
     }
 
-    val install = { performInstall(form, profile, spoof, strings, resources, showMessage, navigator) }
-    InstallChooseKmiDialog(form, install)
+    var installJob by remember { mutableStateOf<Job?>(null) }
+    val install: () -> Unit = {
+        if (installJob?.isActive != true) {
+            installJob = scope.launch {
+                performInstall(form, profile, context, resources, showMessage, navigator, confirmDialog)
+            }
+        }
+    }
 
     val state = installUiState(
         form = form,
         profile = profile,
-        spoof = spoof,
         displayPartitions = displayPartitions,
         remoteDisplayPartitions = remoteDisplayPartitions,
         installMethodOptions = methodOptions,
         bundledKernels = bundledKernels,
+        recommendedBundledKernelPath = recommended?.assetPath,
+        offlinePatchAvailable = offlinePatchAvailable,
     )
     val actions = installActions(
         form = form,
-        profile = profile,
-        spoof = spoof,
         launchers = launchers,
         anyKernel3 = anyKernel3,
         onBack = dropUnlessResumed { navigator.pop() },
         onUseBundledLkm = useBundledLkm,
         onSelectBundledLkm = selectBundledLkm,
+        onPatchHelperUnavailable = { showMessage(resources.getString(R.string.install_offline_helper_unavailable)) },
+        offlinePatchAvailable = offlinePatchAvailable,
         install = install,
     )
 

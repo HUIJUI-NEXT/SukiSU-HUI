@@ -54,7 +54,6 @@ data class HomeUiState(
     val superuserCount: Int? = null,
     val moduleCount: Int? = null,
     val kpmCount: Int? = null,
-    val showAiHomeCard: Boolean = false,
     val customHomeTitle: String = "",
     val homeCardImagePath: String = "",
     val hideHomeCardStatusText: Boolean = false,
@@ -137,6 +136,5 @@ data class HomeActions(
     val onCiUpdateClick: () -> Unit = {},
     val onReleaseUpdateClick: () -> Unit = {},
     val onOpenVersionSpoof: () -> Unit = {},
-    val onOpenAi: () -> Unit = {},
     val onOpenThemeStore: () -> Unit = {},
 )

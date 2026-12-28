@@ -50,7 +50,7 @@ help_text() {
 status_text() {
   printf '%s\n' \
     "HUIJUI root 管理器" "" \
-    "基于 SukiSU 的管理器分支，带主题商店、模块仓库、SuSFS/KPM 配置与 H123 助手。" \
+    "基于 SukiSU 的管理器分支，带主题商店、模块仓库、SuSFS/KPM 配置与内置 HUI Agent。" \
     "需要设备已通过 SukiSU 内核获得 root；没有内核时应用仍可打开，但功能受限。" "" \
     "刷入内核模块前请先备份 boot。"
 }

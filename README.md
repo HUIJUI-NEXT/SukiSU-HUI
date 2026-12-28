@@ -43,23 +43,27 @@
 
 ## 这是什么 / What is this
 
-**HUIJUI** 是 root 管理器的前端应用：不自己提供 root，而是连接已刷入设备的 SukiSU 内核（或 LKM 模块）
-来管理超级用户、模块与内核扩展。2.5.0 起把 **HCL Pro HUI 定制版**（Minecraft Java 版启动器）
+**SukiSU HUI** 是独立的 SukiSU 下游管理器。完整发行包包含配套 LKM 模块和安装组件：没有 Root 时可修补并导出镜像，
+已有 Root 且引导加载程序已解锁时可确认安装到当前槽位。2.5.0 起把 **HCL Pro HUI 定制版**（Minecraft Java 版启动器）
 合进了同一个 APK——两套框架各跑各的进程，点了就切过去，返回就回到管理器。
 
-**HUIJUI** is a front-end for kernel-level root: it does not provide root itself, it talks to an already
-flashed SukiSU kernel (or LKM module) to manage superusers, modules and kernel extensions. Since 2.5.0
+**SukiSU HUI** is an independent downstream SukiSU manager. The complete distribution includes matching LKM modules
+and an installer. It can export a patched image without Root, or install to the current slot after confirmation on an already-rooted device with an unlocked bootloader. Since 2.5.0
 the **HCL Pro HUI edition** (a Minecraft Java launcher) ships in the same APK — each framework has its
 own process, tap to switch, press back to return.
+
+管理器导航栏内置 **HUI Agent**，支持模型对话与项目工作区，无需 root，也无需安装独立应用。
+
+**HUI Agent** is built into the manager's navigation bar. Model chat and project workspaces run without root or a separate app.
 
 > 个人分支，非 SukiSU 官方发行版。刷写内核与模块均有风险，请先备份。
 > Personal fork, not an official SukiSU release. Flashing kernels and modules carries risk — back up first.
 
 ## 预览 / Preview
 
-| 管理器首页 | 超级用户 | H123 助手 | 启动器 |
+| 管理器首页 | 超级用户 | 模块 | 启动器 |
 |---|---|---|---|
-| ![home](docs/screenshots/home.png) | ![superuser](docs/screenshots/superuser.png) | ![assistant](docs/screenshots/assistant.png) | ![hcl](docs/screenshots/hcl.png) |
+| ![home](docs/screenshots/home.png) | ![superuser](docs/screenshots/superuser.png) | ![modules](docs/screenshots/modules.png) | ![hcl](docs/screenshots/hcl.png) |
 
 完整截图、功能清单、安装与构建说明，请看各语言文档：
 

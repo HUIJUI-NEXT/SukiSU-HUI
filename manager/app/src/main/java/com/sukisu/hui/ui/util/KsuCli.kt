@@ -279,7 +279,8 @@ fun uninstallModule(id: String): Boolean {
 internal fun flashWithIO(
     cmd: String,
     onStdout: (String) -> Unit,
-    onStderr: (String) -> Unit
+    onStderr: (String) -> Unit,
+    session: Shell? = null,
 ): Shell.Result {
 
     val stdoutCallback: CallbackList<String?> = object : CallbackList<String?>() {
@@ -294,9 +295,8 @@ internal fun flashWithIO(
         }
     }
 
-    return withNewRootShell {
-        newJob().add(cmd).to(stdoutCallback, stderrCallback).exec()
-    }
+    fun run(shell: Shell): Shell.Result = shell.newJob().add(cmd).to(stdoutCallback, stderrCallback).exec()
+    return if (session != null) run(session) else withNewRootShell { run(this) }
 }
 
 fun flashModule(

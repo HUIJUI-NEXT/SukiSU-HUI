@@ -37,8 +37,8 @@
 | | 管理器（HUI） | 启动器（HCL Pro HUI 定制版） |
 |---|---|---|
 | 进程 | `com.sukisu.hui` | `com.sukisu.hui:hcl`（+ `:jvm` 游戏进程） |
-| 职责 | root 授权、模块、内核扩展、主题、助手 | Minecraft Java 版实例管理、JRE 与渲染后端 |
-| 依赖 root | 是（没有内核时界面可浏览，功能明确标不可用） | 否，未授权 root 也能启动游戏 |
+| 职责 | root 授权、模块、内核扩展、主题、HUI Agent | Minecraft Java 版实例管理、JRE 与渲染后端 |
+| 依赖 root | 超级用户、模块等管理功能需要；HUI Agent 无需 root | 否，未授权 root 也能启动游戏 |
 | 技术栈 | Kotlin + Jetpack Compose（Miuix / Material 双壳） | Java + 自带的 JRE 17/21 与 LWJGL |
 
 两个进程各自初始化：`:hcl` 进程里不跑管理器的 WebUI 预热、包变化广播与 root 探测，
@@ -67,11 +67,10 @@
 - 卡片 3D 倾斜、扫光、首页星尘粒子与连线，全部限制在卡片内绘制
 - 全局三档动效门控，低端机可以关掉
 
-### H123 助手
-- 对话式助手，能查设备状态、找模块、执行经确认的操作
-- 附件：图片最大 100 MB、文件最大 500 MB；用自备端点与密钥时不限
-- 自带中转站与模型，也可以换成自己的 OpenAI 兼容端点
-- 能力按真实探测分级：仅聊天 / Shizuku / Root，不假装有权限
+### HUI Agent
+- 从管理器导航栏打开，无需 root 或单独安装应用
+- 在模型中心配置服务，支持 OpenAI 兼容端点
+- 在项目工作区中对话、编辑文件、查看变更和审计记录
 
 ### 环境自检
 33 项检测（root 来源、SELinux、Zygisk、LSPosed、挂载痕迹、模拟器特征等），
@@ -83,9 +82,9 @@
 |---|---|---|---|
 | ![home](docs/screenshots/home.png) | ![cards](docs/screenshots/home-cards.png) | ![superuser](docs/screenshots/superuser.png) | ![modules](docs/screenshots/modules.png) |
 
-| 设置 | H123 助手 | 启动器首页 | 启动器游戏设置 |
-|---|---|---|---|
-| ![settings](docs/screenshots/settings.png) | ![assistant](docs/screenshots/assistant.png) | ![hcl](docs/screenshots/hcl.png) | ![hcl-game](docs/screenshots/hcl-game.png) |
+| 设置 | 启动器首页 | 启动器游戏设置 |
+|---|---|---|
+| ![settings](docs/screenshots/settings.png) | ![hcl](docs/screenshots/hcl.png) | ![hcl-game](docs/screenshots/hcl-game.png) |
 
 ## 关于架构
 
@@ -97,14 +96,19 @@ x86_64 的 `.ko` 目前编不出来：CI 用的 `ghcr.io/ylarod/ddk*` 镜像只�
 
 ## 安装
 
-1. 确认设备内核支持 SukiSU（或准备加载 LKM 模块）
-2. 安装 APK（约 200 MB，已内置启动器的 JRE 与原生库）
-3. 打开应用，按提示完成内核侧授权
-4. 需要内核模块时，在内核模块页加载对应的 `kernelsu.ko`
-5. 想玩 Minecraft：首页下滑到 Minecraft 卡片点进去，启动器自带 Java 17/21 运行时
+- **没有 Root**：在「安装」选择「修补镜像」。目标固件有 `init_boot.img` 时选原始 `init_boot.img`，否则选原始 `boot.img`，同时选择匹配目标内核的内置模块。应用只导出新的镜像，不写入分区。后续使用该镜像须走设备支持的解锁与安装流程。
+- **已有 Root**：在「安装」选择「直接安装」。已有管理器明确授予 HUI Root、引导加载程序已解锁、且模块匹配当前内核时，才能确认写入当前槽位。操作成功后由用户决定是否重启。安装前请保留原始固件镜像和可用的恢复方案。
+- **完整发行包**包含同一批构建的 HUI 安装组件与内核模块。APK 的包名和签名必须与模块的信任配置一致；早期未配对的 `3000006` 不可用于这两条安装流程。
+- 要使用内置 Minecraft 启动器，可在首页下滑到 Minecraft 卡片；带启动器的构建自带 Java 17/21 运行时。
 
 首次使用 Minecraft 需要联网下载游戏资源；Java 8 运行时（老版本 MC 用）要进启动器
 「设置 → 运行环境」点一次安装。
+
+### 构建签名正式包（不创建 GitHub Release）
+
+在 GitHub Actions 的 `build-all` 选择 `main`，打开 `release_build` 和 `build_manager`，将 `kmi` 留空。构建使用与正式版内核模块匹配的长期签名，检查八个同轮 ARM64 模块及安装组件，并在 `hui-manager-release` 产物中提供 APK 和 `SHA256SUMS.txt`。手动构建不会创建 GitHub Release。
+
+仓库所有者需先在 Actions Secrets 配置 `HUI_RELEASE_KEYSTORE_BASE64`、`HUI_RELEASE_KEYSTORE_PASSWORD`、`HUI_RELEASE_KEY_ALIAS` 和 `HUI_RELEASE_KEY_PASSWORD`。签名证书不匹配时会停止构建，不会退回调试签名。
 
 ## 从源码构建
 

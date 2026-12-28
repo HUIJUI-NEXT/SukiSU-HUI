@@ -125,9 +125,6 @@ class HomeViewModel(
                 it.copy(showHomeCardImageWithoutBackground = settingsRepo.showHomeCardImageWithoutBackground)
             }
         }
-        if (key == null || key == "show_ai_home_card") {
-            updateContent { it.copy(showAiHomeCard = settingsRepo.showAiHomeCard) }
-        }
     }
 
     
@@ -318,7 +315,6 @@ class HomeViewModel(
             homeStatusWidthFraction = HomeStatusStyle.coerceWidth(settingsRepo.homeStatusWidthFraction),
             homeCardImageStyle = HomeCardImageStyle.fromValue(settingsRepo.homeCardImageStyle),
             showHomeCardImageWithoutBackground = settingsRepo.showHomeCardImageWithoutBackground,
-            showAiHomeCard = settingsRepo.showAiHomeCard,
             showFullStatus = ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE)
                 .getBoolean("show_fingerprint", true),
             hideHomeWarnings = ksuApp.getSharedPreferences("settings", Context.MODE_PRIVATE)

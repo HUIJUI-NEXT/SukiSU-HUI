@@ -8,6 +8,7 @@ import androidx.annotation.StringRes
 import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
 import com.sukisu.hui.R
+import java.io.DataInputStream
 
 @Parcelize
 sealed class InstallMethod : Parcelable {
@@ -46,6 +47,21 @@ sealed class InstallMethod : Parcelable {
     @IgnoredOnParcel
     open val summary: String? = null
 }
+
+internal fun isReadableBootImage(context: Context, uri: Uri): Boolean = runCatching {
+    if (uri.scheme != "content") return@runCatching false
+    context.contentResolver.openInputStream(uri)?.use { input ->
+        val magic = ByteArray(8)
+        DataInputStream(input).readFully(magic)
+        magic.toString(Charsets.US_ASCII) == "ANDROID!"
+    } ?: false
+}.getOrDefault(false)
+
+internal fun isSafeInstallPartition(partition: String?): Boolean =
+    isDirectInstallPartition(partition) || partition == "vendor_boot"
+
+internal fun isDirectInstallPartition(partition: String?): Boolean =
+    partition == "boot" || partition == "init_boot"
 
 fun isKoFile(context: Context, uri: Uri): Boolean {
     val seg = uri.lastPathSegment ?: ""

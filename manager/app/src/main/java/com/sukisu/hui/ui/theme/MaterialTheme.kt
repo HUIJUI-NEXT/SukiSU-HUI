@@ -12,29 +12,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowInsetsControllerCompat
 import com.sukisu.hui.design.style.LocalHuiVisualStyle
 import com.sukisu.hui.design.style.tokens
-import com.sukisu.hui.ui.LocalUiMode
-import com.sukisu.hui.ui.UiMode
 import com.sukisu.hui.ui.webui.MonetColorsProvider
 
 /**
- * Wraps assistant entry points that can render inside the Miuix shell. In the
- * Material shell the outer theme already is MD3, so this only adds a nested
- * theme under Miuix rather than re-deriving the palette on every recomposition.
- */
-@Composable
-fun AiAssistantMaterialTheme(
-    uiMode: UiMode = LocalUiMode.current,
-    content: @Composable () -> Unit,
-) {
-    when (uiMode) {
-        UiMode.Material -> content()
-        UiMode.Miuix -> MaterialExpressivePalette(content)
-    }
-}
-
-/**
  * Material 3 Expressive colours for pages that stay MD3 inside the Miuix shell
- * (the AI assistant, theme store and source management). Same pipeline as
+ * (theme store and source management). Same pipeline as
  * [MaterialKernelSUTheme] so light/dark, AMOLED, key colour and monet follow the
  * manager's appearance settings, without touching the window bars the outer
  * shell already owns.

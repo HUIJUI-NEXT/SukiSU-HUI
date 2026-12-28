@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import com.sukisu.hui.R
+import com.sukisu.hui.ksuApp
 import com.sukisu.hui.data.repository.isAutoDeleteModuleZipEnabled
 import com.sukisu.hui.hotops.ModuleCompat
 import com.sukisu.hui.hotops.TaskCenter
@@ -40,7 +41,7 @@ import com.sukisu.hui.ui.util.FlashResult
 import com.sukisu.hui.ui.util.LkmSelection
 import com.sukisu.hui.ui.util.downloadBoot
 import com.sukisu.hui.ui.util.flashModule
-import com.sukisu.hui.ui.util.installBoot
+import com.sukisu.hui.ui.util.directInstallHui
 import com.sukisu.hui.ui.util.patchKpmBoot
 import com.sukisu.hui.ui.util.restoreBoot
 import com.sukisu.hui.ui.util.uninstallPermanently
@@ -94,6 +95,9 @@ sealed class FlashIt : Parcelable {
         val kpmUndo: Boolean = false,
         val kpmBoot: Uri? = null,
     ) : FlashIt()
+
+    @Parcelize
+    data class PatchLocalImage(val boot: Uri, val lkm: LkmSelection) : FlashIt()
 
     @Parcelize
     data class DownloadBoot(
@@ -180,23 +184,17 @@ fun flashIt(
     onStderr: (String) -> Unit
 ): FlashResult {
     return when (flashIt) {
-        is FlashIt.FlashBoot -> installBoot(
-            flashIt.boot,
-            flashIt.lkm,
-            flashIt.ota,
-            flashIt.partition,
-            flashIt.allowShell,
-            flashIt.enableAdb,
-            flashIt.backup,
-            flashIt.blockModules,
-            flashIt.spoofRelease,
-            flashIt.spoofVersion,
-            onStdout,
-            onStderr,
-            kpmEnabled = flashIt.kpmEnabled,
-            kpmUndo = flashIt.kpmUndo,
-            kpmBoot = flashIt.kpmBoot,
-        )
+        is FlashIt.FlashBoot -> {
+            if (flashIt.boot != null || flashIt.ota || flashIt.kpmEnabled ||
+                flashIt.allowShell || flashIt.enableAdb
+            ) {
+                FlashResult(1, ksuApp.getString(R.string.install_direct_unsupported), false)
+            } else {
+                directInstallHui(ksuApp, flashIt.lkm, flashIt.partition, onStdout, onStderr)
+            }
+        }
+
+        is FlashIt.PatchLocalImage -> FlashResult(1, ksuApp.getString(R.string.install_patch_failed), false)
 
         is FlashIt.DownloadBoot -> downloadBoot(
             flashIt.url,
@@ -250,6 +248,7 @@ fun FlashEffect(
         val (taskKind, taskTitle, taskRisk) = when (flashIt) {
             is FlashIt.FlashModules -> Triple(TaskKind.INSTALL_MODULE, "刷入 ${flashIt.uris.size} 个模块", TaskRisk.HIGH)
             is FlashIt.FlashBoot, is FlashIt.DownloadBoot -> Triple(TaskKind.FLASH_BOOT, "刷写启动镜像", TaskRisk.CRITICAL)
+            is FlashIt.PatchLocalImage -> return@LaunchedEffect
             is FlashIt.PatchKpmBoot -> Triple(TaskKind.PATCH_KPM, if (flashIt.undo) "撤销 KPM 启动镜像补丁" else "应用 KPM 启动镜像补丁", TaskRisk.CRITICAL)
             FlashIt.FlashRestore -> Triple(TaskKind.RESTORE_BOOT, "恢复原始启动镜像", TaskRisk.CRITICAL)
             is FlashIt.FlashUninstall -> Triple(

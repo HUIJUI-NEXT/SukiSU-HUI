@@ -57,6 +57,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -89,6 +90,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import com.sukisu.hui.Natives
 import com.sukisu.hui.ui.component.bottombar.BottomBar
+import com.sukisu.hui.ui.component.bottombar.BottomBarDestination
 import com.sukisu.hui.ui.component.bottombar.MainPagerState
 import com.sukisu.hui.ui.component.bottombar.NavigationBadgeState
 import com.sukisu.hui.ui.component.bottombar.SideRail
@@ -101,8 +103,6 @@ import com.sukisu.hui.ui.navigation3.Navigator
 import com.sukisu.hui.ui.navigation3.Route
 import com.sukisu.hui.ui.navigation3.rememberNavigator
 import com.sukisu.hui.ui.screen.about.AboutScreen
-import com.sukisu.hui.ai.api.AiFeatureBridge
-import com.sukisu.hui.ai.host.ManagerAiTarget
 import com.sukisu.hui.ui.screen.appicon.AppIconScreen
 import com.sukisu.hui.ui.screen.customtext.CustomTextScreen
 import com.sukisu.hui.ui.screen.account.AccountScreen
@@ -133,7 +133,6 @@ import com.sukisu.hui.ui.screen.harden.HiddenSurfaceScreen
 import com.sukisu.hui.ui.screen.lsposed.LsposedScreen
 import com.sukisu.hui.ui.screen.detect.EnvironmentDetectScreen
 import com.sukisu.hui.ui.screen.tasks.OperationTasksScreen
-import com.sukisu.hui.ui.screen.ai.AiAssistantPager
 import com.sukisu.hui.ui.screen.agent.AgentWorkbenchPager
 import com.sukisu.hui.ui.screen.themegallery.ThemeGalleryScreen
 import com.sukisu.hui.ui.screen.settings.SettingPager
@@ -145,7 +144,6 @@ import com.sukisu.hui.ui.screen.template.AppProfileTemplateScreen
 import com.sukisu.hui.ui.screen.templateeditor.TemplateEditorScreen
 import com.sukisu.hui.ui.screen.umountmanager.UmountManagerScreen
 import com.sukisu.hui.ui.screen.builtinzygisk.BuiltinZygiskScreen
-import com.sukisu.hui.ui.theme.AiAssistantMaterialTheme
 import com.sukisu.hui.ui.theme.AppSettings
 import com.sukisu.hui.ui.theme.KernelSUTheme
 import com.sukisu.hui.ui.theme.LocalColorMode
@@ -533,8 +531,8 @@ private fun ActivityNavHost(
         entry<Route.CpuSpoof>(swipeDismiss = swipeDismiss) { CpuSpoofScreen() }
         entry<Route.VersionSpoof>(swipeDismiss = swipeDismiss) { VersionSpoofScreen() }
         entry<Route.BuiltinZygisk>(swipeDismiss = swipeDismiss) { BuiltinZygiskScreen() }
-        entry<Route.AiAssistant>(swipeDismiss = swipeDismiss) { AiAssistantEntry(viewModel, navigator) }
-        entry<Route.AiSettings>(swipeDismiss = swipeDismiss) { AiSettingsEntry(navigator) }
+        entry<Route.AiAssistant>(swipeDismiss = swipeDismiss) { DismissRetiredAssistant(navigator) }
+        entry<Route.AiSettings>(swipeDismiss = swipeDismiss) { DismissRetiredAssistant(navigator) }
     }
 }
 
@@ -729,43 +727,10 @@ private fun KernelFlashEntry(key: Route.KernelFlash) {
 }
 
 @Composable
-private fun AiAssistantEntry(viewModel: MainActivityViewModel, navigator: Navigator) {
-    if (!AiFeatureBridge.isAvailable) {
-        LaunchedEffect(Unit) { navigator.pop() }
-    } else {
-        // The assistant is always MD3; inside the Miuix shell it needs
-        // the MD3 colour scheme of the current appearance settings.
-        AiAssistantMaterialTheme {
-            AiFeatureBridge.ChatScreen(
-                onClose = {
-                    if (navigator.current() == Route.AiAssistant) navigator.pop()
-                },
-                onOpenSettings = { navigator.push(Route.AiSettings) },
-                onNavigate = { target ->
-                    when (target) {
-                        is ManagerAiTarget.Tab -> {
-                            viewModel.openMainPage(target.pageIndex, target.section)
-                            navigator.popUntil { it is Route.Main }
-                        }
-
-                        is ManagerAiTarget.Push -> navigator.navigateTo(target.route)
-                    }
-                },
-            )
-        }
-    }
-}
-
-@Composable
-private fun AiSettingsEntry(navigator: Navigator) {
-    if (!AiFeatureBridge.isAvailable) {
-        LaunchedEffect(Unit) { navigator.pop() }
-    } else {
-        AiAssistantMaterialTheme {
-            AiFeatureBridge.SettingsScreen(
-                onBack = { navigator.pop() },
-            )
-        }
+private fun DismissRetiredAssistant(navigator: Navigator) {
+    val currentRoute = navigator.current()
+    LaunchedEffect(navigator, currentRoute) {
+        navigator.popUntil { it != Route.AiAssistant && it != Route.AiSettings }
     }
 }
 
@@ -785,16 +750,17 @@ fun MainScreen(
     val enableFloatingBottomBar = LocalEnableFloatingBottomBar.current
     val enableFloatingBottomBarBlur = LocalEnableFloatingBottomBarBlur.current
     val useNavigationRail = useNavigationRail(enableFloatingBottomBar)
-    val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { MainPagerConfig.PAGE_COUNT })
+    val safeInitialPage = MainPagerConfig.coercePage(initialPage)
+    val pagerState = key(MainPagerConfig.PAGE_COUNT) {
+        rememberPagerState(initialPage = safeInitialPage, pageCount = { MainPagerConfig.PAGE_COUNT })
+    }
     val mainPagerState = rememberMainPagerState(
         pagerState = pagerState,
         animatePageChanges = LocalHuiMotionLevel.current == HuiMotionLevel.Full,
     )
-    // The AI assistant can request a tab from outside MainScreen; follow the
-    // selected page when it changes without a pager gesture.
-    LaunchedEffect(initialPage) {
-        if (pagerState.currentPage != initialPage) {
-            mainPagerState.animateToPage(initialPage)
+    LaunchedEffect(safeInitialPage) {
+        if (pagerState.currentPage != safeInitialPage) {
+            mainPagerState.animateToPage(safeInitialPage)
         }
     }
     val isFullFeatured = Natives.isFullFeatured()
@@ -934,15 +900,14 @@ fun MainScreen(
                     ),
                 ) { page ->
                     val isCurrentPage = page == settledPage
-                    // 索引与 BottomBarDestination 的顺序严格对应：
-                    // 0 首页、1 超级用户、2 模块、3 设置、4 H123 助手、5 HUI Agent。
-                    when (page) {
-                        0 -> if (contentReady || isCurrentPage) HomePager(navController, bottomInnerPadding, isCurrentPage)
-                        1 -> if (contentReady || isCurrentPage) SuperUserPager(navController, bottomInnerPadding, isCurrentPage)
-                        2 -> if (contentReady || isCurrentPage) ModulePager(bottomInnerPadding, isCurrentPage)
-                        3 -> if (contentReady || isCurrentPage) SettingPager(navController, bottomInnerPadding, isCurrentPage)
-                        4 -> if (contentReady || isCurrentPage) AiAssistantPager(bottomInnerPadding, isCurrentPage)
-                        5 -> if (contentReady || isCurrentPage) AgentWorkbenchPager(bottomInnerPadding, isCurrentPage)
+                    if (contentReady || isCurrentPage) {
+                        when (BottomBarDestination.entries[page]) {
+                            BottomBarDestination.Home -> HomePager(navController, bottomInnerPadding, isCurrentPage)
+                            BottomBarDestination.SuperUser -> SuperUserPager(navController, bottomInnerPadding, isCurrentPage)
+                            BottomBarDestination.Module -> ModulePager(bottomInnerPadding, isCurrentPage)
+                            BottomBarDestination.Setting -> SettingPager(navController, bottomInnerPadding, isCurrentPage)
+                            BottomBarDestination.Agent -> AgentWorkbenchPager(bottomInnerPadding, isCurrentPage)
+                        }
                     }
                 }
             }

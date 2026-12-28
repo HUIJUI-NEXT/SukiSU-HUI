@@ -3,6 +3,9 @@
 import com.google.protobuf.gradle.id
 import java.net.HttpURLConnection
 import java.net.URI
+import java.security.KeyStore
+import java.security.MessageDigest
+import java.util.HexFormat
 import org.gradle.api.provider.Provider
 
 plugins {
@@ -101,6 +104,50 @@ if (releaseTaskRequested) {
     if (!file(releaseKeystore).isFile) {
         throw GradleException("Formal Release keystore does not exist: $releaseKeystore")
     }
+}
+
+val verifyReleaseKernelPairing = tasks.register("verifyReleaseKernelPairing") {
+    doLast {
+        val storeFile = file(project.property("KEYSTORE_FILE").toString())
+        val storePassword = project.property("KEYSTORE_PASSWORD").toString().toCharArray()
+        val keystore = try {
+            KeyStore.getInstance(storeFile, storePassword)
+        } finally {
+            storePassword.fill('\u0000')
+        }
+        val alias = project.property("KEY_ALIAS").toString()
+        val cert = keystore.getCertificate(alias)
+            ?: throw GradleException("Release signing alias has no certificate")
+        val certHash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(cert.encoded))
+        val kmiNames = setOf(
+            "android12-5.10", "android13-5.10", "android13-5.15", "android14-5.15",
+            "android14-6.1", "android15-6.6", "android16-6.12", "android17-6.18",
+        )
+        val expected = kmiNames.map { "${it}_arm64_kernelsu.ko" }.toSet()
+        val modules = file("src/main/assets/kernel").listFiles { candidate ->
+            candidate.isFile && candidate.extension == "ko"
+        }.orEmpty()
+        if (modules.map { it.name }.toSet() != expected) {
+            throw GradleException("Release requires all eight freshly built arm64 HUI kernel modules")
+        }
+        for (module in modules) {
+            val contents = module.readBytes().toString(Charsets.ISO_8859_1)
+            if (!contents.startsWith("\u007fELF") ||
+                !contents.contains("$managerPackageName\u0000") ||
+                !contents.contains("$certHash\u0000")
+            ) {
+                throw GradleException("${module.name} does not target the Release package and signer; rebuild it")
+            }
+        }
+        val helper = file("src/main/jniLibs/arm64-v8a/libksud.so")
+        if (!helper.isFile || helper.length() == 0L) {
+            throw GradleException("Release requires the matching HUI userspace helper at ${helper.relativeTo(projectDir)}")
+        }
+    }
+}
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn(verifyReleaseKernelPairing)
 }
 
 /**
@@ -210,6 +257,7 @@ android {
         }
         jniLibs {
             useLegacyPackaging = true
+            keepDebugSymbols += "**/libksud.so"
             excludes += "lib/*/libandroidx.graphics.path.so"
         }
     }
@@ -321,30 +369,17 @@ dependencies {
     // from Android 8.0; desugaring keeps them available on Android 7.
     coreLibraryDesugaring(libs.desugar.jdk.libs.nio)
 
-    // Stable bridge shared with the optional assistant AAR.
-    implementation(project(":ai-api"))
     // Xposed API 只用于编译：运行时由 LSPosed 注入真实实现，
     // 打进 APK 会遮蔽框架类，导致 hook 失效。
     compileOnly(project(":xposed-stub"))
     implementation(libs.androidx.exifinterface)
-
-    // The assistant itself is optional: a drop-in app/libs/ai.aar wins,
-    // otherwise the :ai module is used when it is part of the build. Without
-    // either, the host compiles and AiFeatureBridge hides every AI entry.
-    val aiAar = file("libs/ai.aar")
-    val aiProject = findProject(":ai")
-    if (aiAar.isFile) {
-        implementation(files(aiAar))
-    } else if (aiProject != null) {
-        implementation(project(":ai"))
-    }
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.splashscreen)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material.icons.core)
-    implementation(files("libs/material-icons-custom.jar"))
+    implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)

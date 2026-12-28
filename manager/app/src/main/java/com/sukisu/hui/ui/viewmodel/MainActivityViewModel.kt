@@ -11,6 +11,7 @@ import com.sukisu.hui.data.repository.SettingsRepositoryImpl
 import com.sukisu.hui.data.repository.KEY_CUSTOM_APPEARANCE
 import com.sukisu.hui.ksuApp
 import com.sukisu.hui.ui.UiMode
+import com.sukisu.hui.ui.component.bottombar.BottomBarDestination
 import com.sukisu.hui.ui.theme.ThemeController
 import com.sukisu.hui.ui.util.AdaptiveThemeStore
 import com.sukisu.hui.ui.util.ImageStorage
@@ -212,13 +213,19 @@ data class MainPageRequest(
     val token: Long,
 ) : Parcelable
 
-private const val SELECTED_MAIN_PAGE_KEY = "selected_main_page"
+private const val SELECTED_MAIN_PAGE_KEY = "selected_main_page_v2"
+private const val LEGACY_SELECTED_MAIN_PAGE_KEY = "selected_main_page"
 private const val PAGE_REQUEST_KEY = "main_page_request"
 
 private class MainPageState(
     private val savedStateHandle: SavedStateHandle,
 ) {
-    val selectedPage: StateFlow<Int> = savedStateHandle.getStateFlow(SELECTED_MAIN_PAGE_KEY, 0)
+    private val restoredPage = when (val legacyPage = savedStateHandle.remove<Int>(LEGACY_SELECTED_MAIN_PAGE_KEY)) {
+        null, 4 -> BottomBarDestination.Home.ordinal
+        5 -> BottomBarDestination.Agent.ordinal
+        else -> MainPagerConfig.coercePage(legacyPage)
+    }
+    val selectedPage: StateFlow<Int> = savedStateHandle.getStateFlow(SELECTED_MAIN_PAGE_KEY, restoredPage)
 
     fun updateSelectedPage(page: Int) {
         savedStateHandle[SELECTED_MAIN_PAGE_KEY] = MainPagerConfig.coercePage(page)
@@ -226,9 +233,7 @@ private class MainPageState(
 }
 
 object MainPagerConfig {
-    /** 首页、超级用户、模块、设置、H123 助手、HUI Agent。 */
-    const val PAGE_COUNT = 6
-    const val LAST_PAGE_INDEX = PAGE_COUNT - 1
+    val PAGE_COUNT: Int get() = BottomBarDestination.entries.size
 
-    fun coercePage(page: Int): Int = page.coerceIn(0, LAST_PAGE_INDEX)
+    fun coercePage(page: Int): Int = page.coerceIn(0, PAGE_COUNT - 1)
 }

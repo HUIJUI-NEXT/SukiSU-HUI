@@ -67,8 +67,6 @@ import com.sukisu.hui.ui.component.miuix.AppScaffold
 import com.sukisu.hui.ui.component.miuix.WarningCard
 import com.sukisu.hui.ui.component.rebootlistpopup.RebootListPopupMiuix
 import com.sukisu.hui.ui.component.statustag.StatusTag
-import com.sukisu.hui.ai.api.AiFeatureBridge
-import com.sukisu.hui.ui.theme.AiAssistantMaterialTheme
 import com.sukisu.hui.ui.theme.LocalBackgroundImagePath
 import com.sukisu.hui.ui.theme.LocalEnableBlur
 import com.sukisu.hui.ui.theme.backgroundAwareCardColors
@@ -187,12 +185,6 @@ fun HomePagerMiuix(
                         }
                         if (state.isPreviewMode && !state.hideHomeWarnings) {
                             WarningCard(customText(CustomTextKey.HOME_WARN_PREVIEW_MODE), level = WarningLevel.Notice)
-                        }
-                        if (state.showAiHomeCard && AiFeatureBridge.isAvailable) {
-                            // MD3 card inside the Miuix page: use the MD3 scheme of the appearance settings.
-                            AiAssistantMaterialTheme {
-                                AiFeatureBridge.HomeCard(onOpenChat = actions.onOpenAi)
-                            }
                         }
                         HomeDashboardActions(state = state, actions = actions)
                         state.kpmCount?.let { count ->
@@ -508,19 +500,17 @@ private fun InactiveStatusCard(
                 fontSize = 36.sp,
                 fontWeight = FontWeight.Bold,
             )
-            if (notInstalled) {
-                Row(horizontalArrangement = Arrangement.spacedBy(HuiSpacing.cardGap)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(HuiSpacing.cardGap)) {
+                TextButton(
+                    text = stringResource(R.string.install_offline_title),
+                    onClick = actions.onInstallClick,
+                    colors = ButtonDefaults.textButtonColorsPrimary()
+                )
+                if (notInstalled && state.isSELinuxPermissive) {
                     TextButton(
-                        text = customText(CustomTextKey.HOME_BTN_INSTALL),
-                        onClick = actions.onInstallClick,
-                        colors = ButtonDefaults.textButtonColorsPrimary()
+                        text = stringResource(R.string.home_jailbreak),
+                        onClick = actions.onJailbreakClick,
                     )
-                    if (state.isSELinuxPermissive) {
-                        TextButton(
-                            text = stringResource(R.string.home_jailbreak),
-                            onClick = actions.onJailbreakClick,
-                        )
-                    }
                 }
             }
         }

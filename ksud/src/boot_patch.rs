@@ -39,7 +39,7 @@ mod android {
 
     pub(super) fn ensure_gki_kernel() -> Result<()> {
         let version = get_kernel_version()?;
-        let is_gki = version.0 == 5 && version.1 >= 10 || version.2 > 5;
+        let is_gki = version.0 > 5 || (version.0 == 5 && version.1 >= 10);
         ensure!(is_gki, "only support GKI kernel");
         Ok(())
     }
@@ -332,12 +332,27 @@ mod android {
     }
 
     pub(super) fn flash_partition(partition: &str, data: &[u8]) -> Result<()> {
+        use std::io::{Seek, SeekFrom};
+        use std::os::unix::fs::FileTypeExt;
+
         let mut blk = std::fs::OpenOptions::new()
             .write(true)
             .truncate(false)
             .create(false)
             .open(partition)
             .with_context(|| format!("open {partition}"))?;
+        ensure!(
+            blk.metadata()?.file_type().is_block_device(),
+            "Target is not a block device"
+        );
+        let capacity = blk
+            .seek(SeekFrom::End(0))
+            .context("Read boot partition capacity")?;
+        ensure!(
+            !data.is_empty() && data.len() as u64 <= capacity,
+            "Patched boot image does not fit partition"
+        );
+        blk.seek(SeekFrom::Start(0))?;
         unsafe {
             const BLKROSET: i32 = libc::_IO(0x12, 93);
             let mut val: libc::c_int = 0;
@@ -513,6 +528,90 @@ fn parse_kmi_from_boot(image: &Path) -> Result<String> {
     }
 }
 
+#[cfg(any(target_os = "android", test))]
+fn verify_export_boot(boot: &BootImage<'_>, expected_kmi: &str) -> Result<()> {
+    use std::io::{Error, Write};
+
+    struct KernelProbe(Vec<u8>);
+
+    impl Write for KernelProbe {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            const MAX_KERNEL_BYTES: usize = 128 * 1024 * 1024;
+            if bytes.len() > MAX_KERNEL_BYTES - self.0.len() {
+                return Err(Error::other(
+                    "Uncompressed kernel exceeds the KMI probe limit",
+                ));
+            }
+            self.0.write(bytes)
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    let blocks = boot.get_blocks();
+    ensure!(
+        blocks.get_ramdisk().is_some(),
+        "The image has no ramdisk; use init_boot.img if the target firmware provides it"
+    );
+    if let Some(kernel) = blocks.get_kernel() {
+        let mut probe = KernelProbe(Vec::new());
+        kernel.dump(&mut probe, false)?;
+        let found = parse_kmi(&probe.0).context("Cannot verify the boot image KMI")?;
+        ensure!(
+            found == expected_kmi,
+            "Image KMI {found} differs from selected module {expected_kmi}"
+        );
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod export_boot_tests {
+    use super::{BootImage, verify_export_boot};
+
+    fn sample_boot_image(kernel: &[u8], ramdisk: &[u8]) -> Vec<u8> {
+        const PAGE_BYTES: usize = 4096;
+        let mut image = vec![0; PAGE_BYTES];
+        image[..8].copy_from_slice(b"ANDROID!");
+        image[8..12].copy_from_slice(&u32::try_from(kernel.len()).unwrap().to_le_bytes());
+        image[12..16].copy_from_slice(&u32::try_from(ramdisk.len()).unwrap().to_le_bytes());
+        image[20..24].copy_from_slice(&1584_u32.to_le_bytes());
+        image[40..44].copy_from_slice(&4_u32.to_le_bytes());
+        for block in [kernel, ramdisk] {
+            image.extend_from_slice(block);
+            image.resize(image.len().next_multiple_of(PAGE_BYTES), 0);
+        }
+        image
+    }
+
+    #[test]
+    fn exports_init_boot_with_ramdisk_and_no_kernel() {
+        let image = sample_boot_image(b"", b"sample ramdisk");
+        let boot = BootImage::parse(&image).unwrap();
+        assert!(verify_export_boot(&boot, "android16-6.12").is_ok());
+    }
+
+    #[test]
+    fn requires_the_selected_kmi_for_an_image_with_a_kernel() {
+        let image = sample_boot_image(b"Linux version 6.12.69-android16-6-qa\0", b"sample ramdisk");
+        let boot = BootImage::parse(&image).unwrap();
+        assert!(verify_export_boot(&boot, "android16-6.12").is_ok());
+        assert!(verify_export_boot(&boot, "android15-6.6").is_err());
+    }
+
+    #[test]
+    fn rejects_an_image_without_ramdisk_or_a_recognized_kmi() {
+        let empty_ramdisk = sample_boot_image(b"Linux version 6.12.69-android16-6-qa\0", b"");
+        let unknown_kernel = sample_boot_image(b"unrecognized kernel release\0", b"sample ramdisk");
+        for image in [&empty_ramdisk, &unknown_kernel] {
+            let boot = BootImage::parse(image).unwrap();
+            assert!(verify_export_boot(&boot, "android16-6.12").is_err());
+        }
+    }
+}
+
 /// For vendor boot, prefer the `init_boot` ramdisk entry over the one with empty name,
 /// matching the original magiskboot lookup order (init_boot.cpio before ramdisk.cpio).
 fn extract_ramdisk(ramdisk_image: &RamdiskImage) -> Result<(Cpio, Option<usize>)> {
@@ -575,6 +674,10 @@ pub struct BootPatchArgs {
     #[cfg(target_os = "android")]
     #[arg(short, long, default_value = "false")]
     pub flash: bool,
+
+    #[cfg(target_os = "android")]
+    #[arg(long)]
+    export_only: bool,
 
     /// Force backup source image as stock image
     #[cfg(target_os = "android")]
@@ -824,6 +927,8 @@ pub fn patch(args: BootPatchArgs) -> Result<()> {
             #[cfg(target_os = "android")]
             flash,
             #[cfg(target_os = "android")]
+            export_only,
+            #[cfg(target_os = "android")]
             backup,
             #[cfg(target_os = "android")]
             partition,
@@ -836,6 +941,24 @@ pub fn patch(args: BootPatchArgs) -> Result<()> {
 
         #[cfg(target_os = "android")]
         let patch_file = image.is_some();
+
+        #[cfg(target_os = "android")]
+        if export_only {
+            ensure!(
+                patch_file
+                    && kmod.is_some()
+                    && kmi.as_ref().is_some_and(|value| !value.is_empty())
+                    && out.is_some()
+                    && out_name.is_some()
+                    && !flash
+                    && !ota
+                    && !backup
+                    && !ramdisk
+                    && !no_install
+                    && kernel.is_none(),
+                "Export-only mode requires an explicit image, KMI, module and output path, with no device writes"
+            );
+        }
 
         #[cfg(target_os = "android")]
         if !patch_file {
@@ -923,9 +1046,10 @@ pub fn patch(args: BootPatchArgs) -> Result<()> {
         #[cfg(target_os = "android")]
         println!("- Bootdevice: {}", boot_image_file.display());
 
-        // try extract bootctl/busybox
         #[cfg(target_os = "android")]
-        let _ = assets::ensure_binaries(false);
+        if ota && flash {
+            assets::ensure_binaries(false).context("Preparing OTA boot tools")?;
+        }
 
         println!("- Preparing assets");
         println!("- Unpacking boot image");
@@ -936,6 +1060,10 @@ pub fn patch(args: BootPatchArgs) -> Result<()> {
             BootImage::parse(&boot_image_data)?
         };
         enforce_bootimage_version(&boot_image)?;
+        #[cfg(target_os = "android")]
+        if export_only {
+            verify_export_boot(&boot_image, &kmi)?;
+        }
 
         let mut patcher = BootImagePatchOption::new(&boot_image);
 
@@ -1013,6 +1141,10 @@ pub fn patch(args: BootPatchArgs) -> Result<()> {
             if (backup || (!is_kernelsu_patched && flash))
                 && let Err(e) = do_backup(&mut cpio, &boot_image_file)
             {
+                if flash {
+                    return Err(e)
+                        .context("Cannot back up the stock image; no partition was written");
+                }
                 println!("- Backup stock image failed: {e:?}");
             }
         }

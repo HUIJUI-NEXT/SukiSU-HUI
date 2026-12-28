@@ -56,10 +56,6 @@ dependencies {
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.ui)
     api(libs.androidx.compose.material3)
-    // Icons stay out of this module on purpose. The app already bundles
-    // libs/material-icons-custom.jar alongside material-icons-core, and adding
-    // material-icons-extended here makes every icon appear twice at dex time
-    // (`Duplicate class androidx.compose.material.icons.automirrored.filled.*`).
     // Components here take an ImageVector parameter instead of naming an icon.
     api(libs.androidx.compose.ui.tooling.preview)
     api("androidx.datastore:datastore-preferences:1.1.1")

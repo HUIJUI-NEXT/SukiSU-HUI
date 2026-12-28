@@ -8,16 +8,12 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.sukisu.hui.getKernelVersion
 import com.sukisu.hui.ui.component.miuix.AppScaffold
 import com.sukisu.hui.ui.theme.LocalBackgroundImagePath
 import com.sukisu.hui.ui.theme.LocalEnableBlur
-import com.sukisu.hui.ui.util.isAbDevice
 import com.sukisu.hui.ui.util.rememberBlurBackdrop
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.SnackbarHost
@@ -40,13 +36,6 @@ internal fun InstallScreenMiuix(
     val blurActive = backdrop != null
     val hasCustomBackground = LocalBackgroundImagePath.current.isNotEmpty()
     val barColor = if (blurActive || hasCustomBackground) Color.Transparent else colorScheme.surface
-    val isAb by produceState(initialValue = false) {
-        value = isAbDevice()
-    }
-    val isGki by produceState(initialValue = false) {
-        value = getKernelVersion().isGKI()
-    }
-
     AppScaffold(
         topBar = {
             MiuixTopBar(
@@ -71,8 +60,8 @@ internal fun InstallScreenMiuix(
             scrollBehavior = scrollBehavior,
             backdrop = backdrop,
             innerPadding = innerPadding,
-            isAb = isAb,
-            isGki = isGki,
+            isAb = uiState.isAb,
+            isGki = uiState.isGki,
         )
     }
 }

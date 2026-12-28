@@ -124,8 +124,6 @@ interface SettingsRepository {
     var suLogFilters: Set<String>?
     var showFullStatus: Boolean
     var hideHomeWarnings: Boolean
-    
-    var showAiHomeCard: Boolean
     var autoJailbreak: Boolean
     var builtinZygisk: Boolean
     var useSoftReboot: Boolean

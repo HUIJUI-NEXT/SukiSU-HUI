@@ -57,7 +57,6 @@ fun AgentWorkbenchPager(bottomInnerPadding: Dp, isCurrentPage: Boolean) {
                     HuiManagerDestination.SUPERUSER -> pager.animateToPage(BottomBarDestination.SuperUser.ordinal)
                     HuiManagerDestination.MODULES -> pager.animateToPage(BottomBarDestination.Module.ordinal)
                     HuiManagerDestination.SETTINGS -> pager.animateToPage(BottomBarDestination.Setting.ordinal)
-                    HuiManagerDestination.AI -> pager.animateToPage(BottomBarDestination.Assistant.ordinal)
                     HuiManagerDestination.AGENT -> pager.animateToPage(BottomBarDestination.Agent.ordinal)
                     HuiManagerDestination.HOT_OPS -> navigator.push(Route.HotOps)
                     HuiManagerDestination.KPM -> navigator.push(Route.Kpm)

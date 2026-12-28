@@ -122,16 +122,6 @@ fun HuiHomeScreen(
             HomeHeader(state = state, kernelInstalled = kernelInstalled, progress = phase(0f, 0.26f))
         }
 
-        // H123 助手放在首页第一屏的最上方：它是这个管理器唯一能“听懂人话”的入口，
-        // 放在下面会被状态卡和统计卡挤到折叠线以下。
-        item(key = "h123") {
-            H123HeroCard(
-                onOpen = actions.onOpenAi,
-                kernelInstalled = kernelInstalled,
-                progress = phase(0.04f, 0.30f),
-            )
-        }
-
         item(key = "status") {
             if (state.isRootAvailable && !kernelInstalled) {
                 RootGrantedStatusCard(
@@ -334,7 +324,7 @@ private fun StatusBlock(
                         )
                     }
 
-                    if (modeLabel == null || bundled != null) {
+                    if (!kernelInstalled) {
                         Spacer(Modifier.height(HuiSpacing.m))
                         // 内置模块匹配上时 modeLabel 是“可装 xxx”，原来这里不显示按钮，
                         // 用户看得见模块却点不进去；这时把 CTA 的文案也换掉。
@@ -342,7 +332,7 @@ private fun StatusBlock(
                             onInstall = { actions.onInstallClick() },
                             label = stringResource(
                                 if (bundled != null) R.string.home_cta_install_bundled
-                                else R.string.home_cta_install
+                                else R.string.install_offline_title
                             ),
                         )
                     }

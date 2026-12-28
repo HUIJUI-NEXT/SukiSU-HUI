@@ -37,8 +37,8 @@
 | | 管理器（HUI） | 啟動器（HCL Pro HUI 定製版） |
 |---|---|---|
 | 行程 | `com.sukisu.hui` | `com.sukisu.hui:hcl`（另有 `:jvm` 遊戲行程） |
-| 職責 | root 授權、模組、核心擴充、主題、助理 | Minecraft Java 版實例管理、JRE 與渲染後端 |
-| 需要 root | 是（沒有核心時介面仍可瀏覽，功能會明確標示不可用） | 否，未授權 root 也能啟動遊戲 |
+| 職責 | root 授權、模組、核心擴充、主題、HUI Agent | Minecraft Java 版實例管理、JRE 與渲染後端 |
+| 需要 root | 超級使用者、模組等管理功能需要；HUI Agent 無需 root | 否，未授權 root 也能啟動遊戲 |
 | 技術棧 | Kotlin + Jetpack Compose（Miuix / Material 雙外殼） | Java + 內建 JRE 17/21 與 LWJGL |
 
 兩個行程各自初始化：`:hcl` 行程不執行管理器的 WebUI 預熱、套件變更廣播與 root 偵測；
@@ -67,11 +67,10 @@
 - 卡片 3D 傾斜、掃光、首頁星塵粒子與連線，全部限制在卡片內繪製
 - 全域三檔動效門檻，低階機可以關閉
 
-### H123 助理
-- 對話式助理，能查裝置狀態、找模組、執行經確認的操作
-- 附件：圖片最大 100 MB、檔案最大 500 MB；自備端點與金鑰時不限
-- 內建中轉站與模型，也可換成自己的 OpenAI 相容端點
-- 能力依實際偵測分級：僅聊天 / Shizuku / Root
+### HUI Agent
+- 從管理器導覽列開啟，無需 root 或另外安裝應用程式
+- 在模型中心設定服務，支援 OpenAI 相容端點
+- 在專案工作區對話、編輯檔案、檢視變更及稽核紀錄
 
 ### 環境自我檢查
 33 項偵測（root 來源、SELinux、Zygisk、LSPosed、掛載痕跡、模擬器特徵等），
@@ -83,9 +82,9 @@
 |---|---|---|---|
 | ![home](docs/screenshots/home.png) | ![cards](docs/screenshots/home-cards.png) | ![superuser](docs/screenshots/superuser.png) | ![modules](docs/screenshots/modules.png) |
 
-| 設定 | H123 助理 | 啟動器首頁 | 啟動器遊戲設定 |
-|---|---|---|---|
-| ![settings](docs/screenshots/settings.png) | ![assistant](docs/screenshots/assistant.png) | ![hcl](docs/screenshots/hcl.png) | ![hcl-game](docs/screenshots/hcl-game.png) |
+| 設定 | 啟動器首頁 | 啟動器遊戲設定 |
+|---|---|---|
+| ![settings](docs/screenshots/settings.png) | ![hcl](docs/screenshots/hcl.png) | ![hcl-game](docs/screenshots/hcl-game.png) |
 
 ## 安裝
 

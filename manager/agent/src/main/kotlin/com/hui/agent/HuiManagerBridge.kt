@@ -12,7 +12,7 @@ data class HuiManagerSnapshot(
 )
 
 enum class HuiManagerDestination {
-    HOME, SUPERUSER, MODULES, SETTINGS, AI, AGENT,
+    HOME, SUPERUSER, MODULES, SETTINGS, AGENT,
     HOT_OPS, KPM, SUSFS, ENVIRONMENT_DETECT, HIDDEN_SURFACE,
 }
 

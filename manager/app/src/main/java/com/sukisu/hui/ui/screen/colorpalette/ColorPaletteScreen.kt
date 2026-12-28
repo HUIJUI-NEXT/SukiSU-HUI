@@ -77,7 +77,6 @@ fun ColorPaletteScreen(section: String? = null, importUri: String? = null) {
         onSetModuleDescriptionMaxLines = viewModel::setModuleDescriptionMaxLines,
         onSetShowFullStatus = viewModel::setShowFullStatus,
         onSetHideHomeWarnings = viewModel::setHideHomeWarnings,
-        onSetShowAiHomeCard = viewModel::setShowAiHomeCard,
         onOpenAppIcon = { navigator.push(Route.AppIcon) },
         onSetBackgroundAppearanceExpanded = viewModel::setBackgroundAppearanceExpanded,
         onSetBackgroundSectionExpanded = viewModel::setBackgroundSectionExpanded,

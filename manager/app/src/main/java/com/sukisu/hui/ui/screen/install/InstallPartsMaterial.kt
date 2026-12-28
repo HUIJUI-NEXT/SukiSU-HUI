@@ -2,7 +2,6 @@ package com.sukisu.hui.ui.screen.install
 
 import com.sukisu.hui.design.tokens.HuiSpacing
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,7 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -50,14 +48,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sukisu.hui.R
-import com.sukisu.hui.ui.component.dialog.rememberConfirmDialog
 import com.sukisu.hui.ui.component.material.IconTile
-import com.sukisu.hui.ui.component.material.SegmentedCheckboxItem
 import com.sukisu.hui.ui.component.material.SegmentedColumn
-import com.sukisu.hui.ui.component.material.SegmentedColumnScope
 import com.sukisu.hui.ui.component.material.SegmentedDropdownItem
 import com.sukisu.hui.ui.component.material.SegmentedListItem
-import com.sukisu.hui.ui.component.material.SegmentedTextField
 import com.sukisu.hui.ui.component.material.TopBarBackButton
 import com.sukisu.hui.ui.component.material.expressiveTopAppBarColors
 import com.sukisu.hui.ui.kernelFlash.KpmPatchOption
@@ -69,7 +63,7 @@ import com.sukisu.hui.ui.util.customText
  * Sections of the Material install screen.
  *
  * Cut for cut with `InstallPartsMiuix.kt`: method picker, partition, force backup, LKM, KPM,
- * advanced options, kernel spoof, AnyKernel3 slot row and the primary button each have their own
+ * AnyKernel3 slot row and the primary button each have their own
  * function. Material draws partition, force backup and LKM as the items of one segmented column,
  * so those three are built by [materialSetupItems] instead of by three separate cards.
  * Nothing here decides anything; every decision is already in the ui state.
@@ -104,7 +98,6 @@ internal fun InstallMaterialContent(
             content = materialSetupItems(state, actions, isGki),
         )
         MaterialKpmColumn(state, actions)
-        MaterialAdvancedColumn(state, actions)
         MaterialSlotColumn(state, actions, isAb)
         MaterialInstallButton(state, actions)
     }
@@ -142,11 +135,11 @@ private fun materialSetupItems(
     } else {
         state.partitionSelectionIndex
     }
-    if (isGki && partitionItems.isNotEmpty() && state.installMethod !is InstallMethod.HorizonKernel) add {
+    if (isGki && state.canSelectPartition && partitionItems.isNotEmpty()) add {
         SegmentedDropdownItem(
             enabled = state.canSelectPartition,
             items = partitionItems,
-            selectedIndex = partitionIndex,
+            selectedIndex = partitionIndex.coerceIn(partitionItems.indices),
             title = if (isDownload) {
                 stringResource(R.string.install_select_partition)
             } else {
@@ -156,15 +149,7 @@ private fun materialSetupItems(
             icon = Icons.Filled.Edit
         )
     }
-    if (state.canForceBackup && state.installMethod !is InstallMethod.HorizonKernel) add {
-        SegmentedCheckboxItem(
-            title = stringResource(R.string.install_force_backup),
-            summary = stringResource(R.string.install_force_backup_summary),
-            onCheckedChange = actions.onSelectForceBackup,
-            checked = state.forceBackup,
-        )
-    }
-    if (isGki && state.installMethod !is InstallMethod.HorizonKernel) add {
+    if (isGki && state.installMethod is InstallMethod.DownloadFile) add {
         SegmentedListItem(
             leadingContent = {
                 IconTile(Icons.AutoMirrored.Filled.DriveFileMove, null)
@@ -195,27 +180,32 @@ private fun materialSetupItems(
             onClick = actions.onUploadLkm
         )
     }
-    // 内置模块：assets/kernel 里 8 个 KMI 全部列出，推荐项排第一并标注。
-    // 之前只露一个“匹配本机”的，选错 KMI 时用户完全无从下手。
-    if (isGki && state.installMethod !is InstallMethod.HorizonKernel && state.bundledKernels.isNotEmpty()) {
-        state.bundledKernels.forEachIndexed { index, entry ->
+    if (state.isLocalImagePatch) {
+        if (state.bundledKernels.isEmpty()) add {
+            SegmentedListItem(headlineContent = { Text(stringResource(R.string.install_trusted_module_required)) })
+        }
+        state.bundledKernels.forEach { entry ->
+            val recommended = entry.assetPath == state.recommendedBundledKernelPath
+            val selected = (state.lkmSelection as? LkmSelection.LkmUri)?.uri?.let {
+                it.scheme == "file" && it.lastPathSegment == entry.assetPath.substringAfterLast('/')
+            } == true
             add {
                 SegmentedListItem(
                     leadingContent = {
                         IconTile(
-                            if (index == 0) Icons.Filled.SdStorage else Icons.Filled.Memory,
+                            if (recommended) Icons.Filled.SdStorage else Icons.Filled.Memory,
                             null,
                         )
                     },
                     headlineContent = { Text(entry.kmi) },
                     supportingContent = {
                         Text(
-                            if (index == 0) stringResource(R.string.install_bundled_lkm_recommended)
+                            if (recommended) stringResource(R.string.install_bundled_lkm_recommended)
                             else stringResource(R.string.install_bundled_lkm_all)
                         )
                     },
                     trailingContent = {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+                        RadioButton(selected = selected, onClick = null)
                     },
                     onClick = { actions.onSelectBundledLkm(entry) }
                 )
@@ -280,109 +270,6 @@ private fun MaterialKpmColumn(state: InstallUiState, actions: InstallScreenActio
     }
 }
 
-@Composable
-private fun MaterialAdvancedColumn(state: InstallUiState, actions: InstallScreenActions) {
-    SegmentedColumn(
-        modifier = Modifier.padding(horizontal = 16.dp),
-    ) {
-        item {
-            val rotationState by animateFloatAsState(
-                targetValue = if (state.advancedOptionsShown) 180f else 0f,
-                label = "RotationAnimation"
-            )
-            SegmentedListItem(
-                headlineContent = { Text(stringResource(R.string.advanced_options)) },
-                trailingContent = {
-                    Icon(
-                        imageVector = Icons.Filled.ExpandMore,
-                        contentDescription = stringResource(R.string.expand),
-                        modifier = Modifier.graphicsLayer { rotationZ = rotationState }
-                    )
-                },
-                onClick = actions.onAdvancedOptionsClicked
-            )
-        }
-        item(visible = state.advancedOptionsShown) {
-            SegmentedCheckboxItem(
-                title = stringResource(id = R.string.allow_shell),
-                summary = stringResource(id = R.string.allow_shell_summary),
-                checked = state.allowShell,
-                onCheckedChange = actions.onSelectAllowShell,
-            )
-        }
-        item(visible = state.advancedOptionsShown) {
-            SegmentedCheckboxItem(
-                title = stringResource(id = R.string.enable_adb),
-                summary = stringResource(id = R.string.enable_adb_summary),
-                checked = state.enableAdb,
-                onCheckedChange = actions.onSelectEnableAdb,
-            )
-        }
-        item(visible = state.advancedOptionsShown) {
-            SegmentedCheckboxItem(
-                title = stringResource(id = R.string.install_block_modules),
-                summary = stringResource(id = R.string.install_block_modules_warning),
-                checked = state.blockModulesEnabled,
-                onCheckedChange = actions.onSelectBlockModules,
-            )
-        }
-        item(visible = state.advancedOptionsShown && state.blockModulesEnabled) {
-            OutlinedTextField(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                value = state.blockModules,
-                onValueChange = actions.onBlockModulesChange,
-                label = { Text(stringResource(id = R.string.install_block_modules_list)) },
-                supportingText = {
-                    Text(
-                        stringResource(
-                            if (state.blockModulesValid) {
-                                R.string.install_block_modules_summary
-                            } else {
-                                R.string.install_block_modules_invalid
-                            }
-                        )
-                    )
-                },
-                isError = !state.blockModulesValid,
-                singleLine = true,
-            )
-        }
-        materialSpoofItems(state, actions)
-    }
-}
-
-private fun SegmentedColumnScope.materialSpoofItems(
-    state: InstallUiState,
-    actions: InstallScreenActions,
-) {
-    item(visible = state.advancedOptionsShown) {
-        SegmentedCheckboxItem(
-            title = stringResource(id = R.string.kernel_spoof),
-            summary = stringResource(id = R.string.kernel_spoof_summary),
-            checked = state.spoofEnabled,
-            onCheckedChange = actions.onSpoofEnabledChange,
-        )
-    }
-    item(visible = state.advancedOptionsShown && state.spoofEnabled) {
-        SegmentedTextField(
-            value = state.spoofRelease,
-            onValueChange = actions.onSpoofReleaseChange,
-            label = stringResource(R.string.kernel_spoof_release),
-            singleLine = true
-        )
-    }
-    item(visible = state.advancedOptionsShown && state.spoofEnabled) {
-        SegmentedTextField(
-            value = state.spoofVersion,
-            onValueChange = actions.onSpoofVersionChange,
-            label = stringResource(R.string.kernel_spoof_version),
-            singleLine = true
-        )
-    }
-}
-
 /** AnyKernel3 刷写 */
 @Composable
 private fun MaterialSlotColumn(
@@ -428,7 +315,7 @@ private fun MaterialInstallButton(state: InstallUiState, actions: InstallScreenA
             .padding(horizontal = 16.dp),
         enabled = state.canInstall,
         onClick = actions.onNext
-    ) { Text(stringResource(R.string.install_next)) }
+    ) { Text(stringResource(state.actionLabel)) }
 }
 
 @Composable
@@ -438,22 +325,13 @@ private fun MaterialInstallMethodPicker(
     onDownloadFile: () -> Unit,
     onSelectBootImage: (InstallMethod) -> Unit,
 ) {
-    val confirmDialog = rememberConfirmDialog(
-        onConfirm = {
-            onSelected(InstallMethod.DirectInstallToInactiveSlot)
-        },
-        onDismiss = null
-    )
-    val dialogTitle = stringResource(android.R.string.dialog_alert_title)
-    val dialogContent = stringResource(R.string.install_inactive_slot_warning)
-
     val onClick = { option: InstallMethod ->
         when (option) {
             is InstallMethod.SelectFile -> onSelectBootImage(option)
             is InstallMethod.HorizonKernel -> onSelectBootImage(option)
             is InstallMethod.DownloadFile -> onDownloadFile()
             is InstallMethod.DirectInstall -> onSelected(option)
-            is InstallMethod.DirectInstallToInactiveSlot -> confirmDialog.showConfirm(dialogTitle, dialogContent)
+            is InstallMethod.DirectInstallToInactiveSlot -> Unit
         }
     }
 
@@ -468,7 +346,9 @@ private fun MaterialInstallMethodPicker(
             state.installMethodOptions.forEach { option ->
                 MaterialInstallMethodCard(
                     title = stringResource(option.label),
-                    summary = option.summary,
+                    summary = if (option is InstallMethod.DirectInstall) {
+                        stringResource(R.string.install_direct_unsupported)
+                    } else option.summary,
                     selected = state.installMethod?.let { option::class == it::class } ?: false,
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)

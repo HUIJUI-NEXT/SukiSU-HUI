@@ -225,12 +225,13 @@ sealed interface Route : NavKey, Parcelable {
     @Parcelize
     @Serializable
     data object BuiltinZygisk : Route
-    
+
+    /** Legacy key kept for restoring a saved stack from older releases. */
     @Parcelize
     @Serializable
     data object AiAssistant : Route
 
-    
+    /** Legacy key kept for restoring a saved stack from older releases. */
     @Parcelize
     @Serializable
     data object AiSettings : Route

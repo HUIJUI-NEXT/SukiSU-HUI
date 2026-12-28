@@ -18,8 +18,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
-import com.sukisu.hui.ai.api.AiFeatureBridge
-import com.sukisu.hui.ai.host.ManagerAiHost
 import com.sukisu.hui.data.repository.SettingsRepositoryImpl
 import com.sukisu.hui.data.repository.SuperUserRepositoryImpl
 import com.sukisu.hui.rootx.RootSourceState
@@ -105,8 +103,6 @@ class KernelSUApplication : Application(), ViewModelStoreOwner {
             installOptionalHcl()
             return
         }
-
-        if (AiFeatureBridge.isAvailable) AiFeatureBridge.install(ManagerAiHost(this))
 
         if (!isUserUnlocked()) {
             return

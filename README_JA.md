@@ -39,8 +39,8 @@
 | | マネージャー（HUI） | ランチャー（HCL Pro HUI カスタム版） |
 |---|---|---|
 | プロセス | `com.sukisu.hui` | `com.sukisu.hui:hcl`（ゲーム用に `:jvm` も） |
-| 役割 | root 付与、モジュール、カーネル拡張、テーマ、アシスタント | Minecraft Java 版インスタンス、JRE と描画バックエンド |
-| root 必須 | はい（カーネルが無くても UI は閲覧可、機能は使用不可と明示） | いいえ、root 無しでも起動可能 |
+| 役割 | root 付与、モジュール、カーネル拡張、テーマ、HUI Agent | Minecraft Java 版インスタンス、JRE と描画バックエンド |
+| root 必須 | スーパーユーザーやモジュールの管理には必要。HUI Agent は不要 | いいえ、root 無しでも起動可能 |
 | 技術 | Kotlin + Jetpack Compose（Miuix / Material の 2 シェル） | Java + 同梱 JRE 17/21 と LWJGL |
 
 プロセスごとに初期化を分けています。`:hcl` 側ではマネージャーの WebUI 予熱・パッケージ監視・root 検出を
@@ -69,11 +69,10 @@
 - カードの 3D 傾き、スイープ光、ホームの星屑パーティクル（すべてカード内に描画）
 - モーションは 3 段階、低スペック端末ではオフにできます
 
-### H123 アシスタント
-- 会話形式でデバイス状態の確認、モジュール検索、確認済み操作の実行
-- 添付：画像 100 MB、ファイル 500 MB まで（自前エンドポイントなら無制限）
-- 同梱の中継サーバーとモデル、または任意の OpenAI 互換エンドポイントを利用可能
-- 権限は実際の検出結果で段階分け（チャットのみ / Shizuku / Root）
+### HUI Agent
+- マネージャーのナビゲーションバーから起動。root 権限や別アプリは不要
+- モデルセンターで OpenAI 互換エンドポイントなどの接続先を設定可能
+- プロジェクトのワークスペースでチャット、ファイル編集、変更内容と監査ログの確認が可能
 
 ### 環境セルフチェック
 33 項目（root 取得元、SELinux、Zygisk、LSPosed、マウント痕跡、エミュレータ特徴など）を検査し、
@@ -85,9 +84,9 @@
 |---|---|---|---|
 | ![home](docs/screenshots/home.png) | ![cards](docs/screenshots/home-cards.png) | ![superuser](docs/screenshots/superuser.png) | ![modules](docs/screenshots/modules.png) |
 
-| 設定 | H123 アシスタント | ランチャー | ランチャー設定 |
-|---|---|---|---|
-| ![settings](docs/screenshots/settings.png) | ![assistant](docs/screenshots/assistant.png) | ![hcl](docs/screenshots/hcl.png) | ![hcl-game](docs/screenshots/hcl-game.png) |
+| 設定 | ランチャー | ランチャー設定 |
+|---|---|---|
+| ![settings](docs/screenshots/settings.png) | ![hcl](docs/screenshots/hcl.png) | ![hcl-game](docs/screenshots/hcl-game.png) |
 
 ## インストール
 

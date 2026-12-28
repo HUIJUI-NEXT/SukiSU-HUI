@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sukisu.hui.R
-import com.sukisu.hui.ui.component.dialog.rememberConfirmDialog
 import com.sukisu.hui.ui.component.miuix.AppCard
 import com.sukisu.hui.ui.kernelFlash.KpmPatchOption
 import com.sukisu.hui.ui.theme.backgroundAwareColor
@@ -61,7 +60,6 @@ import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
@@ -74,7 +72,6 @@ import top.yukonga.miuix.kmp.icon.extended.ExpandLess
 import top.yukonga.miuix.kmp.icon.extended.ExpandMore
 import top.yukonga.miuix.kmp.icon.extended.MoveFile
 import top.yukonga.miuix.kmp.preference.ArrowPreference
-import top.yukonga.miuix.kmp.preference.CheckboxPreference
 import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
@@ -123,10 +120,8 @@ internal fun InstallMiuixContent(
                     )
                 }
                 MiuixPartitionSection(state, actions, isGki)
-                MiuixForceBackupSection(state, actions)
                 MiuixLkmSection(state, actions, isGki)
                 MiuixKpmSection(state, actions)
-                MiuixAdvancedSection(state, actions)
                 MiuixSlotSection(state, actions, isAb)
                 MiuixInstallButton(state, actions)
                 Spacer(
@@ -179,17 +174,14 @@ private fun MiuixPartitionSection(
     actions: InstallScreenActions,
     isGki: Boolean,
 ) {
+    val isDownload = state.installMethod is InstallMethod.DownloadFile
+    val partitionItems = if (isDownload) state.remoteDisplayPartitions else state.displayPartitions
+    if (partitionItems.isEmpty()) return
     AnimatedVisibility(
         visible = isGki && state.canSelectPartition,
         enter = expandVertically(),
         exit = shrinkVertically()
     ) {
-        val isDownload = state.installMethod is InstallMethod.DownloadFile
-        val partitionItems = if (isDownload) {
-            state.remoteDisplayPartitions
-        } else {
-            state.displayPartitions
-        }
         val partitionIndex = if (isDownload) {
             state.remotePartitionSelectionIndex
         } else {
@@ -202,7 +194,7 @@ private fun MiuixPartitionSection(
         ) {
             OverlayDropdownPreference(
                 items = partitionItems,
-                selectedIndex = partitionIndex,
+                selectedIndex = partitionIndex.coerceIn(partitionItems.indices),
                 title = if (isDownload) {
                     stringResource(R.string.install_select_partition)
                 } else {
@@ -222,28 +214,6 @@ private fun MiuixPartitionSection(
     }
 }
 
-@Composable
-private fun MiuixForceBackupSection(state: InstallUiState, actions: InstallScreenActions) {
-    AnimatedVisibility(
-        visible = state.canForceBackup,
-        enter = expandVertically(),
-        exit = shrinkVertically()
-    ) {
-        AppCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 12.dp),
-        ) {
-            CheckboxPreference(
-                title = stringResource(id = R.string.install_force_backup),
-                checked = state.forceBackup,
-                summary = stringResource(id = R.string.install_force_backup_summary),
-                onCheckedChange = actions.onSelectForceBackup
-            )
-        }
-    }
-}
-
 /** LKM 上传（仅 GKI） */
 @Composable
 private fun MiuixLkmSection(
@@ -251,13 +221,14 @@ private fun MiuixLkmSection(
     actions: InstallScreenActions,
     isGki: Boolean,
 ) {
-    if (isGki && state.installMethod !is InstallMethod.HorizonKernel) {
+    val isDownload = isGki && state.installMethod is InstallMethod.DownloadFile
+    if (isDownload || state.isLocalImagePatch) {
         AppCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 12.dp),
         ) {
-            BasicComponent(
+            if (isDownload) BasicComponent(
                 title = stringResource(id = R.string.install_upload_lkm_file),
                 summary = (state.lkmSelection as? LkmSelection.LkmUri)?.let {
                     stringResource(
@@ -301,12 +272,18 @@ private fun MiuixLkmSection(
                     }
                 }
             )
-            // 内置模块：assets/kernel 里 8 个 KMI 全部列出，推荐项排第一并标注。
-            state.bundledKernels.forEachIndexed { index, entry ->
+            if (state.isLocalImagePatch && state.bundledKernels.isEmpty()) {
+                BasicComponent(title = stringResource(R.string.install_trusted_module_required))
+            }
+            if (state.isLocalImagePatch) state.bundledKernels.forEach { entry ->
+                val recommended = entry.assetPath == state.recommendedBundledKernelPath
+                val selected = (state.lkmSelection as? LkmSelection.LkmUri)?.uri?.let {
+                    it.scheme == "file" && it.lastPathSegment == entry.assetPath.substringAfterLast('/')
+                } == true
                 BasicComponent(
                     title = entry.kmi,
                     summary = stringResource(
-                        if (index == 0) R.string.install_bundled_lkm_recommended
+                        if (recommended) R.string.install_bundled_lkm_recommended
                         else R.string.install_bundled_lkm_all
                     ),
                     onClick = { actions.onSelectBundledLkm(entry) },
@@ -320,7 +297,7 @@ private fun MiuixLkmSection(
                     },
                     endActions = {
                         Icon(
-                            imageVector = MiuixIcons.Basic.ArrowRight,
+                            imageVector = if (selected) Icons.Rounded.CheckCircleOutline else MiuixIcons.Basic.ArrowRight,
                             contentDescription = null,
                             tint = colorScheme.onSurfaceVariantActions,
                             modifier = Modifier.size(width = 10.dp, height = 16.dp),
@@ -390,121 +367,6 @@ private fun MiuixKpmSection(state: InstallUiState, actions: InstallScreenActions
     }
 }
 
-@Composable
-private fun MiuixAdvancedSection(state: InstallUiState, actions: InstallScreenActions) {
-    AppCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 12.dp),
-    ) {
-        BasicComponent(
-            title = stringResource(id = R.string.advanced_options),
-            onClick = actions.onAdvancedOptionsClicked,
-            endActions = {
-                Icon(
-                    if (state.advancedOptionsShown) MiuixIcons.ExpandLess else MiuixIcons.ExpandMore,
-                    modifier = Modifier.size(16.dp),
-                    tint = colorScheme.onSurfaceVariantActions,
-                    contentDescription = stringResource(R.string.expand),
-                )
-            }
-        )
-        AnimatedVisibility(
-            visible = state.advancedOptionsShown,
-            enter = expandVertically() + fadeIn(),
-            exit = shrinkVertically() + fadeOut()
-        ) {
-            Column {
-                CheckboxPreference(
-                    title = stringResource(id = R.string.allow_shell),
-                    checked = state.allowShell,
-                    summary = stringResource(id = R.string.allow_shell_summary),
-                    onCheckedChange = actions.onSelectAllowShell
-                )
-                CheckboxPreference(
-                    title = stringResource(id = R.string.enable_adb),
-                    checked = state.enableAdb,
-                    summary = stringResource(id = R.string.enable_adb_summary),
-                    onCheckedChange = actions.onSelectEnableAdb
-                )
-                CheckboxPreference(
-                    title = stringResource(id = R.string.install_block_modules),
-                    checked = state.blockModulesEnabled,
-                    summary = stringResource(id = R.string.install_block_modules_warning),
-                    onCheckedChange = actions.onSelectBlockModules
-                )
-                if (state.blockModulesEnabled) {
-                    TextField(
-                        value = state.blockModules,
-                        onValueChange = actions.onBlockModulesChange,
-                        label = stringResource(id = R.string.install_block_modules_list),
-                        useLabelAsPlaceholder = true,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        singleLine = true
-                    )
-                    Text(
-                        text = stringResource(
-                            if (state.blockModulesValid) {
-                                R.string.install_block_modules_summary
-                            } else {
-                                R.string.install_block_modules_invalid
-                            }
-                        ),
-                        fontSize = 12.sp,
-                        color = if (state.blockModulesValid) {
-                            colorScheme.onSurfaceVariantSummary
-                        } else {
-                            colorScheme.error
-                        },
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
-                    )
-                }
-                MiuixSpoofFields(state, actions)
-            }
-        }
-    }
-}
-
-@Composable
-private fun MiuixSpoofFields(state: InstallUiState, actions: InstallScreenActions) {
-    CheckboxPreference(
-        title = stringResource(id = R.string.kernel_spoof),
-        checked = state.spoofEnabled,
-        summary = stringResource(id = R.string.kernel_spoof_summary),
-        onCheckedChange = actions.onSpoofEnabledChange
-    )
-    AnimatedVisibility(
-        visible = state.spoofEnabled,
-        enter = expandVertically() + fadeIn(),
-        exit = shrinkVertically() + fadeOut()
-    ) {
-        Column {
-            TextField(
-                value = state.spoofRelease,
-                onValueChange = actions.onSpoofReleaseChange,
-                label = stringResource(R.string.kernel_spoof_release),
-                useLabelAsPlaceholder = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                singleLine = true
-            )
-            TextField(
-                value = state.spoofVersion,
-                onValueChange = actions.onSpoofVersionChange,
-                label = stringResource(R.string.kernel_spoof_version),
-                useLabelAsPlaceholder = true,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                singleLine = true
-            )
-        }
-    }
-}
-
 /** AnyKernel3 刷写 */
 @Composable
 private fun MiuixSlotSection(
@@ -548,7 +410,7 @@ private fun MiuixInstallButton(state: InstallUiState, actions: InstallScreenActi
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 12.dp),
-        text = stringResource(id = R.string.install_next),
+        text = stringResource(state.actionLabel),
         enabled = state.canInstall,
         colors = ButtonDefaults.textButtonColorsPrimary(),
         onClick = actions.onNext
@@ -562,21 +424,13 @@ private fun MiuixInstallMethodPicker(
     onDownloadFile: () -> Unit,
     onSelectBootImage: (InstallMethod) -> Unit,
 ) {
-    val confirmDialog = rememberConfirmDialog(
-        onConfirm = {
-            onSelected(InstallMethod.DirectInstallToInactiveSlot)
-        }
-    )
-    val dialogTitle = stringResource(id = android.R.string.dialog_alert_title)
-    val dialogContent = stringResource(id = R.string.install_inactive_slot_warning)
-
     val onClick = { option: InstallMethod ->
         when (option) {
             is InstallMethod.SelectFile -> onSelectBootImage(option)
             is InstallMethod.HorizonKernel -> onSelectBootImage(option)
             is InstallMethod.DownloadFile -> onDownloadFile()
             is InstallMethod.DirectInstall -> onSelected(option)
-            is InstallMethod.DirectInstallToInactiveSlot -> confirmDialog.showConfirm(dialogTitle, dialogContent)
+            is InstallMethod.DirectInstallToInactiveSlot -> Unit
         }
     }
 
@@ -616,9 +470,12 @@ private fun MiuixInstallMethodPicker(
                             fontWeight = FontWeight.Bold,
                             color = colorScheme.onSurface,
                         )
-                        if (!option.summary.isNullOrBlank()) {
+                        val summary = if (option is InstallMethod.DirectInstall) {
+                            stringResource(R.string.install_direct_unsupported)
+                        } else option.summary
+                        if (!summary.isNullOrBlank()) {
                             Text(
-                                text = option.summary.orEmpty(),
+                                text = summary,
                                 fontSize = 13.sp,
                                 color = colorScheme.onSurfaceVariantSummary,
                             )

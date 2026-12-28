@@ -53,15 +53,19 @@ fun getGitDescribe(): String {
 }
 
 fun getVersionCode(): Int {
-    // Keep builds installable over the first 3.0.0rel package produced with the no-git fallback.
     val commitCount = getGitCommitCount().coerceIn(0, 99)
     val major = 3
     val minor = 0
     val patch = 0
-    return major * 1_000_000 + minor * 10_000 + patch * 100 + commitCount + 1
+    val releaseCodeFloor = 3_000_007
+    return maxOf(releaseCodeFloor, major * 1_000_000 + minor * 10_000 + patch * 100 + commitCount + 1)
 }
 
 fun getVersionName(): String {
+    providers.gradleProperty("HUI_VERSION_NAME").orNull?.let { version ->
+        require(version.matches(Regex("^[0-9][A-Za-z0-9.-]{0,63}$"))) { "Invalid HUI_VERSION_NAME" }
+        return version
+    }
     // HUI 的主版本独立于上游 Nova 的编号：同一版本号不能对应两种不同代码。
     // 没有 git 时（源码包/本机构建）落到当前 HUI 版本，而不是 "dev"。
     val described = getGitDescribe()

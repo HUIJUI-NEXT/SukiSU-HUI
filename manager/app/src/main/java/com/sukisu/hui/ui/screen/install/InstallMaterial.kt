@@ -10,13 +10,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
-import com.sukisu.hui.getKernelVersion
 import com.sukisu.hui.ui.component.material.ExpressiveScaffold
 import com.sukisu.hui.ui.component.material.SnackBarHost
-import com.sukisu.hui.ui.util.isAbDevice
 
 /**
  * @author weishu
@@ -29,13 +25,6 @@ internal fun InstallScreenMaterial(
     snackBarHost: SnackbarHostState,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
-
-    val isAb by produceState(initialValue = false) {
-        value = isAbDevice()
-    }
-    val isGki by produceState(initialValue = false) {
-        value = getKernelVersion().isGKI()
-    }
 
     LaunchedEffect(Unit) {
         scrollBehavior.state.heightOffset = scrollBehavior.state.heightOffsetLimit
@@ -56,8 +45,8 @@ internal fun InstallScreenMaterial(
             actions = actions,
             scrollBehavior = scrollBehavior,
             innerPadding = innerPadding,
-            isAb = isAb,
-            isGki = isGki,
+            isAb = uiState.isAb,
+            isGki = uiState.isGki,
         )
     }
 }

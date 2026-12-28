@@ -77,7 +77,6 @@ data class ColorPaletteUiState(
     val detailsSectionExpanded: Boolean = true,
     val showFullStatus: Boolean = false,
     val hideHomeWarnings: Boolean = false,
-    val showAiHomeCard: Boolean = false,
     val moduleDescriptionMaxLines: Int = 4,
     /** Resolved static overlay used by the preview; null when no overlay is active. */
     val appearance: ResolvedAppearance? = null,
@@ -107,7 +106,6 @@ data class ColorPaletteScreenActions(
     val onSetModuleDescriptionMaxLines: (Int) -> Unit,
     val onSetShowFullStatus: (Boolean) -> Unit,
     val onSetHideHomeWarnings: (Boolean) -> Unit,
-    val onSetShowAiHomeCard: (Boolean) -> Unit,
     val onOpenAppIcon: () -> Unit,
     val onSetBackgroundAppearanceExpanded: (Boolean) -> Unit = {},
     val onSetBackgroundSectionExpanded: (Boolean) -> Unit = {},

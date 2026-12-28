@@ -39,8 +39,8 @@
 | | 매니저(HUI) | 런처(HCL Pro HUI 커스텀판) |
 |---|---|---|
 | 프로세스 | `com.sukisu.hui` | `com.sukisu.hui:hcl` (게임용 `:jvm` 포함) |
-| 역할 | root 부여, 모듈, 커널 확장, 테마, 어시스턴트 | Minecraft Java 인스턴스, JRE와 렌더 백엔드 |
-| root 필요 | 예 (커널이 없어도 UI는 열람 가능, 기능은 사용 불가로 표시) | 아니오, root 없이도 실행 가능 |
+| 역할 | root 부여, 모듈, 커널 확장, 테마, HUI Agent | Minecraft Java 인스턴스, JRE와 렌더 백엔드 |
+| root 필요 | 슈퍼유저와 모듈 관리 등에 필요하며 HUI Agent에는 불필요 | 아니오, root 없이도 실행 가능 |
 | 기술 | Kotlin + Jetpack Compose (Miuix / Material 두 셸) | Java + 내장 JRE 17/21, LWJGL |
 
 프로세스별로 초기화를 분리했습니다. `:hcl` 프로세스는 매니저의 WebUI 예열, 패키지 브로드캐스트,
@@ -69,11 +69,10 @@ root 탐지를 수행하지 않고, 매니저 프로세스는 런처 UI 코드�
 - 카드 3D 기울기, 스윕 하이라이트, 홈의 별가루 파티클 — 모두 카드 내부에만 그립니다
 - 모션 3단계, 저사양 기기에서는 끌 수 있습니다
 
-### H123 어시스턴트
-- 대화형으로 기기 상태 확인, 모듈 검색, 확인된 작업 실행
-- 첨부: 이미지 최대 100 MB, 파일 최대 500 MB (자체 엔드포인트 사용 시 무제한)
-- 내장 중계 서버와 모델, 또는 원하는 OpenAI 호환 엔드포인트 사용 가능
-- 권한은 실제 탐지 결과로 단계 구분 (채팅 전용 / Shizuku / Root)
+### HUI Agent
+- 매니저의 탐색 막대에서 열 수 있으며 root 권한이나 별도 앱이 필요하지 않습니다
+- 모델 센터에서 OpenAI 호환 엔드포인트 등 모델 제공자를 설정할 수 있습니다
+- 프로젝트 작업 공간에서 채팅, 파일 편집, 변경 사항 검토, 감사 로그 확인이 가능합니다
 
 ### 환경 자가 점검
 33개 항목(root 출처, SELinux, Zygisk, LSPosed, 마운트 흔적, 에뮬레이터 특징 등)을 검사해
@@ -85,9 +84,9 @@ root 탐지를 수행하지 않고, 매니저 프로세스는 런처 UI 코드�
 |---|---|---|---|
 | ![home](docs/screenshots/home.png) | ![cards](docs/screenshots/home-cards.png) | ![superuser](docs/screenshots/superuser.png) | ![modules](docs/screenshots/modules.png) |
 
-| 설정 | H123 어시스턴트 | 런처 | 런처 게임 설정 |
-|---|---|---|---|
-| ![settings](docs/screenshots/settings.png) | ![assistant](docs/screenshots/assistant.png) | ![hcl](docs/screenshots/hcl.png) | ![hcl-game](docs/screenshots/hcl-game.png) |
+| 설정 | 런처 | 런처 게임 설정 |
+|---|---|---|
+| ![settings](docs/screenshots/settings.png) | ![hcl](docs/screenshots/hcl.png) | ![hcl-game](docs/screenshots/hcl-game.png) |
 
 ## 설치
 

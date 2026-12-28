@@ -90,14 +90,11 @@ fun BottomBarMaterial(
     val bottomBarIcons = rememberBottomBarIconPaths()
     val progressiveBlur = LocalEnableProgressiveBlur.current && isRuntimeShaderSupported()
 
-    // 这份列表是 Material 外壳自己的导航项，和 BottomBarDestination 枚举必须同步：
-    // 枚举决定分页器能切到哪一页，这里决定底栏画哪些入口。两者都追加 H123 助手。
     val items = listOf(
         MaterialNavItem(CustomTextKey.PAGE_HOME, Icons.Filled.Home, Icons.Outlined.Home, bottomBarIcons["home"]),
         MaterialNavItem(CustomTextKey.PAGE_SUPERUSER, Icons.Filled.Shield, Icons.Outlined.Shield, bottomBarIcons["superuser"]),
         MaterialNavItem(CustomTextKey.PAGE_MODULES, Icons.Filled.Extension, Icons.Outlined.Extension, bottomBarIcons["module"]),
         MaterialNavItem(CustomTextKey.PAGE_SETTINGS, Icons.Filled.Settings, Icons.Outlined.Settings, bottomBarIcons["setting"]),
-        MaterialNavItem(CustomTextKey.PAGE_ASSISTANT, Icons.Filled.AutoAwesome, Icons.Outlined.Star, bottomBarIcons["assistant"]),
         MaterialNavItem(CustomTextKey.PAGE_AGENT, Icons.Filled.AutoAwesome, Icons.Outlined.Star, bottomBarIcons["agent"])
     )
 

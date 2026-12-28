@@ -3,8 +3,6 @@ package com.sukisu.hui.ui.screen.colorpalette
 import com.sukisu.hui.design.tokens.HuiSpacing
 import com.sukisu.hui.design.tokens.HuiRadius
 import com.sukisu.hui.ui.component.miuix.MiuixTextButtonAffectedByBackground
-import com.sukisu.hui.ai.api.R as AiR
-import com.sukisu.hui.ai.api.AiFeatureBridge
 import android.annotation.SuppressLint
 import android.net.Uri
 import java.io.File
@@ -995,25 +993,6 @@ fun ColorPaletteScreenMiuix(
                                         actions.onSetHideHomeWarnings(it)
                                     }
                                 )
-
-                                if (AiFeatureBridge.isAvailable) {
-                                    SwitchPreference(
-                                        title = stringResource(id = AiR.string.ai_show_home_card),
-                                        summary = stringResource(id = AiR.string.ai_show_home_card_summary),
-                                        startAction = {
-                                            Icon(
-                                                Icons.Rounded.AutoAwesome,
-                                                modifier = Modifier.padding(end = 6.dp),
-                                                contentDescription = stringResource(id = AiR.string.ai_show_home_card),
-                                                tint = colorScheme.onBackground
-                                            )
-                                        },
-                                        checked = state.showAiHomeCard,
-                                        onCheckedChange = {
-                                            actions.onSetShowAiHomeCard(it)
-                                        }
-                                    )
-                                }
 
                             }
                         }

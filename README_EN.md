@@ -39,8 +39,8 @@ press back and you are in the manager again.
 | | Manager (HUI) | Launcher (HCL Pro HUI edition) |
 |---|---|---|
 | Process | `com.sukisu.hui` | `com.sukisu.hui:hcl` (plus `:jvm` for the game) |
-| Scope | root grants, modules, kernel extensions, themes, assistant | Minecraft Java instances, JRE and render backends |
-| Needs root | Yes (UI still browsable without a kernel, features are marked unavailable) | No — the game launches without root |
+| Scope | root grants, modules, kernel extensions, themes, HUI Agent | Minecraft Java instances, JRE and render backends |
+| Needs root | Superuser and module management do; HUI Agent does not | No — the game launches without root |
 | Stack | Kotlin + Jetpack Compose (Miuix and Material shells) | Java + bundled JRE 17/21 and LWJGL |
 
 Initialisation is per-process: the `:hcl` process skips the manager's WebUI warm-up, package
@@ -69,11 +69,10 @@ broadcasts and root probing; the manager process never loads the launcher's UI c
 - 3D card tilt, sweep highlights, starfield particles on the home screen — all drawn inside the cards
 - Three motion levels; turn it down on low-end devices
 
-### H123 assistant
-- Conversational assistant that can read device state, find modules and run confirmed actions
-- Attachments: images up to 100 MB, files up to 500 MB (unlimited with your own endpoint)
-- Works with the bundled relay and model, or point it at any OpenAI-compatible endpoint
-- Capability is probed, not assumed: chat-only / Shizuku / root
+### HUI Agent
+- Open it from the manager's navigation bar; no root access or separate app required
+- Configure model providers in the model center, including OpenAI-compatible endpoints
+- Chat in project workspaces, edit files, review changes and check the audit log
 
 ### Environment audit
 33 checks (root source, SELinux, Zygisk, LSPosed, mount traces, emulator fingerprints…) graded into
@@ -85,9 +84,9 @@ four levels with concrete advice — no fake green lights.
 |---|---|---|---|
 | ![home](docs/screenshots/home.png) | ![cards](docs/screenshots/home-cards.png) | ![superuser](docs/screenshots/superuser.png) | ![modules](docs/screenshots/modules.png) |
 
-| Settings | H123 assistant | Launcher | Launcher game settings |
-|---|---|---|---|
-| ![settings](docs/screenshots/settings.png) | ![assistant](docs/screenshots/assistant.png) | ![hcl](docs/screenshots/hcl.png) | ![hcl-game](docs/screenshots/hcl-game.png) |
+| Settings | Launcher | Launcher game settings |
+|---|---|---|
+| ![settings](docs/screenshots/settings.png) | ![hcl](docs/screenshots/hcl.png) | ![hcl-game](docs/screenshots/hcl-game.png) |
 
 ## Architectures
 

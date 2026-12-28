@@ -1,21 +1,26 @@
 package com.sukisu.hui.data.kernel
 
 import android.content.Context
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.system.Os
 import java.io.File
+import java.security.MessageDigest
 
 /**
  * APK 内置的内核模块（LKM）。
  *
- * assets/kernel/ 下是 CI 按 8 个 KMI × 2 架构编出来的 kernelsu.ko，
+ * assets/kernel/ 下是 CI 按 KMI 编出来的 kernelsu.ko，
  * 命名形如 `android14-6.1_arm64_kernelsu.ko`。
  *
- * 这里只负责三件事：列出、按当前设备匹配、释放到 cacheDir 交给安装流程。
- * 是否可加载、加载后能否拿到 root，仍由内核侧决定，本类不做任何保证。
+ * 列出、精确匹配并校验 APK 内置模块。能否加载仍由目标设备决定。
  */
 object BundledKernels {
 
     private const val ASSET_DIR = "kernel"
+    private const val CACHE_DIR = "bundled-kernel"
+    private const val MAX_MODULE_BYTES = 16 * 1024 * 1024
 
     data class Entry(
         val assetPath: String,
@@ -32,10 +37,10 @@ object BundledKernels {
             Build.SUPPORTED_ABIS.contains("x86_64") -> "x86_64"
             Build.SUPPORTED_ABIS.contains("armeabi-v7a") -> "arm"
             Build.SUPPORTED_ABIS.contains("x86") -> "x86"
-            else -> "arm64"
+            else -> ""
         }
 
-    /** 当前进程所在架构下，assets 里所有内置模块。 */
+    /** assets 里所有内置模块。 */
     fun list(context: Context): List<Entry> = runCatching {
         val names = context.assets.list(ASSET_DIR) ?: return emptyList()
         names.filter { it.endsWith(".ko", ignoreCase = true) }
@@ -72,41 +77,66 @@ object BundledKernels {
         m?.value.orEmpty()
     }.getOrDefault("")
 
-    private fun androidSegment(): String = when {
-        Build.VERSION.SDK_INT >= 37 -> "android17"
-        Build.VERSION.SDK_INT >= 36 -> "android16"
-        Build.VERSION.SDK_INT >= 35 -> "android15"
-        Build.VERSION.SDK_INT >= 34 -> "android14"
-        Build.VERSION.SDK_INT >= 33 -> "android13"
-        Build.VERSION.SDK_INT >= 31 -> "android12"
-        else -> ""
+    fun runningKmi(): String = runCatching { kmiFromRelease(Os.uname().release) }.getOrDefault("")
+
+    internal fun kmiFromRelease(release: String): String {
+        val fields = Regex("""^(\d+\.\d+)(?:\.\d+)?-(android\d+)(?:-|$)""")
+            .find(release)?.groupValues ?: return ""
+        return "${fields[2]}-${fields[1]}"
     }
 
-    /**
-     * 匹配本机：先按 Android 版本 + 内核主次版本精确命中；
-     * 命中不了但内核主次版本一致的，退一步取同内核的最近一档。
-     */
-    fun match(context: Context): Entry? {
-        val all = list(context).filter { it.arch == abiSegment }
-        if (all.isEmpty()) return null
-        val android = androidSegment()
-        val kernel = runningKernelVersion()
+    fun match(context: Context): Entry? = matchExact(context, runningKmi())
 
-        all.firstOrNull { it.androidSegment == android && it.kernelSegment == kernel }?.let { return it }
-        if (kernel.isNotEmpty()) {
-            all.firstOrNull { it.kernelSegment == kernel }?.let { return it }
+    fun matchExact(context: Context, kmi: String): Entry? =
+        list(context).firstOrNull { it.kmi == kmi && trustedAsset(context, it) != null }
+
+    fun isTrustedExtractedModule(context: Context, uri: Uri): Boolean =
+        trustedExtractedEntry(context, uri) != null
+
+    fun isCompatibleExtractedModule(context: Context, uri: Uri, kmi: String): Boolean =
+        trustedExtractedEntry(context, uri)?.kmi == kmi
+
+    fun trustedExtractedEntry(context: Context, uri: Uri): Entry? = runCatching {
+        if (uri.scheme != "file") return null
+        val file = File(uri.path ?: return null).canonicalFile
+        val cache = File(context.cacheDir, CACHE_DIR).canonicalFile
+        if (file.parentFile != cache || !file.isFile || file.length() !in 1L..MAX_MODULE_BYTES.toLong()) return null
+        val entry = list(context).firstOrNull { it.assetPath == "$ASSET_DIR/${file.name}" } ?: return null
+        val asset = trustedAsset(context, entry) ?: return null
+        entry.takeIf { asset.contentEquals(file.readBytes()) }
+    }.getOrNull()
+
+    private fun trustedAsset(context: Context, entry: Entry): ByteArray? = runCatching {
+        if (entry.arch != abiSegment || entry.sizeBytes !in 1L..MAX_MODULE_BYTES.toLong()) return null
+        val packageName = context.packageName
+        val signer = currentSigner(context) ?: return null
+        val certHash = MessageDigest.getInstance("SHA-256").digest(signer).joinToString("") { "%02x".format(it) }
+        val bytes = context.assets.open(entry.assetPath).use { it.readBytes() }
+        if (bytes.size < 20 || bytes[0] != 0x7f.toByte() || bytes.decodeToString(1, 4) != "ELF") return null
+        val text = bytes.toString(Charsets.ISO_8859_1)
+        bytes.takeIf { text.contains("$packageName\u0000") && text.contains("$certHash\u0000") }
+    }.getOrNull()
+
+    @Suppress("DEPRECATION")
+    private fun currentSigner(context: Context): ByteArray? {
+        val packages = context.packageManager
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            packages.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+                .signingInfo?.apkContentsSigners?.singleOrNull()?.toByteArray()
+        } else {
+            packages.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES)
+                .signatures?.singleOrNull()?.toByteArray()
         }
-        return null
     }
 
     /** 把内置模块释放到 cacheDir，返回可直接交给安装流程的文件。 */
     fun extract(context: Context, entry: Entry): File? = runCatching {
-        val dir = File(context.cacheDir, "bundled-kernel")
+        val currentEntry = list(context).firstOrNull { it == entry } ?: return null
+        val bytes = trustedAsset(context, currentEntry) ?: return null
+        val dir = File(context.cacheDir, CACHE_DIR)
         if (!dir.isDirectory && !dir.mkdirs()) return null
         val out = File(dir, entry.assetPath.substringAfterLast('/'))
-        context.assets.open(entry.assetPath).use { input ->
-            out.outputStream().use { output -> input.copyTo(output) }
-        }
+        out.writeBytes(bytes)
         // 内核模块必须以 644 落在可读路径上，安装器会用 su 去 insmod / 刷入
         out.setReadable(true, false)
         out
