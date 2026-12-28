@@ -149,6 +149,8 @@ jobs:
       options: --privileged
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: 构建 kernelsu.ko
         shell: bash
@@ -157,19 +159,30 @@ jobs:
           KMI: ${{ matrix.kmi }}
           CERT_SIZE: ${{ needs.preflight.outputs.manager_cert_size }}
           CERT_SHA256: ${{ needs.preflight.outputs.manager_cert_sha256 }}
+          RELEASE_VERSION: ${{ needs.preflight.outputs.release_version }}
         run: |
           set -euo pipefail
           mkdir -p "$DIST"
           output_dir="$DIST/$KMI"
+          if [[ "$KMI" == android16-6.12 ]]; then
+            output_dir="$PWD"
+          fi
           mkdir -p "$output_dir"
           build_log=$(mktemp)
           make_args=("ODIR=$output_dir" "KSU_PACKAGE_NAME=$HUI_MANAGER_PACKAGE" "KSU_EXPECTED_SIZE=$CERT_SIZE" "KSU_EXPECTED_HASH=$CERT_SHA256")
+          if [[ -n "$RELEASE_VERSION" ]]; then
+            git config --global --add safe.directory "$GITHUB_WORKSPACE"
+            commit_count=$(git rev-list --count HEAD)
+            make_args+=("KSU_RELEASE_VER=$RELEASE_VERSION" "RELEASE_COMMITS=$commit_count")
+          fi
           if [[ -n "${KDIR:-}" && -d "$KDIR" ]]; then
             make CONFIG_KSU=m "${make_args[@]}" 2>&1 | tee "$build_log"
           else
             ddk build --target "$KMI" -e CONFIG_KSU=m -- "${make_args[@]}" 2>&1 | tee "$build_log"
           fi
+          grep -Fx -- "-- KernelSU Manager package name: $HUI_MANAGER_PACKAGE" "$build_log"
           grep -Fx -- "-- KernelSU Manager signature size: $CERT_SIZE" "$build_log"
+          grep -Fx -- "-- KernelSU Manager signature hash: $CERT_SHA256" "$build_log"
           src="$output_dir/kernelsu.ko"
           target="$DIST/${KMI}_arm64_kernelsu.ko"
           test -f "$src" || { echo "missing $src" >&2; find "$DIST" -maxdepth 4 -type f -print; exit 1; }

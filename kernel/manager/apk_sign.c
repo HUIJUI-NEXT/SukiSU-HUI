@@ -25,6 +25,9 @@
 #include "uapi/app_profile.h"
 #include "klog.h" // IWYU pragma: keep
 
+#define CERT_MAX_LENGTH 4096
+_Static_assert(EXPECTED_SIZE > 0 && EXPECTED_SIZE <= CERT_MAX_LENGTH, "Unsupported manager certificate length");
+
 struct sdesc {
     struct shash_desc shash;
     char ctx[];
@@ -101,6 +104,9 @@ static bool check_block(struct file *fp, loff_t *pos, loff_t block_end, unsigned
 {
     loff_t signers_end, signer_end, signed_data_end, digests_end, certificates_end;
     u32 certificate_size;
+    unsigned char *cert;
+    unsigned char digest[SHA256_DIGEST_SIZE];
+    int hash_result;
 
     // v2 block: signers sequence -> first signer -> signed data -> digests
     if (!read_length_prefixed_end(fp, pos, block_end, &signers_end) ||
@@ -114,24 +120,21 @@ static bool check_block(struct file *fp, loff_t *pos, loff_t block_end, unsigned
         !read_exact(fp, &certificate_size, sizeof(certificate_size), pos, certificates_end))
         return false;
 
-    if (certificate_size > INT_MAX || certificate_size > (u64)(certificates_end - *pos))
+    if (!certificate_size || certificate_size != expected_size || certificate_size > CERT_MAX_LENGTH ||
+        certificate_size > (u64)(certificates_end - *pos))
         return false;
 
-#define CERT_MAX_LENGTH 1024
-    if (certificate_size != expected_size)
+    cert = kmalloc(certificate_size, GFP_KERNEL);
+    if (!cert)
         return false;
-
-    if (certificate_size > CERT_MAX_LENGTH) {
-        pr_info("cert length overlimit\n");
+    if (!read_exact(fp, cert, certificate_size, pos, certificates_end)) {
+        kfree(cert);
         return false;
     }
 
-    char cert[CERT_MAX_LENGTH];
-    if (!read_exact(fp, cert, certificate_size, pos, certificates_end))
-        return false;
-
-    unsigned char digest[SHA256_DIGEST_SIZE];
-    if (ksu_sha256(cert, certificate_size, digest)) {
+    hash_result = ksu_sha256(cert, certificate_size, digest);
+    kfree(cert);
+    if (hash_result) {
         pr_info("sha256 error\n");
         return false;
     }
